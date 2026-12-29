@@ -82,6 +82,12 @@
 					<TargetSettings v-if="section.id === 'target'" />
 					<NetworkSettings v-if="section.id === 'networks'" />
 					<AlertSettings v-if="section.id === 'alerts'" />
+					<ContentTransfer
+						v-if="section.id === 'transfer'"
+						:content="content"
+						:revision="revision"
+						:saved="saved"
+						@imported="restored" />
 				</div>
 				<SitePreview
 					class="editor__preview"
@@ -110,6 +116,7 @@ import NcContent from '@nextcloud/vue/components/NcContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import AlertSettings from './components/AlertSettings.vue'
+import ContentTransfer from './components/ContentTransfer.vue'
 import EventList from './components/EventList.vue'
 import FormField from './components/FormField.vue'
 import NetworkSettings from './components/NetworkSettings.vue'
