@@ -1,13 +1,16 @@
 Options -Indexes
 <IfModule mod_headers.c>
-  Header always set Content-Security-Policy "default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  Header always set Content-Security-Policy "default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 </IfModule>
-# Hier läuft kein PHP, und die Dateiliste der App geht niemanden etwas an
+# Außer dem Besucherzähler läuft hier kein PHP, und die Dateiliste der App geht niemanden etwas an
 <IfModule mod_authz_core.c>
   <FilesMatch "(\.(php\d*|phtml|phar)|^\.easywebseite\.json.*)$">
     Require all denied
   </FilesMatch>
+  <Files "zaehler.php">
+    Require all granted
+  </Files>
 </IfModule>

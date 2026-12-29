@@ -51,6 +51,7 @@ final class ContentSchema {
 			'partnerPhoto' => self::PHOTO, 'partnerUrl' => ['link'],
 		],
 		'photos' => ['alts' => ['rows', 2000, ['id' => self::PHOTO, 'text' => ['line', 300]]]],
+		'statistics' => ['enabled' => ['bool']],
 		'legal' => ['imprint' => ['text', 50000], 'privacy' => ['text', 50000]],
 	];
 

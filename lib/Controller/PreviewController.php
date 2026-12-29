@@ -41,6 +41,7 @@ class PreviewController extends Controller {
 	#[FrontpageRoute(verb: 'POST', url: '/vorschau')]
 	public function show(int $stand = 0): DataDisplayResponse {
 		$content = ($stand > 0 ? $this->releases->find($stand)?->content : null) ?? $this->drafts->load()->content;
+		$content['statistics'] = ['enabled' => false]; // Die eigene Vorschau zählt nicht mit
 		$page = InlinePage::from($this->generator->generate(SiteDataMapper::map($content, $this->sources->load(small: true)), $this->time->now()));
 		return new DataDisplayResponse($page->html, Http::STATUS_OK, [
 			'Content-Type' => 'text/html; charset=utf-8',

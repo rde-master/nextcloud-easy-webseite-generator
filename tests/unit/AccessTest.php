@@ -14,6 +14,7 @@ use OCA\EasyWebseiteGenerator\Controller\PreviewController;
 use OCA\EasyWebseiteGenerator\Controller\PublishController;
 use OCA\EasyWebseiteGenerator\Controller\SettingsController;
 use OCA\EasyWebseiteGenerator\Controller\SourceController;
+use OCA\EasyWebseiteGenerator\Controller\StatisticsController;
 use OCA\EasyWebseiteGenerator\Middleware\AccessMiddleware;
 use OCA\EasyWebseiteGenerator\Middleware\NotPermittedException;
 use OCP\AppFramework\Controller;
@@ -28,7 +29,7 @@ class AccessTest extends TestCase {
 	/** @return array<string, array{class-string<Controller>, ?string, bool}> */
 	public static function cases(): array {
 		$cases = [];
-		foreach ([PageController::class, DraftController::class, PreviewController::class, PublishController::class, HistoryController::class, SourceController::class, SettingsController::class, ConnectionController::class] as $controller) {
+		foreach ([PageController::class, DraftController::class, PreviewController::class, PublishController::class, HistoryController::class, SourceController::class, SettingsController::class, ConnectionController::class, StatisticsController::class] as $controller) {
 			$cases["$controller Mitglied"] = [$controller, 'mitglied', true];
 			$cases["$controller Admin ohne Gruppe"] = [$controller, 'admin', false];
 			$cases["$controller andere"] = [$controller, 'andere', false];

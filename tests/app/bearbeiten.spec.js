@@ -26,6 +26,15 @@ test('Text ändern, Vorschau sehen, Fehler verstehen, gemeinsam arbeiten', async
 		expect(await frame.evaluate(() => innerWidth)).toBe(390)
 	})
 
+	await test.step('die Vorschau wächst nicht über das Fenster hinaus', async () => {
+		await first.getByText('Computer', { exact: true }).click()
+		const height = () => first.locator('.editor__preview').evaluate((element) => element.getBoundingClientRect().height)
+		for (let check = 0; check < 5; check++) {
+			await first.waitForTimeout(100)
+			expect(await height()).toBeLessThanOrEqual(first.viewportSize().height)
+		}
+	})
+
 	await test.step('ungültige Eingabe wird am Feld erklärt', async () => {
 		await section(first, 'Verein')
 		await first.getByLabel('E-Mail-Adresse').fill('falsch')

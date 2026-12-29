@@ -130,6 +130,12 @@ veroeffentliche "FTPS-Seite" 200
 im_ftps grep -q '<h1>FTPS-Seite</h1>' /home/webseite/index.html || fehler "Seite liegt nicht auf dem FTPS-Server"
 veroeffentliche "FTPS-Seite zwei" 200
 im_ftps grep -q '<h1>FTPS-Seite zwei</h1>' /home/webseite/index.html || fehler "Seite wurde nicht ersetzt"
+gestern=$(TZ=Europe/Berlin date -d yesterday +%Y-%m-%d)
+im_ftps sh -c "mkdir /home/webseite/zaehlung && printf '<?php exit; ?>\\n{\"views\":1,\"visitors\":1}' > /home/webseite/zaehlung/$gestern.php && chown -R --reference=/home/webseite/index.html /home/webseite/zaehlung"
+pruefe "Aktualisieren über FTPS" "$(mitglied POST /quellen/aktualisieren)" 200
+mitglied GET /statistik >/dev/null
+grep -q "\"day\":\"$gestern\",\"views\":1" "$antwort" || fehler "Besucherzahlen kommen nicht über FTPS: $(cat "$antwort")"
+[ -z "$(im_ftps ls /home/webseite/zaehlung)" ] || fehler "Abgeholter Tag liegt noch auf dem FTPS-Server"
 occ config:list --output=json $app | grep -q "$NC_ADMIN_PASSWORT" && fehler "Passwort steht offen in der Konfiguration"
 im_webspace grep -q "$NC_ADMIN_PASSWORT" /var/www/html/data/nextcloud.log && fehler "Passwort steht im Protokoll"
 echo "ok FTPS: Zertifikat, Passwort, fremder Ordner und Übertragung"
@@ -199,6 +205,43 @@ mitglied GET /quellen >/dev/null
 grep -q 'gibt es nicht mehr' "$antwort" || fehler "Fehlender Ordner wird nicht gemeldet"
 dav MOVE "$davbasis/files/test-mitglied/Weg" -H "Destination: $davbasis/files/test-mitglied/Webseite" >/dev/null
 echo "ok Aktualisierung nur bei Änderungen, Fehler behalten den letzten Stand"
+
+# Besucher zählen: Summen in die Datenbank, Kürzel nur für einen Tag
+besuch() { curl -s -o /dev/null -w '%{http_code}' -A "$1" -X "${2:-POST}" "$web/zaehler.php" -d "von=${3:-}" -H "Sec-Fetch-Site: ${4:-same-origin}"; }
+pruefe "Zähler fehlt, solange er aus ist" "$(besuch Mozilla)" 404
+revision=$((revision + 1)) # „Nur im Entwurf“ wurde oben gespeichert
+mitglied PUT /entwurf -d "{\"revision\":$revision,\"content\":{\"general\":{\"name\":\"Musterverein\"},\"statistics\":{\"enabled\":true}}}" >/dev/null
+revision=$(wert revision)
+[ "$(mitglied POST /veroeffentlichen -d "{\"revision\":$revision}")" = 200 ] || fehler "Veröffentlichen beginnt nicht"
+pruefe "Veröffentlichen mit Zähler" "$(mitglied POST "/veroeffentlichen/$(wert id)")" 200
+pruefe "Besuch am Computer" "$(besuch 'Mozilla/5.0 (X11; Linux)' POST www.example.org)" 204
+pruefe "derselbe Besucher noch einmal" "$(besuch 'Mozilla/5.0 (X11; Linux)' POST '<b>x')" 204
+pruefe "Besuch am Handy" "$(besuch 'Mozilla/5.0 (iPhone) Mobile')" 204
+pruefe "Suchmaschine" "$(besuch 'Googlebot/2.1')" 204
+pruefe "Zähler lässt sich nicht aufrufen" "$(besuch Mozilla GET)" 405
+pruefe "Zähler nimmt nichts von fremden Seiten" "$(besuch Mozilla POST '' cross-site)" 405
+heute=$(TZ=Europe/Berlin date +%Y-%m-%d)
+gestern=$(TZ=Europe/Berlin date -d yesterday +%Y-%m-%d)
+pruefe "Zähldatei ist nicht öffentlich" "$(curl -s -o /dev/null -w '%{http_code}' "$web/zaehlung/$heute.php")" 403
+im_webspace grep -qE '([0-9]{1,3}\.){3}[0-9]{1,3}|Mozilla|iPhone' "$webspace/zaehlung/$heute.php" && fehler "Zähldatei enthält IP-Adresse oder Browser"
+# Am nächsten Tag bleiben nur Summen
+docker compose exec -T -u www-data nextcloud sh -c "mv $webspace/zaehlung/$heute.php $webspace/zaehlung/$gestern.php"
+besuch 'Mozilla/5.0 (X11; Linux)' >/dev/null
+im_webspace grep -q '"views":3,"visitors":2,' "$webspace/zaehlung/$gestern.php" || fehler "Kürzel vom Vortag sind nicht gelöscht"
+im_webspace grep -q salt "$webspace/zaehlung/$gestern.php" && fehler "Zufallswert vom Vortag ist nicht gelöscht"
+stundenlauf
+mitglied GET /statistik >/dev/null
+python3 - "$antwort" "$gestern" "$heute" <<'ENDE' || fehler "Besucherzahlen stimmen nicht: $(cat "$antwort")"
+import json, sys
+antwort, gestern, heute = sys.argv[1:]
+tage = json.load(open(antwort))["days"]
+assert tage == [
+    {"day": gestern, "views": 3, "visitors": 2, "mobile": 1, "referrers": {"example.org": 1}},
+    {"day": heute, "views": 1, "visitors": 1, "mobile": 0, "referrers": tage[1]["referrers"]},
+] and not tage[1]["referrers"]
+ENDE
+pruefe "nur der heutige Tag liegt noch auf dem Webspace" "$(im_webspace ls $webspace/zaehlung)" "$heute.php"
+echo "ok Besucherzahlen stehen in der Datenbank"
 db leeren
 # Über occ, weil der Webserver die gelöschten Werte noch kurz zwischenspeichert
 occ config:app:set $app source_user --value test-mitglied >/dev/null
@@ -210,6 +253,8 @@ occ config:app:set $app target_path --value $webspace >/dev/null
 cd .. # die Aufräumarbeiten laufen danach wieder in dev/
 status=0
 WEB_URL="$web" NC_URL="http://localhost:${NC_PORT:-8035}" TEST_PASSWORT="$passwort" npx playwright test --config tests/app/playwright.config.js bearbeiten einstellungen fotos veroeffentlichen uebertragen || status=$?
+# Braucht eine veröffentlichte Seite und noch keine Netzwerke, sonst würde „Jetzt aktualisieren“ sie abfragen
+WEB_URL="$web" NC_URL="http://localhost:${NC_PORT:-8035}" TEST_PASSWORT="$passwort" npx playwright test --config tests/app/playwright.config.js statistik || status=$?
 docker compose -f dev/compose.yml exec -T -u www-data nextcloud php /var/www/html/custom_apps/$app/tests/beitraege.php
 sleep 4 # Nextcloud speichert Einstellungen im Webserver 3 Sekunden zwischen
 WEB_URL="$web" NC_URL="http://localhost:${NC_PORT:-8035}" TEST_PASSWORT="$passwort" ADMIN_PASSWORT="$NC_ADMIN_PASSWORT" npx playwright test --config tests/app/playwright.config.js neues || status=$?

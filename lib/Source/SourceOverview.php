@@ -46,7 +46,7 @@ class SourceOverview {
 			'status' => array_map(function (string $name): array {
 				$state = $this->store->load($name);
 				return ['name' => $name, 'succeededAt' => $state->succeededAt, 'checkedAt' => $state->checkedAt, 'error' => $state->error];
-			}, ['folder', 'calendar', ...$this->social->networks(), 'website']),
+			}, ['folder', 'calendar', ...$this->social->networks(), 'website', ...($this->store->load('visits')->error !== '' ? ['visits'] : [])]),
 		];
 	}
 }

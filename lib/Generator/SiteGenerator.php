@@ -39,6 +39,7 @@ final class SiteGenerator {
 			'assets' => $assets,
 			'css' => $assets->add('style-', $css, 'css'),
 			'js' => $assets->add('seite-', self::read('seite.js'), 'js'),
+			'counter' => $site->countVisits ? $assets->add('zaehler-', self::read('zaehler.js'), 'js') : null,
 			'highlight' => $highlight,
 			'events' => $this->upcomingEvents($site->events, $highlight, $now),
 			'posts' => array_values(array_filter($site->posts, $this->isUsablePost(...))),
@@ -46,7 +47,7 @@ final class SiteGenerator {
 			'scale' => RehearsalScale::for([...$site->orchestra->rehearsals ?? [], ...$site->students->rehearsals ?? []]),
 		]);
 
-		return $assets->files() + [
+		return $assets->files() + ($site->countVisits ? ['zaehler.php' => self::read('zaehler.php')] : []) + [
 			'schrift/LICENSE.txt' => self::read('schrift/LICENSE'),
 			'.htaccess' => self::read('htaccess.txt'),
 			'index.html' => $html,

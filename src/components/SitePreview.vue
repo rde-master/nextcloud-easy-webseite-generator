@@ -97,6 +97,7 @@ watch(() => [props.revision, props.anchor, props.release, props.sources], async 
 .preview { display: flex; flex-direction: column; min-width: 0; height: 100%; border-inline-start: 1px solid var(--color-border); }
 .preview__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 8px 16px; }
 .preview__bar h2 { margin: 0; flex: 1; font-size: 18px; }
-.preview__stage { flex: 1; min-height: 0; overflow: hidden; background: var(--color-background-dark); }
-.preview__stage iframe { display: block; border: 0; background: #fff; transform-origin: 0 0; }
+.preview__stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--color-background-dark); }
+/* Aus dem Fluss genommen, sonst vergrößert der Rahmen die Fläche, nach der er sich richtet */
+.preview__stage iframe { position: absolute; inset-block-start: 0; inset-inline-start: 0; border: 0; background: #fff; transform-origin: 0 0; }
 </style>

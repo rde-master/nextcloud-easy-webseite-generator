@@ -14,7 +14,7 @@ use Psr\Log\LoggerInterface;
 class AlertService {
 	public const NAMES = [
 		'folder' => 'Fotos und Dokumente', 'calendar' => 'Kalender', 'instagram' => 'Instagram',
-		'facebook' => 'Facebook', 'youtube' => 'YouTube', 'website' => 'Webseite',
+		'facebook' => 'Facebook', 'youtube' => 'YouTube', 'website' => 'Webseite', 'visits' => 'Besucherzähler',
 	];
 	private const FAILURES = 3;
 
