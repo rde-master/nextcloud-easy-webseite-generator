@@ -11,7 +11,10 @@ test('Beiträge sehen, ausblenden, anheften und veröffentlichen', async ({ brow
 	const tiles = preview(page).locator('#neues .beitrag')
 	await expect(tiles).toHaveCount(3)
 	await expect(page.getByText('Instagram und Facebook')).toBeVisible()
-	await expect(page.locator('.posts img')).toHaveCount(3)
+	for (const post of await page.locator('.posts li').all()) {
+		await post.scrollIntoViewIfNeeded() // Bilder laden erst, wenn sie zu sehen sind
+		await expect(post.locator('img')).toBeVisible()
+	}
 
 	await page.getByRole('button', { name: 'Oben anheften: Nur auf Instagram' }).click()
 	await saved(page)
