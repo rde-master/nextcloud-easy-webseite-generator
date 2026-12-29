@@ -88,18 +88,6 @@ class FolderSource implements Source {
 		return new SourceResult($items, $left);
 	}
 
-	/**
-	 * @param array<array-key, mixed> $items
-	 * @return list<string> Namen im AssetStore
-	 */
-	public static function assetNames(array $items): array {
-		$names = [];
-		foreach ($items as $item) {
-			$names = [...$names, ...array_values($item['files'] ?? [])];
-		}
-		return $names;
-	}
-
 	/** @return list<array{string, File}> Unterordner und Datei */
 	private function files(): array {
 		if ($this->users->get($this->settings->user()) === null) {

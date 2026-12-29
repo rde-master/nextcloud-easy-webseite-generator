@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\EasyWebseiteGenerator\Tests\unit;
 
 use OCA\EasyWebseiteGenerator\Access\AccessGroup;
+use OCA\EasyWebseiteGenerator\Controller\ConnectionController;
 use OCA\EasyWebseiteGenerator\Controller\DraftController;
 use OCA\EasyWebseiteGenerator\Controller\HistoryController;
 use OCA\EasyWebseiteGenerator\Controller\PageController;
@@ -33,6 +34,9 @@ class AccessTest extends TestCase {
 			$cases["$controller nicht angemeldet"] = [$controller, null, false];
 		}
 		return $cases + [
+			'Verbindungen Mitglied' => [ConnectionController::class, 'mitglied', false],
+			'Verbindungen Admin' => [ConnectionController::class, 'admin', true],
+			'Verbindungen nicht angemeldet' => [ConnectionController::class, null, false],
 			'Einstellungen Mitglied' => [SettingsController::class, 'mitglied', false],
 			'Einstellungen Admin' => [SettingsController::class, 'admin', true],
 			'Einstellungen nicht angemeldet' => [SettingsController::class, null, false],

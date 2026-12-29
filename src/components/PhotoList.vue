@@ -7,7 +7,7 @@
 			<NcNoteCard v-else type="success" text="Alle Fotos haben eine Beschreibung." />
 			<ul>
 				<li v-for="photo in sources.photos" :key="photo.id">
-					<PhotoThumb :id="photo.id" />
+					<PhotoThumb :path="`/fotos/${photo.id}`" />
 					<NcTextField
 						:modelValue="descriptions.get(photo.id)"
 						:label="photo.folder ? `${photo.folder}: ${photo.name}` : photo.name"

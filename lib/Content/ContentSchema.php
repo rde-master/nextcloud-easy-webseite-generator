@@ -27,6 +27,10 @@ final class ContentSchema {
 			'enabled' => ['bool'], 'photo' => self::PHOTO, 'title' => ['line', 160], 'date' => ['date'], 'time' => ['time', '19:00'],
 			'text' => ['text', 5000], 'location' => ['line', 200], 'buttonLabel' => ['line', 60], 'buttonTarget' => ['link'],
 		],
+		'news' => [
+			'instagram' => ['bool', true], 'facebook' => ['bool', true], 'youtube' => ['bool', true],
+			'hidden' => ['list', 500, ['line', 100]], 'pinned' => ['line', 100],
+		],
 		'orchestra' => [
 			'photo' => self::PHOTO,
 			'text' => ['text', 5000], 'rehearsals' => self::REHEARSALS, 'rehearsalNote' => ['line', 200],
@@ -93,7 +97,7 @@ final class ContentSchema {
 	private function value(array $rule, mixed $value, string $path): mixed {
 		switch ($rule[0]) {
 			case 'bool':
-				return $value === true;
+				return is_bool($value) ? $value : $rule[1] ?? false;
 			case 'int':
 				$number = filter_var($value ?? $rule[3] ?? $rule[1], FILTER_VALIDATE_INT);
 				return is_int($number) && $number >= $rule[1] && $number <= $rule[2]

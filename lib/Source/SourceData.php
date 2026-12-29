@@ -8,6 +8,7 @@ use Closure;
 use OCA\EasyWebseiteGenerator\Generator\Model\Download;
 use OCA\EasyWebseiteGenerator\Generator\Model\Event;
 use OCA\EasyWebseiteGenerator\Generator\Model\Image;
+use OCA\EasyWebseiteGenerator\Generator\Model\Post;
 
 /** Zwischengespeicherte Daten für den Generator. Bilder werden erst beim Verwenden gelesen. */
 final readonly class SourceData {
@@ -18,6 +19,7 @@ final readonly class SourceData {
 	 * @param list<Event> $events
 	 * @param array<array-key, mixed> $items Fotos und Dokumente aus der FolderSource
 	 * @param ?Closure(string): ?string $read liest aus dem AssetStore
+	 * @param array<string, array<array-key, mixed>> $posts Netzwerk => Beiträge
 	 * @param bool $small nur eine mittlere Bildgröße, für die Vorschau
 	 */
 	public function __construct(
@@ -25,6 +27,7 @@ final readonly class SourceData {
 		private array $items = [],
 		private ?Closure $read = null,
 		private bool $small = false,
+		private array $posts = [],
 	) {
 	}
 
@@ -50,6 +53,22 @@ final readonly class SourceData {
 			}
 		}
 		return array_values(array_filter($images));
+	}
+
+	/**
+	 * @param list<string> $networks
+	 * @param list<string> $hidden
+	 * @return list<Post>
+	 */
+	public function posts(array $networks, array $hidden, string $pinned): array {
+		$posts = [];
+		foreach (PostList::visible($this->posts, $networks, $hidden, $pinned) as $post) {
+			$image = $this->image($post['item'], '');
+			if ($image !== null) {
+				$posts[] = new Post($post['networks'], $post['title'], $image, $post['item']['url'], $post['item']['videoId']);
+			}
+		}
+		return $posts;
 	}
 
 	/** @return list<Download> */

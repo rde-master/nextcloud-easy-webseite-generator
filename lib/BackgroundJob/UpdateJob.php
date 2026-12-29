@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\EasyWebseiteGenerator\BackgroundJob;
 
+use OCA\EasyWebseiteGenerator\Publishing\AlertService;
 use OCA\EasyWebseiteGenerator\Publishing\PublishException;
 use OCA\EasyWebseiteGenerator\Publishing\UpdateService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -14,6 +15,7 @@ class UpdateJob extends TimedJob {
 	public function __construct(
 		ITimeFactory $time,
 		private readonly UpdateService $updates,
+		private readonly AlertService $alerts,
 	) {
 		parent::__construct($time);
 		$this->setInterval(3600);
@@ -32,6 +34,8 @@ class UpdateJob extends TimedJob {
 			}
 		} catch (PublishException) {
 			// Gerade veröffentlicht jemand. Der nächste Lauf holt alles nach.
+			return;
 		}
+		$this->alerts->notify();
 	}
 }

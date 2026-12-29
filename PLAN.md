@@ -144,8 +144,8 @@ Nur Nextcloud-Administratoren sehen: Gruppe, Kalender, Fotoordner, Ablageziel, Z
 ### Instagram und Facebook
 
 - Offizielle Schnittstellen von Meta, nur lesend, nur das eigene Konto und die eigene Seite. Aktuelle Version und nötige Rechte vor dem Bau in der Meta-Doku prüfen.
-- Der Nutzer legt die Meta-App selbst an. Schreibe ihm dafür eine Schritt-für-Schritt-Anleitung nach `docs/`.
-- Der langlebige Instagram-Schlüssel gilt 60 Tage. Rechtzeitig erneuern (Vorschlag: ab 20 Tagen Restlaufzeit täglich versuchen) und bei Misserfolg warnen.
+- Der Nutzer legt die Meta-App selbst an. Die Schritt-für-Schritt-Anleitung dafür steht in den Einstellungen der App (Wunsch des Nutzers, vorher `docs/`).
+- Ein gemeinsamer Schlüssel der Facebook-Seite für beide Netzwerke, ohne festes Ablaufdatum. Das Instagram-Konto muss dafür professionell und mit der Seite verknüpft sein. Wird der Schlüssel ungültig, warnt die App. (Geändert am 29.12.2026, siehe Kapitel 14.)
 - Bilder herunterladen und selbst ausliefern. Beiträge verlinken auf das Original.
 - Steht derselbe Beitrag auf beiden Netzwerken, erscheint er einmal und gehört zu beiden Filtern. Erkennung über normalisierten Text und zeitliche Nähe. Ähnliche, aber verschiedene Beiträge dürfen nicht zusammenfallen.
 
@@ -807,7 +807,8 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - [x] Schritt 2: Felder, Entwurf, Vorschau, Gruppe und Rechte, Release 0.3.0. Bildfelder folgen mit dem Fotoordner in Schritt 4, „Neues“ in Schritt 5
 - [x] Schritt 3: Ablage, Prüfung, frühere Stände, Schutz des Zielordners, Release 0.4.0
 - [x] Schritt 4: Termine, Fotoordner, Dokumente, stündlicher Lauf, Statusseite, Release 0.5.0. Störungsmail folgt in Schritt 5
-- [ ] Schritt 5 bis 7
+- [x] Schritt 5: YouTube, Instagram, Facebook, doppelte Beiträge, Störungsmail, Release 0.6.0. Instagram und Facebook sind nur mit nachgestellten Antworten geprüft, bis der Nutzer die Meta-App angelegt hat
+- [ ] Schritt 6 und 7
 
 ### Entscheidungen
 
@@ -827,6 +828,12 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - 2026-12-29: Galerien und Downloads entstehen von selbst aus den Unterordnern „Orchester“, „Schüler“ und „Dokumente“. Höchstens 24 Fotos je Galerie, 20 PDFs mit je 10 MB. PDFs werden unverändert übernommen.
 - 2026-12-29: Fotos bis 40 MB und 50 Millionen Bildpunkte in 480, 960 und 1920 Pixel Breite. HEIC wird mit Hinweis abgelehnt, weil PHP es nicht zuverlässig lesen kann.
 - 2026-12-29: Fällt eine Quelle aus, bleibt ihr letzter erfolgreicher Stand online. Auch ein fehlender Ordner löscht keine Fotos von der Webseite.
+- 2026-12-29: Instagram läuft über die verknüpfte Facebook-Seite (`graph.facebook.com`, v27.0) statt über einen eigenen Schlüssel mit 60 Tagen: Laut Meta können neue Apps „Instagram API with Instagram Login“ nicht mehr einrichten. Der dauerhafte Seitenschlüssel erspart das Erneuern.
+- 2026-12-29: App-Geheimcode und Kurzzeitschlüssel von Meta dienen nur dem Umtausch und werden nicht gespeichert. Schlüssel stehen im Kopf oder Inhalt der Anfrage, nie in der Adresse.
+- 2026-12-29: YouTube über den öffentlichen Feed, vom Entwicklungsserver aus erfolgreich getestet. Kein Schlüssel nötig, es kommen die neuesten 15 Videos.
+- 2026-12-29: Je Netzwerk werden die neuesten 25 Beiträge geholt. Beiträge ohne Bild entfallen, weil das Design nur Bildkacheln kennt.
+- 2026-12-29: Instagram und Facebook gelten als derselbe Beitrag, wenn der Text ohne Schlagwörter, Links und Emojis gleich ist oder einer den anderen ab 40 Zeichen Länge fortsetzt, höchstens drei Tage auseinander.
+- 2026-12-29: Für die Störungsmail zählen nur automatische Läufe, nicht „Jetzt aktualisieren“.
 - 2026-12-29: Lizenz AGPL-3.0-or-later, vom Nutzer bestätigt.
 - 2026-12-29: Repo unter dem GitHub-Konto `rde-master`, vom Nutzer bestätigt.
 

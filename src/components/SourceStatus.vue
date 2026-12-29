@@ -1,6 +1,6 @@
 <template>
 	<div class="status">
-		<p>Termine, Fotos und Dokumente werden jede Stunde von selbst geholt und veröffentlicht. Texte gehen nur über „Veröffentlichen“ online.</p>
+		<p>Termine, Fotos und Dokumente werden jede Stunde von selbst geholt und veröffentlicht, Beiträge aus den Netzwerken alle vier Stunden. Texte gehen nur über „Veröffentlichen“ online.</p>
 		<NcButton variant="primary" :disabled="busy" @click="refresh">
 			Jetzt aktualisieren
 		</NcButton>
@@ -33,7 +33,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import { sources, update } from '../sources.js'
 
-const NAMES = { folder: 'Fotos und Dokumente', calendar: 'Kalender', website: 'Webseite' }
+const NAMES = { folder: 'Fotos und Dokumente', calendar: 'Kalender', instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', website: 'Webseite' }
 const busy = ref(false)
 const message = ref('')
 const formatTime = (time) => new Date(time * 1000).toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })

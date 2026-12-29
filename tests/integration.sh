@@ -39,7 +39,7 @@ pruefe() { [ "$2" = "$3" ] || fehler "$1: $2 statt $3"; echo "ok $1: $2"; }
 
 # Die Liste kommt aus Nextcloud, damit keine Route vergessen wird
 routen=$(occ router:list $app --output=json | python3 -c 'import json,sys;[print(r["request"].split("|")[0], r["path"]) for r in json.load(sys.stdin)]')
-[ "$(echo "$routen" | wc -l)" -ge 13 ] || fehler "Routenliste unvollständig"
+[ "$(echo "$routen" | wc -l)" -ge 18 ] || fehler "Routenliste unvollständig"
 echo "$routen" | while read -r methode pfad; do
 	pfad=$(echo "$pfad" | sed 's/{id}/1/')
 	pruefe "$methode $pfad ohne Gruppe" "$(anfrage "$methode" "$pfad" -u "test-fremd:$passwort" -H 'OCS-APIRequest: true')" 403
@@ -151,6 +151,11 @@ termin() { # Kennung, Titel, weitere Zeile
 quellen() { anfrage PUT "/apps/$app/einstellungen/quellen" -u "admin:$NC_ADMIN_PASSWORT" -H 'OCS-APIRequest: true' -H 'Content-Type: application/json' -d "$1"; }
 job=$(occ background-job:list --output=json --class 'OCA\EasyWebseiteGenerator\BackgroundJob\UpdateJob' | python3 -c 'import json,sys;print(json.load(sys.stdin)[0]["id"])')
 stundenlauf() { occ background-job:execute --force-execute "$job" >/dev/null; }
+verbindung() { anfrage PUT "/apps/$app/einstellungen/$1" -u "admin:$NC_ADMIN_PASSWORT" -H 'OCS-APIRequest: true' -H 'Content-Type: application/json' -d "$2"; }
+pruefe "Mitglied verbindet kein Netzwerk" "$(mitglied PUT /einstellungen/meta -d '{"appId":"1","secret":"x","token":"x"}')" 403
+pruefe "Mitglied ändert die Störungsmail nicht" "$(mitglied PUT /einstellungen/stoerung -d '{"email":"x@example.org"}')" 403
+pruefe "Verbindung ohne Angaben" "$(verbindung meta '{"appId":"","secret":"","token":""}')" 422
+pruefe "ungültige Störungsadresse" "$(verbindung stoerung '{"email":"falsch"}')" 422
 pruefe "Mitglied wählt keine Quellen" "$(mitglied PUT /einstellungen/quellen -d '{"user":"admin"}')" 403
 pruefe "fremder Pfad als Ordner" "$(quellen '{"user":"test-mitglied","folder":"../admin"}')" 422
 pruefe "Quellen einrichten" "$(quellen '{"user":"test-mitglied","folder":"Webseite","calendar":"verein"}')" 200
@@ -202,6 +207,8 @@ occ config:app:set $app target_type --value local >/dev/null
 occ config:app:set $app target_path --value $webspace >/dev/null
 cd .. # die Aufräumarbeiten laufen danach wieder in dev/
 status=0
-WEB_URL="$web" NC_URL="http://localhost:${NC_PORT:-8035}" TEST_PASSWORT="$passwort" npx playwright test --config tests/app/playwright.config.js || status=$?
+WEB_URL="$web" NC_URL="http://localhost:${NC_PORT:-8035}" TEST_PASSWORT="$passwort" npx playwright test --config tests/app/playwright.config.js bearbeiten fotos veroeffentlichen || status=$?
+docker compose -f dev/compose.yml exec -T -u www-data nextcloud php /var/www/html/custom_apps/$app/tests/beitraege.php
+WEB_URL="$web" NC_URL="http://localhost:${NC_PORT:-8035}" TEST_PASSWORT="$passwort" ADMIN_PASSWORT="$NC_ADMIN_PASSWORT" npx playwright test --config tests/app/playwright.config.js neues || status=$?
 cd dev
 exit $status

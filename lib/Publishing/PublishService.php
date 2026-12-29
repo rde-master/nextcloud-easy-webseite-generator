@@ -7,6 +7,7 @@ namespace OCA\EasyWebseiteGenerator\Publishing;
 use OCA\EasyWebseiteGenerator\Content\Draft;
 use OCA\EasyWebseiteGenerator\Content\SiteDataMapper;
 use OCA\EasyWebseiteGenerator\Generator\SiteGenerator;
+use OCA\EasyWebseiteGenerator\Source\SocialSettings;
 use OCA\EasyWebseiteGenerator\Source\SourceLoader;
 use OCA\EasyWebseiteGenerator\Source\SourceStore;
 use OCA\EasyWebseiteGenerator\Target\TargetException;
@@ -24,6 +25,7 @@ class PublishService {
 		private readonly TargetSettings $settings,
 		private readonly SourceLoader $sources,
 		private readonly SourceStore $states,
+		private readonly SocialSettings $social,
 		private readonly SiteGenerator $generator,
 		private readonly ITimeFactory $time,
 		private readonly RunLock $lock,
@@ -73,7 +75,7 @@ class PublishService {
 	 */
 	public function push(Release $release, callable $shouldPause): int {
 		$files = $this->generator->generate(SiteDataMapper::map($release->content, $this->sources->load()), $this->time->now());
-		(new SiteChecker())->check($files, $this->settings->secrets());
+		(new SiteChecker())->check($files, array_values(array_filter([...$this->settings->secrets(), $this->social->metaToken()])));
 		$left = (new Publisher())->run($files, $this->settings->open(), $this->settings->siteId(), $this->time->getTime(), $shouldPause);
 		if ($left === 0) {
 			$this->states->succeed('website');

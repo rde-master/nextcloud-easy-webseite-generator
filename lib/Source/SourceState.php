@@ -11,6 +11,9 @@ final readonly class SourceState {
 		public ?int $succeededAt = null,
 		public ?int $checkedAt = null,
 		public string $error = '',
+		/** Fehler in Folge bei automatischen Läufen */
+		public int $failures = 0,
+		public bool $notified = false,
 	) {
 	}
 }
