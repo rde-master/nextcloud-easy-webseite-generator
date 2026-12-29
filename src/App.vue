@@ -18,6 +18,16 @@
 		<NcAppContent>
 			<div class="editor">
 				<div class="editor__form">
+					<PublishBar
+						v-model:published="published"
+						class="editor__publish"
+						:draft="serverBase"
+						:revision="revision"
+						:saved="saved"
+						:ready="publishing.ready"
+						:address="publishing.address"
+						@view="viewed = $event"
+						@restored="restored" />
 					<h1>{{ section.name }}</h1>
 					<p class="editor__status" role="status">
 						{{ status }}
@@ -50,7 +60,12 @@
 						:path="`${section.id}.${field.key}`"
 						:errors="errors" />
 				</div>
-				<SitePreview class="editor__preview" :revision="revision" :anchor="section.anchor" />
+				<SitePreview
+					class="editor__preview"
+					:revision="revision"
+					:anchor="section.anchor"
+					:release="viewed"
+					@closeRelease="viewed = null" />
 			</div>
 		</NcAppContent>
 	</NcContent>
@@ -70,6 +85,7 @@ import NcContent from '@nextcloud/vue/components/NcContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import FormField from './components/FormField.vue'
+import PublishBar from './components/PublishBar.vue'
 import SitePreview from './components/SitePreview.vue'
 import { merge } from './merge.js'
 import { sections } from './sections.js'
@@ -78,6 +94,9 @@ const SAVE_DELAY = 800
 const copy = (value) => JSON.parse(JSON.stringify(value))
 
 const draft = loadState('easywebseitegenerator', 'draft')
+const publishing = loadState('easywebseitegenerator', 'publishing')
+const published = shallowRef(publishing.published)
+const viewed = shallowRef(null)
 const section = shallowRef(sections[0])
 const content = ref(copy(draft.content))
 const revision = ref(draft.revision)
@@ -89,8 +108,10 @@ const dirty = ref(false)
 
 // Stand beim letzten Speichern, einmal wie eingegeben und einmal wie vom Server bereinigt
 let mineBase = copy(draft.content)
-let serverBase = draft.content
+const serverBase = shallowRef(draft.content)
 let timer
+
+const saved = computed(() => !dirty.value && !saving.value && !conflict.value && !failed.value && Object.keys(errors.value).length === 0)
 
 const status = computed(() => {
 	if (saving.value) {
@@ -134,7 +155,7 @@ async function save() {
 	try {
 		const { data } = await axios.put(generateUrl('/apps/easywebseitegenerator/entwurf'), { revision: revision.value, content: sent })
 		mineBase = sent
-		serverBase = data.content
+		serverBase.value = data.content
 		revision.value = data.revision
 		errors.value = {}
 	} catch ({ response }) {
@@ -162,9 +183,9 @@ async function save() {
  * @param {{content: object, revision: number, user: string}} theirs neuer Stand auf dem Server
  */
 function applyConflict(theirs) {
-	const { content: merged, conflicts } = merge(content.value, mineBase, theirs.content, serverBase)
+	const { content: merged, conflicts } = merge(content.value, mineBase, theirs.content, serverBase.value)
 	mineBase = copy(theirs.content)
-	serverBase = theirs.content
+	serverBase.value = theirs.content
 	revision.value = theirs.revision
 	if (conflicts.length > 0) {
 		conflict.value = {
@@ -185,11 +206,24 @@ function resolve(keepMine) {
 	if (!keepMine) {
 		const next = copy(content.value)
 		ids.forEach((id) => {
-			next[id] = copy(serverBase[id])
+			next[id] = copy(serverBase.value[id])
 		})
 		content.value = next
 	}
 	save()
+}
+
+/**
+ * Zeigt den wiederhergestellten Stand als neuen Entwurf.
+ *
+ * @param {{content: object, revision: number}} data Antwort des Servers
+ */
+function restored(data) {
+	mineBase = copy(data.content)
+	serverBase.value = data.content
+	revision.value = data.revision
+	content.value = copy(data.content)
+	viewed.value = null
 }
 
 /**
@@ -209,7 +243,8 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', warn))
 <style scoped>
 .editor { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; height: 100%; }
 .editor__form { display: flex; flex-direction: column; gap: 20px; padding: 16px 24px 64px; overflow-y: auto; }
-.editor__form h1 { margin: 0; padding-inline-start: 32px; font-size: 24px; font-weight: bold; }
+.editor__publish { padding-inline-start: 32px; }
+.editor__form h1 { margin: 0; font-size: 24px; font-weight: bold; }
 .editor__status { color: var(--color-text-maxcontrast); }
 .editor__choice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 @media (max-width: 1100px) {

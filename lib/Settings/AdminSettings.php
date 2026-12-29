@@ -6,6 +6,7 @@ namespace OCA\EasyWebseiteGenerator\Settings;
 
 use OCA\EasyWebseiteGenerator\Access\AccessGroup;
 use OCA\EasyWebseiteGenerator\AppInfo\Application;
+use OCA\EasyWebseiteGenerator\Target\TargetSettings;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IGroup;
@@ -17,6 +18,7 @@ class AdminSettings implements ISettings {
 	public function __construct(
 		private readonly AccessGroup $group,
 		private readonly IGroupManager $groups,
+		private readonly TargetSettings $target,
 		private readonly IInitialState $state,
 	) {
 	}
@@ -30,6 +32,7 @@ class AdminSettings implements ISettings {
 				static fn (IGroup $group): array => ['id' => $group->getGID(), 'label' => $group->getDisplayName()],
 				$this->groups->search('', 500),
 			)),
+			'target' => $this->target->describe(),
 		]);
 		Util::addScript(Application::APP_ID, Application::APP_ID . '-admin');
 		Util::addStyle(Application::APP_ID, Application::APP_ID . '-admin');

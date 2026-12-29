@@ -5,3 +5,9 @@ Options -Indexes
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 </IfModule>
+# Hier läuft kein PHP, und die Dateiliste der App geht niemanden etwas an
+<IfModule mod_authz_core.c>
+  <FilesMatch "(\.(php\d*|phtml|phar)|^\.easywebseite\.json.*)$">
+    Require all denied
+  </FilesMatch>
+</IfModule>

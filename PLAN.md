@@ -805,11 +805,16 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - [x] Schritt 0: Repo, Commit-Schutz, CI und leere App, Release 0.1.0
 - [x] Schritt 1: Generator mit Vorlagen und Beispieldaten, Release 0.2.0. Pixelgleich mit dem Design bei 390 und 1280 px
 - [x] Schritt 2: Felder, Entwurf, Vorschau, Gruppe und Rechte, Release 0.3.0. Bildfelder folgen mit dem Fotoordner in Schritt 4, „Neues“ in Schritt 5
-- [ ] Schritt 3 bis 7
+- [x] Schritt 3: Ablage, Prüfung, frühere Stände, Schutz des Zielordners, Release 0.4.0
+- [ ] Schritt 4 bis 7
 
 ### Entscheidungen
 
 - 2026-12-29: `@nextcloud/vue` 9 mit Vue 3, PHP-Matrix 8.3 bis 8.5 (laut Doku zu Nextcloud 35).
+- 2026-12-29: Verschlüsselte Übertragung per FTPS mit dem `curl` von PHP, höchstens TLS 1.2: Mit TLS 1.3 bricht ProFTPD nach einigen Dateien ab, weil curl die Sitzung nicht wieder aufnimmt.
+- 2026-12-29: Schonfrist für nicht mehr benötigte Dateien sieben Tage. Aufgehoben werden die letzten 50 Veröffentlichungen.
+- 2026-12-29: „Wiederherstellen“ macht einen früheren Stand zum Entwurf. Online geht er erst mit „Veröffentlichen“.
+- 2026-12-29: Fehlt Impressum oder Datenschutz, warnt die App vor dem Veröffentlichen, verhindert es aber nicht.
 - 2026-12-29: Zugriff auf die Inhalte haben nur Mitglieder der Gruppe, auch Administratoren brauchen die Mitgliedschaft. Die Gruppe wählen nur Administratoren.
 - 2026-12-29: Gleichzeitige Änderungen werden je Bereich zusammengeführt. Nur bei Änderungen im selben Bereich fragt die App nach.
 - 2026-12-29: Der CSRF-Schutz ist nur für den Aufruf der App-Seite selbst abgeschaltet, sonst ließe sie sich nicht öffnen. Die Vorschau wird als Formular abgerufen und bleibt geschützt.

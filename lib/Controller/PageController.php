@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace OCA\EasyWebseiteGenerator\Controller;
 
 use OCA\EasyWebseiteGenerator\AppInfo\Application;
+use OCA\EasyWebseiteGenerator\Content\ContentSchema;
 use OCA\EasyWebseiteGenerator\Content\DraftStore;
+use OCA\EasyWebseiteGenerator\Publishing\ReleaseStore;
+use OCA\EasyWebseiteGenerator\Target\TargetSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
@@ -20,6 +23,8 @@ class PageController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly DraftStore $drafts,
+		private readonly ReleaseStore $releases,
+		private readonly TargetSettings $target,
 		private readonly IInitialState $state,
 	) {
 		parent::__construct(Application::APP_ID, $request);
@@ -38,6 +43,13 @@ class PageController extends Controller {
 	public function index(): TemplateResponse {
 		$draft = $this->drafts->load();
 		$this->state->provideInitialState('draft', ['content' => $draft->content, 'revision' => $draft->revision]);
+		$published = $this->releases->current()?->content;
+		$target = $this->target->describe();
+		$this->state->provideInitialState('publishing', [
+			'published' => $published === null ? null : ContentSchema::normalize($published),
+			'ready' => $target['type'] !== '',
+			'address' => $target['address'],
+		]);
 		Util::addScript(Application::APP_ID, Application::APP_ID . '-main');
 		Util::addStyle(Application::APP_ID, Application::APP_ID . '-main');
 

@@ -13,5 +13,21 @@ services:
     volumes:
       - daten:/var/www/html
       - ..:/var/www/html/custom_apps/easywebseitegenerator:ro
+      - webspace:/var/www/webspace
+  webspace:
+    image: httpd:2.4-alpine
+    # 33 ist www-data im Container der Nextcloud
+    command: sh -c 'mkdir -p /webspace/seite /webspace/test && chown 33:33 /webspace/seite /webspace/test && exec httpd-foreground'
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8036}:80"
+      - "127.0.0.1:${WEB_TEST_PORT:-8037}:81"
+    volumes:
+      - ./webspace/httpd.conf:/usr/local/apache2/conf/httpd.conf:ro
+      - webspace:/webspace
+  ftps:
+    build: ftps
+    environment:
+      FTPS_PASSWORT: ${NC_ADMIN_PASSWORT}
 volumes:
   daten:
+  webspace:
