@@ -10,11 +10,10 @@ use DateTimeZone;
 use OCA\EasyWebseiteGenerator\Generator\Model\Event;
 use Sabre\VObject\Component\VCalendar;
 use Sabre\VObject\Component\VEvent;
-use Sabre\VObject\InvalidDataException;
+use Sabre\VObject\Node;
+use Sabre\VObject\Property;
 use Sabre\VObject\Property\ICalendar\DateTime as DateTimeProperty;
 use Sabre\VObject\Property\ICalendar\Duration;
-use Sabre\VObject\Recur\MaxInstancesExceededException;
-use Sabre\VObject\Recur\NoInstancesException;
 
 /**
  * Macht aus Kalendereinträgen Termine für die Webseite. Übernommen werden nur
@@ -22,7 +21,7 @@ use Sabre\VObject\Recur\NoInstancesException;
  */
 final class EventReader {
 	/**
-	 * @param iterable<VCalendar> $objects
+	 * @param iterable<VCalendar&iterable<Node>> $objects
 	 * @return list<Event>
 	 */
 	public static function read(iterable $objects, DateTimeImmutable $from, DateTimeImmutable $until, int $limit): array {
@@ -32,7 +31,7 @@ final class EventReader {
 			try {
 				// Löst Serien samt Ausnahmen auf. Zeiten ohne Zeitzone gelten als Berliner Zeit.
 				$expanded = $object->expand($from, $until, $berlin);
-			} catch (NoInstancesException|MaxInstancesExceededException|InvalidDataException|\InvalidArgumentException) {
+			} catch (\Exception) {
 				continue; // Ein kaputter Eintrag darf die übrigen nicht verhindern
 			}
 			foreach ($expanded->select('VEVENT') as $entry) {
@@ -46,8 +45,12 @@ final class EventReader {
 		return array_slice($events, 0, $limit);
 	}
 
+	/** @param VEvent&iterable<Node> $entry */
 	private static function event(VEvent $entry, DateTimeZone $berlin): ?Event {
-		$text = static fn (string $name): string => trim((string)preg_replace('/\s+/u', ' ', (string)$entry->__get($name)));
+		$text = static function (string $name) use ($entry): string {
+			$property = $entry->__get($name);
+			return $property instanceof Property ? trim((string)preg_replace('/\s+/u', ' ', (string)$property)) : '';
+		};
 		$start = $entry->__get('DTSTART');
 		$end = $entry->__get('DTEND');
 		$duration = $entry->__get('DURATION');
@@ -56,9 +59,14 @@ final class EventReader {
 			return null;
 		}
 		$allDay = !$start->hasTime();
-		$startsAt = self::local($start->getDateTime($berlin), $berlin, $allDay);
-		if ($end instanceof DateTimeProperty) {
-			$endsAt = self::local($end->getDateTime($berlin), $berlin, $allDay);
+		$startDate = $start->getDateTime($berlin);
+		if ($startDate === null) {
+			return null;
+		}
+		$startsAt = self::local($startDate, $berlin, $allDay);
+		$endDate = $end instanceof DateTimeProperty ? $end->getDateTime($berlin) : null;
+		if ($endDate !== null) {
+			$endsAt = self::local($endDate, $berlin, $allDay);
 		} elseif ($duration instanceof Duration) {
 			$endsAt = $startsAt->add($duration->getDateInterval());
 		} else {
