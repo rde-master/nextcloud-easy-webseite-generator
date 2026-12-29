@@ -802,7 +802,7 @@ for (const bereich of document.querySelectorAll('.neues')) {
 ### Fortschritt
 
 - [x] Startauftrag: Plan gelesen, Designdateien herausgeholt, `CLAUDE.md` angelegt
-- [ ] Schritt 0: lokal fertig (App in Nextcloud 35.0.4 aktivierbar, Testschlüssel beim Commit gestoppt). Offen: Repo auf GitHub, CI-Lauf, Release
+- [x] Schritt 0: Repo, Commit-Schutz, CI und leere App, Release 0.1.0
 - [ ] Schritt 1 bis 7
 
 ### Entscheidungen
