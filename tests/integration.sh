@@ -54,7 +54,7 @@ pruefe "Administrator ohne Gruppe" "$(anfrage GET "/apps/$app/" -u "test-fremd:$
 
 mitglied() { m=$1; p=$2; shift 2; anfrage "$m" "/apps/$app$p" -u "test-mitglied:$passwort" -H 'OCS-APIRequest: true' -H 'Content-Type: application/json' "$@"; }
 pruefe "Mitglied öffnet die App" "$(mitglied GET /)" 200
-pruefe "Mitglied ändert Einstellungen nicht" "$(mitglied PUT /einstellungen -d '{"group":"admin"}')" 403
+pruefe "Mitglied ändert die Gruppe nicht" "$(mitglied PUT /einstellungen -d '{"group":"admin"}')" 403
 pruefe "Administrator wählt fehlende Gruppe" "$(anfrage PUT "/apps/$app/einstellungen" -u "admin:$NC_ADMIN_PASSWORT" -H 'OCS-APIRequest: true' -d 'group=gibt-es-nicht')" 422
 
 db leeren
@@ -152,13 +152,15 @@ quellen() { anfrage PUT "/apps/$app/einstellungen/quellen" -u "admin:$NC_ADMIN_P
 job=$(occ background-job:list --output=json --class 'OCA\EasyWebseiteGenerator\BackgroundJob\UpdateJob' | python3 -c 'import json,sys;print(json.load(sys.stdin)[0]["id"])')
 stundenlauf() { occ background-job:execute --force-execute "$job" >/dev/null; }
 verbindung() { anfrage PUT "/apps/$app/einstellungen/$1" -u "admin:$NC_ADMIN_PASSWORT" -H 'OCS-APIRequest: true' -H 'Content-Type: application/json' -d "$2"; }
-pruefe "Mitglied verbindet kein Netzwerk" "$(mitglied PUT /einstellungen/meta -d '{"appId":"1","secret":"x","token":"x"}')" 403
-pruefe "Mitglied ändert die Störungsmail nicht" "$(mitglied PUT /einstellungen/stoerung -d '{"email":"x@example.org"}')" 403
+pruefe "Mitglied ändert die Störungsmail" "$(mitglied PUT /einstellungen/stoerung -d '{"email":""}')" 200
+pruefe "Mitglied wählt keinen internen Server" "$(mitglied PUT /einstellungen/ablage -d '{"type":"ftps","host":"localhost","user":"x"}')" 422
 pruefe "Verbindung ohne Angaben" "$(verbindung meta '{"appId":"","secret":"","token":""}')" 422
 pruefe "ungültige Störungsadresse" "$(verbindung stoerung '{"email":"falsch"}')" 422
-pruefe "Mitglied wählt keine Quellen" "$(mitglied PUT /einstellungen/quellen -d '{"user":"admin"}')" 403
+pruefe "Mitglied wählt kein fremdes Konto" "$(mitglied PUT /einstellungen/quellen -d '{"user":"admin"}')" 403
 pruefe "fremder Pfad als Ordner" "$(quellen '{"user":"test-mitglied","folder":"../admin"}')" 422
-pruefe "Quellen einrichten" "$(quellen '{"user":"test-mitglied","folder":"Webseite","calendar":"verein"}')" 200
+pruefe "Mitglied wählt eigene Quellen" "$(mitglied PUT /einstellungen/quellen -d '{"user":"test-mitglied","folder":"Webseite","calendar":"verein"}')" 200
+kollegin() { anfrage PUT "/apps/$app/einstellungen/quellen" -u "test-kollegin:$passwort" -H 'OCS-APIRequest: true' -H 'Content-Type: application/json' -d "$1"; }
+pruefe "Kollegin ändert Ordner im fremden Konto nicht" "$(kollegin '{"user":"test-mitglied","folder":"Privat","calendar":"personal"}')" 403
 termin eins 'Probe & Fest' 'LOCATION:Musterhalle'
 termin zwei 'Geheime Sitzung' 'CLASS:PRIVATE'
 foto=$(mktemp)
@@ -207,7 +209,7 @@ occ config:app:set $app target_type --value local >/dev/null
 occ config:app:set $app target_path --value $webspace >/dev/null
 cd .. # die Aufräumarbeiten laufen danach wieder in dev/
 status=0
-WEB_URL="$web" NC_URL="http://localhost:${NC_PORT:-8035}" TEST_PASSWORT="$passwort" npx playwright test --config tests/app/playwright.config.js bearbeiten fotos veroeffentlichen || status=$?
+WEB_URL="$web" NC_URL="http://localhost:${NC_PORT:-8035}" TEST_PASSWORT="$passwort" npx playwright test --config tests/app/playwright.config.js bearbeiten einstellungen fotos veroeffentlichen || status=$?
 docker compose -f dev/compose.yml exec -T -u www-data nextcloud php /var/www/html/custom_apps/$app/tests/beitraege.php
 WEB_URL="$web" NC_URL="http://localhost:${NC_PORT:-8035}" TEST_PASSWORT="$passwort" ADMIN_PASSWORT="$NC_ADMIN_PASSWORT" npx playwright test --config tests/app/playwright.config.js neues || status=$?
 cd dev

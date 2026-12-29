@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace OCA\EasyWebseiteGenerator\Controller;
 
-use OCA\EasyWebseiteGenerator\Access\AccessGroup;
 use OCA\EasyWebseiteGenerator\AppInfo\Application;
 use OCA\EasyWebseiteGenerator\Generator\Html;
 use OCA\EasyWebseiteGenerator\Publishing\Publisher;
@@ -17,35 +16,32 @@ use OCA\EasyWebseiteGenerator\Target\TargetSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\NotPermittedException;
+use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserManager;
+use OCP\Security\IRemoteHostValidator;
 
-/** Nur für Administratoren: Es fehlt absichtlich NoAdminRequired, dazu prüft die AccessMiddleware. */
+/** Zugriff: Mitglieder der Gruppe, siehe AccessMiddleware. */
 class SettingsController extends Controller {
 	public function __construct(
 		IRequest $request,
-		private readonly AccessGroup $group,
 		private readonly TargetSettings $target,
 		private readonly SourceSettings $sources,
 		private readonly FolderSource $folder,
 		private readonly SourceStore $states,
 		private readonly IUserManager $users,
+		private readonly IGroupManager $groups,
+		private readonly IRemoteHostValidator $hosts,
+		private readonly ?string $userId,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
-	#[FrontpageRoute(verb: 'PUT', url: '/einstellungen')]
-	public function save(string $group): JSONResponse {
-		if (!$this->group->exists($group)) {
-			return new JSONResponse(['message' => 'Diese Gruppe gibt es nicht.'], Http::STATUS_UNPROCESSABLE_ENTITY);
-		}
-		$this->group->set($group);
-		return new JSONResponse(['group' => $group]);
-	}
-
 	/** Speichert das Ablageziel und prüft es, ohne dort etwas zu verändern. */
+	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'PUT', url: '/einstellungen/ablage')]
 	public function saveTarget(string $type, string $path = '', string $host = '', int $port = 21, string $user = '', #[\SensitiveParameter] string $password = '', string $folder = '', string $address = ''): JSONResponse {
 		$address = trim($address);
@@ -54,6 +50,10 @@ class SettingsController extends Controller {
 		}
 		if ($address !== '' && !str_starts_with((string)Html::safeUrl($address), 'https://')) {
 			return new JSONResponse(['message' => 'Die Adresse der Webseite muss mit https:// beginnen.'], Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+		// Nur Administratoren dürfen die Nextcloud mit Rechnern im internen Netz verbinden
+		if ($type === 'ftps' && !$this->isAdmin() && !$this->hosts->isValid(trim($host))) {
+			return new JSONResponse(['message' => 'Dieser Server ist nicht erlaubt. Möglich sind nur Server im Internet.'], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 		$this->target->save($type, trim($path), trim($host), $port, trim($user), $password, trim($folder), $address);
 		$message = 'Gespeichert. Die Verbindung steht und der Zielordner ist geeignet.';
@@ -67,11 +67,19 @@ class SettingsController extends Controller {
 		return new JSONResponse(['ok' => $ok, 'message' => $message, 'target' => $this->target->describe()]);
 	}
 
-	/** Wählt Konto, Fotoordner und Kalender. Fehlende Ordner werden angelegt. */
+	/**
+	 * Wählt Konto, Fotoordner und Kalender. Fehlende Ordner werden angelegt.
+	 * Mitglieder dürfen nur ihr eigenes Konto verwenden, sonst könnten sie fremde
+	 * Kalender und Ordner lesen und veröffentlichen.
+	 */
+	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'PUT', url: '/einstellungen/quellen')]
 	public function saveSources(string $user, string $folder = 'Webseite', string $calendar = ''): JSONResponse {
 		$user = trim($user);
 		$folder = trim($folder, " /\n\r\t");
+		if ($user !== $this->userId && !$this->isAdmin()) {
+			return new JSONResponse(['message' => 'Du kannst nur dein eigenes Konto verwenden. Ein anderes kann nur ein Administrator eintragen.'], Http::STATUS_FORBIDDEN);
+		}
 		if ($this->users->get($user) === null) {
 			return new JSONResponse(['message' => 'Dieses Konto gibt es nicht.'], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
@@ -94,6 +102,10 @@ class SettingsController extends Controller {
 			$message = $e instanceof SourceException ? $e->getMessage() : 'Das Konto darf diesen Ordner nicht anlegen.';
 			return new JSONResponse(['message' => $message], Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
-		return new JSONResponse(['sources' => $this->sources->describe()]);
+		return new JSONResponse(['sources' => $this->sources->describe((string)$this->userId, $this->isAdmin())]);
+	}
+
+	private function isAdmin(): bool {
+		return $this->userId !== null && $this->groups->isAdmin($this->userId);
 	}
 }

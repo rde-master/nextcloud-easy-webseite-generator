@@ -21,6 +21,11 @@ export async function update(onProgress) {
 		onProgress(left)
 	}
 	thumbnails.clear()
+	await reload()
+}
+
+/** Liest den Stand der Quellen neu, zum Beispiel nach geänderten Einstellungen. */
+export async function reload() {
 	sources.value = (await axios.get(url('/quellen'))).data
 }
 

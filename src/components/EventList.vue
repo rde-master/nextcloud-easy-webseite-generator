@@ -1,5 +1,5 @@
 <template>
-	<NcNoteCard v-if="!sources.configured.calendar" type="warning" text="Ein Administrator muss zuerst den Kalender auswählen." />
+	<NcNoteCard v-if="!sources.configured.calendar" type="warning" text="Es ist noch kein Kalender ausgewählt. Das geht links in den Einstellungen unter „Kalender und Fotos“." />
 	<p v-else-if="sources.events.length === 0">
 		Im Kalender stehen keine künftigen Termine. Der Bereich entfällt so lange auf der Webseite.
 	</p>

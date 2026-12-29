@@ -92,7 +92,7 @@ const status = computed(() => {
 		return progress.value
 	}
 	if (!props.ready) {
-		return 'Zum Veröffentlichen muss ein Administrator noch den Webspace einrichten.'
+		return 'Zum Veröffentlichen fehlt noch der Webspace. Richte ihn links in den Einstellungen ein.'
 	}
 	if (!published.value) {
 		return 'Noch nicht veröffentlicht'

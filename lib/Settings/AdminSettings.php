@@ -6,9 +6,6 @@ namespace OCA\EasyWebseiteGenerator\Settings;
 
 use OCA\EasyWebseiteGenerator\Access\AccessGroup;
 use OCA\EasyWebseiteGenerator\AppInfo\Application;
-use OCA\EasyWebseiteGenerator\Source\SocialSettings;
-use OCA\EasyWebseiteGenerator\Source\SourceSettings;
-use OCA\EasyWebseiteGenerator\Target\TargetSettings;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IGroup;
@@ -16,13 +13,11 @@ use OCP\IGroupManager;
 use OCP\Settings\ISettings;
 use OCP\Util;
 
+/** Nur die Wahl der Gruppe. Alles andere stellen ihre Mitglieder in der App ein. */
 class AdminSettings implements ISettings {
 	public function __construct(
 		private readonly AccessGroup $group,
 		private readonly IGroupManager $groups,
-		private readonly TargetSettings $target,
-		private readonly SourceSettings $sources,
-		private readonly SocialSettings $social,
 		private readonly IInitialState $state,
 	) {
 	}
@@ -36,9 +31,6 @@ class AdminSettings implements ISettings {
 				static fn (IGroup $group): array => ['id' => $group->getGID(), 'label' => $group->getDisplayName()],
 				$this->groups->search('', 500),
 			)),
-			'sources' => $this->sources->describe(),
-			'social' => $this->social->describe(),
-			'target' => $this->target->describe(),
 		]);
 		Util::addScript(Application::APP_ID, Application::APP_ID . '-admin');
 		Util::addStyle(Application::APP_ID, Application::APP_ID . '-admin');

@@ -83,7 +83,7 @@ class MetaClient {
 		// Die Meldung von Meta wird nicht übernommen, sie kann Teile der Anfrage enthalten
 		throw new SourceException(match (true) {
 			$code === 101 => 'Meta kennt diese App-ID nicht oder der App-Geheimcode passt nicht dazu.',
-			$code === 190, $code === 102, $code === 2500 => 'Der Schlüssel von Meta gilt nicht mehr. Ein Administrator muss die Verbindung in den Einstellungen erneuern.',
+			$code === 190, $code === 102, $code === 2500 => 'Der Schlüssel von Meta gilt nicht mehr. Bitte erneuere die Verbindung in den Einstellungen unter „Netzwerke“.',
 			$code === 3, $code === 10, $code >= 200 && $code <= 299 => 'Meta verweigert den Zugriff. Wahrscheinlich fehlt eine der Berechtigungen aus der Anleitung.',
 			in_array($code, [4, 17, 32, 341, 613, 80001, 80002], true) => 'Meta nimmt gerade keine weiteren Abfragen an. Das löst sich meist nach einigen Stunden von selbst.',
 			$code === 1, $code === 2, $status >= 500 => 'Meta hat gerade eine Störung.',

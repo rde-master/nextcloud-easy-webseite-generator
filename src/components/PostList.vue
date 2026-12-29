@@ -1,5 +1,5 @@
 <template>
-	<NcNoteCard v-if="sources.networks.length === 0" type="warning" text="Ein Administrator muss zuerst YouTube, Instagram oder Facebook verbinden." />
+	<NcNoteCard v-if="sources.networks.length === 0" type="warning" text="Es ist noch kein Netzwerk verbunden. Das geht links in den Einstellungen unter „Netzwerke“." />
 	<p v-else-if="sources.posts.length === 0">
 		Noch keine Beiträge geladen. Unter „Status“ kannst du sie sofort holen.
 	</p>

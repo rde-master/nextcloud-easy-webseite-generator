@@ -2,6 +2,7 @@
 	<NcContent appName="easywebseitegenerator">
 		<NcAppNavigation aria-label="Bereiche der Webseite">
 			<template #list>
+				<NcAppNavigationCaption name="Inhalte" />
 				<NcAppNavigationItem
 					v-for="item in sections"
 					:key="item.id"
@@ -9,7 +10,18 @@
 					:active="item.id === section.id"
 					@click.prevent="section = item">
 					<template #icon>
-						<NcIconSvgWrapper :path="hasErrors(item.id) ? mdiAlertCircleOutline : mdiTextBoxOutline" />
+						<NcIconSvgWrapper :path="hasErrors(item.id) ? mdiAlertCircleOutline : item.icon" />
+					</template>
+				</NcAppNavigationItem>
+				<NcAppNavigationCaption name="Einstellungen" />
+				<NcAppNavigationItem
+					v-for="item in settingsSections"
+					:key="item.id"
+					:name="item.name"
+					:active="item.id === section.id"
+					@click.prevent="section = item">
+					<template #icon>
+						<NcIconSvgWrapper :path="item.icon" />
 					</template>
 				</NcAppNavigationItem>
 			</template>
@@ -24,12 +36,12 @@
 						:draft="serverBase"
 						:revision="revision"
 						:saved="saved"
-						:ready="publishing.ready"
-						:address="publishing.address"
+						:ready="settings.target.type !== ''"
+						:address="settings.target.address"
 						@view="viewed = $event"
 						@restored="restored" />
 					<h1>{{ section.name }}</h1>
-					<p class="editor__status" role="status">
+					<p v-if="!settingsSections.includes(section)" class="editor__status" role="status">
 						{{ status }}
 					</p>
 
@@ -66,6 +78,10 @@
 						v-model:pinned="content.news.pinned" />
 					<PhotoList v-if="section.id === 'photos'" />
 					<SourceStatus v-if="section.id === 'status'" />
+					<SourceSettings v-if="section.id === 'sources'" />
+					<TargetSettings v-if="section.id === 'target'" />
+					<NetworkSettings v-if="section.id === 'networks'" />
+					<AlertSettings v-if="section.id === 'alerts'" />
 				</div>
 				<SitePreview
 					class="editor__preview"
@@ -80,27 +96,33 @@
 </template>
 
 <script setup>
-import { mdiAlertCircleOutline, mdiTextBoxOutline } from '@mdi/js'
+import { mdiAlertCircleOutline } from '@mdi/js'
 import axios from '@nextcloud/axios'
 import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
 import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import NcAppContent from '@nextcloud/vue/components/NcAppContent'
 import NcAppNavigation from '@nextcloud/vue/components/NcAppNavigation'
+import NcAppNavigationCaption from '@nextcloud/vue/components/NcAppNavigationCaption'
 import NcAppNavigationItem from '@nextcloud/vue/components/NcAppNavigationItem'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcContent from '@nextcloud/vue/components/NcContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
+import AlertSettings from './components/AlertSettings.vue'
 import EventList from './components/EventList.vue'
 import FormField from './components/FormField.vue'
+import NetworkSettings from './components/NetworkSettings.vue'
 import PhotoList from './components/PhotoList.vue'
 import PostList from './components/PostList.vue'
 import PublishBar from './components/PublishBar.vue'
 import SitePreview from './components/SitePreview.vue'
+import SourceSettings from './components/SourceSettings.vue'
 import SourceStatus from './components/SourceStatus.vue'
+import TargetSettings from './components/TargetSettings.vue'
 import { merge } from './merge.js'
-import { sections } from './sections.js'
+import { sections, settingsSections } from './sections.js'
+import { settings } from './settings.js'
 import { sources } from './sources.js'
 
 const SAVE_DELAY = 800

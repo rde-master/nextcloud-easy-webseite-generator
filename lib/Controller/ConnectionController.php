@@ -14,10 +14,11 @@ use OCA\EasyWebseiteGenerator\Source\YoutubeSource;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
-/** Verbindungen zu den Netzwerken. Nur für Administratoren wie der SettingsController. */
+/** Verbindungen zu den Netzwerken. Zugriff: Mitglieder der Gruppe, siehe AccessMiddleware. */
 class ConnectionController extends Controller {
 	public function __construct(
 		IRequest $request,
@@ -31,6 +32,7 @@ class ConnectionController extends Controller {
 	}
 
 	/** Ohne Kennung wird die Verbindung getrennt. */
+	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'PUT', url: '/einstellungen/youtube')]
 	public function saveYoutube(string $channel): JSONResponse {
 		$channel = (string)preg_replace('~^https://(www\.)?youtube\.com/channel/~', '', trim($channel));
@@ -53,6 +55,7 @@ class ConnectionController extends Controller {
 	}
 
 	/** Die drei Angaben dienen nur dem Umtausch und werden nicht gespeichert. */
+	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'PUT', url: '/einstellungen/meta')]
 	public function saveMeta(string $appId, #[\SensitiveParameter] string $secret, #[\SensitiveParameter] string $token, string $page = ''): JSONResponse {
 		[$appId, $secret, $token] = [trim($appId), trim($secret), trim($token)];
@@ -83,6 +86,7 @@ class ConnectionController extends Controller {
 			: " und Instagram „{$chosen['instagramName']}“."));
 	}
 
+	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'DELETE', url: '/einstellungen/meta')]
 	public function forgetMeta(): JSONResponse {
 		$this->settings->forgetMeta();
@@ -91,6 +95,7 @@ class ConnectionController extends Controller {
 		return $this->done('Getrennt. Der Schlüssel ist gelöscht, die Beiträge verschwinden mit der nächsten Aktualisierung.');
 	}
 
+	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'PUT', url: '/einstellungen/stoerung')]
 	public function saveAlert(string $email): JSONResponse {
 		$email = trim($email);
