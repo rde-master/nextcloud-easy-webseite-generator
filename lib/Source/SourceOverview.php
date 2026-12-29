@@ -13,6 +13,7 @@ class SourceOverview {
 		private readonly SourceStore $store,
 		private readonly SourceLoader $loader,
 		private readonly SourceSettings $settings,
+		private readonly SocialSettings $social,
 	) {
 	}
 
@@ -33,6 +34,10 @@ class SourceOverview {
 			'photos' => $photos,
 			'documents' => $documents,
 			'problems' => $problems,
+			'networks' => $this->social->networks(),
+			'posts' => array_map(static fn (array $post): array => [
+				'id' => $post['id'], 'ids' => $post['ids'], 'networks' => $post['networks'], 'title' => $post['title'], 'time' => $post['time'],
+			], PostList::all($this->loader->posts())),
 			'events' => array_map(static fn (Event $event): array => [
 				'title' => $event->title,
 				'date' => $event->start->format('j. ') . GermanDate::month($event->start) . $event->start->format(' Y'),
@@ -41,7 +46,7 @@ class SourceOverview {
 			'status' => array_map(function (string $name): array {
 				$state = $this->store->load($name);
 				return ['name' => $name, 'succeededAt' => $state->succeededAt, 'checkedAt' => $state->checkedAt, 'error' => $state->error];
-			}, ['folder', 'calendar', 'website']),
+			}, ['folder', 'calendar', ...$this->social->networks(), 'website']),
 		];
 	}
 }

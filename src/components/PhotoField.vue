@@ -5,7 +5,7 @@
 			{{ hint }}
 		</p>
 		<template v-if="photo">
-			<PhotoThumb :id="photo.id" class="photo__image" />
+			<PhotoThumb :path="`/fotos/${photo.id}`" class="photo__image" />
 			<NcTextField
 				:modelValue="descriptions.get(photo.id)"
 				:label="`Bildbeschreibung für ${photo.name}`"
@@ -31,7 +31,7 @@
 			<ul v-else class="photo__grid">
 				<li v-for="entry in sources.photos" :key="entry.id">
 					<button type="button" :aria-pressed="entry.id === value" @click="choose(entry.id)">
-						<PhotoThumb :id="entry.id" />
+						<PhotoThumb :path="`/fotos/${entry.id}`" />
 						{{ entry.folder ? `${entry.folder}: ` : '' }}{{ entry.name }}
 					</button>
 				</li>

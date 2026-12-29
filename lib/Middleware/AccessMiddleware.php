@@ -6,6 +6,7 @@ namespace OCA\EasyWebseiteGenerator\Middleware;
 
 use Exception;
 use OCA\EasyWebseiteGenerator\Access\AccessGroup;
+use OCA\EasyWebseiteGenerator\Controller\ConnectionController;
 use OCA\EasyWebseiteGenerator\Controller\PageController;
 use OCA\EasyWebseiteGenerator\Controller\SettingsController;
 use OCP\AppFramework\Controller;
@@ -32,7 +33,7 @@ class AccessMiddleware extends Middleware {
 	#[\Override]
 	public function beforeController(Controller $controller, string $methodName): void {
 		$userId = $this->session->getUser()?->getUID();
-		$allowed = $controller instanceof SettingsController
+		$allowed = $controller instanceof SettingsController || $controller instanceof ConnectionController
 			? $userId !== null && $this->groups->isAdmin($userId)
 			: $this->group->includes($userId);
 		if (!$allowed) {

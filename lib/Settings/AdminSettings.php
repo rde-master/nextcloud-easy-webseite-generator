@@ -6,6 +6,7 @@ namespace OCA\EasyWebseiteGenerator\Settings;
 
 use OCA\EasyWebseiteGenerator\Access\AccessGroup;
 use OCA\EasyWebseiteGenerator\AppInfo\Application;
+use OCA\EasyWebseiteGenerator\Source\SocialSettings;
 use OCA\EasyWebseiteGenerator\Source\SourceSettings;
 use OCA\EasyWebseiteGenerator\Target\TargetSettings;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -21,6 +22,7 @@ class AdminSettings implements ISettings {
 		private readonly IGroupManager $groups,
 		private readonly TargetSettings $target,
 		private readonly SourceSettings $sources,
+		private readonly SocialSettings $social,
 		private readonly IInitialState $state,
 	) {
 	}
@@ -35,6 +37,7 @@ class AdminSettings implements ISettings {
 				$this->groups->search('', 500),
 			)),
 			'sources' => $this->sources->describe(),
+			'social' => $this->social->describe(),
 			'target' => $this->target->describe(),
 		]);
 		Util::addScript(Application::APP_ID, Application::APP_ID . '-admin');

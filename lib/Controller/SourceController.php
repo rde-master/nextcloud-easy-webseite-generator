@@ -41,18 +41,27 @@ class SourceController extends Controller {
 	public function update(): JSONResponse {
 		$end = microtime(true) + self::SECONDS_PER_STEP;
 		try {
-			return new JSONResponse(['left' => $this->updates->step(static fn (): bool => microtime(true) >= $end)]);
+			return new JSONResponse(['left' => $this->updates->step(static fn (): bool => microtime(true) >= $end, true)]);
 		} catch (PublishException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_CONFLICT);
 		}
 	}
 
 	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/beitraege/{id}', requirements: ['id' => '[\w-]+'])]
+	public function post(string $id): DataDisplayResponse|JSONResponse {
+		return $this->image($this->loader->postThumbnail($id));
+	}
+
+	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'GET', url: '/fotos/{id}', requirements: ['id' => '\d+'])]
 	public function photo(int $id): DataDisplayResponse|JSONResponse {
-		$webp = $this->loader->thumbnail($id);
+		return $this->image($this->loader->thumbnail($id));
+	}
+
+	private function image(?string $webp): DataDisplayResponse|JSONResponse {
 		return $webp === null
-			? new JSONResponse(['message' => 'Dieses Foto gibt es nicht.'], Http::STATUS_NOT_FOUND)
+			? new JSONResponse(['message' => 'Dieses Bild gibt es nicht.'], Http::STATUS_NOT_FOUND)
 			: new DataDisplayResponse($webp, Http::STATUS_OK, ['Content-Type' => 'image/webp']);
 	}
 }

@@ -27,14 +27,14 @@ export async function update(onProgress) {
 /**
  * Lädt ein Vorschaubild. Ein normales <img> ginge nicht, weil auch diese Route den CSRF-Schlüssel verlangt.
  *
- * @param {number} id Kennung des Fotos
+ * @param {string} path /fotos/… oder /beitraege/…
  * @return {Promise<string>} Adresse für <img>
  */
-export function thumbnail(id) {
-	if (!thumbnails.has(id)) {
-		const loading = axios.get(url(`/fotos/${id}`), { responseType: 'blob' }).then(({ data }) => URL.createObjectURL(data))
-		loading.catch(() => thumbnails.delete(id))
-		thumbnails.set(id, loading)
+export function thumbnail(path) {
+	if (!thumbnails.has(path)) {
+		const loading = axios.get(url(path), { responseType: 'blob' }).then(({ data }) => URL.createObjectURL(data))
+		loading.catch(() => thumbnails.delete(path))
+		thumbnails.set(path, loading)
 	}
-	return thumbnails.get(id)
+	return thumbnails.get(path)
 }

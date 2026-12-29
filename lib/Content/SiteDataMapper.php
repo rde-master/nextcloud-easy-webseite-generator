@@ -60,6 +60,11 @@ final class SiteDataMapper {
 			welcomeText: $c->welcome->text,
 			highlight: $highlight,
 			events: $sources->events,
+			posts: $sources->posts(
+				array_values(array_filter(['instagram', 'facebook', 'youtube'], static fn (string $network): bool => $c->news->$network)),
+				$c->news->hidden,
+				$c->news->pinned,
+			),
 			orchestra: new Orchestra(
 				$c->orchestra->text,
 				$sources->photo($c->orchestra->photo, $alts),

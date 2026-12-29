@@ -21,6 +21,7 @@ Nextcloud-35-App, die eine statische Vereinswebseite erzeugt. Verbindlich ist [P
 - Neue Eingabefelder brauchen einen Eintrag in `lib/Content/ContentSchema.php`, `lib/Content/SiteDataMapper.php` und `src/sections.js`.
 - Neue Tabellen und Einstellungen auch in `tests/zustand.php` eintragen, sonst verändert der Integrationstest die Testinstanz.
 - Quellen liegen in `lib/Source/`. Ein Fehler darf den letzten erfolgreichen Stand nie überschreiben.
+- Fremde Server nur über `lib/Source/WebClient.php` abfragen. Tests rufen nie echte Netzwerke auf, Beispielbeiträge legt `tests/beitraege.php` an.
 - Schlüssel nur als vertraulicher Wert über `IAppConfig`, nie in Protokolle, Fehlermeldungen oder Adressen.
 - Alle Ausgaben je nach Stelle maskieren (HTML, Attribut, URL). Links nur `https`, `mailto`, `tel`.
 - Netzwerk nur zu festen Adressen über den HTTP-Client von Nextcloud, mit Größen- und Zeitgrenze.

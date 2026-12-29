@@ -60,6 +60,10 @@
 						:path="`${section.id}.${field.key}`"
 						:errors="errors" />
 					<EventList v-if="section.id === 'events'" />
+					<PostList
+						v-if="section.id === 'news'"
+						v-model:hidden="content.news.hidden"
+						v-model:pinned="content.news.pinned" />
 					<PhotoList v-if="section.id === 'photos'" />
 					<SourceStatus v-if="section.id === 'status'" />
 				</div>
@@ -91,6 +95,7 @@ import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import EventList from './components/EventList.vue'
 import FormField from './components/FormField.vue'
 import PhotoList from './components/PhotoList.vue'
+import PostList from './components/PostList.vue'
 import PublishBar from './components/PublishBar.vue'
 import SitePreview from './components/SitePreview.vue'
 import SourceStatus from './components/SourceStatus.vue'

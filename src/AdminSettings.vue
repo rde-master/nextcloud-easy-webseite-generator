@@ -80,6 +80,8 @@
 			</NcButton>
 			<NcNoteCard v-if="result" :type="result.ok ? 'success' : 'warning'" :text="result.message" />
 		</form>
+
+		<ConnectionSettings />
 	</NcSettingsSection>
 </template>
 
@@ -96,6 +98,7 @@ import NcPasswordField from '@nextcloud/vue/components/NcPasswordField'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcSettingsSection from '@nextcloud/vue/components/NcSettingsSection'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import ConnectionSettings from './components/ConnectionSettings.vue'
 
 const FAILED = 'Die Einstellung konnte nicht gespeichert werden.'
 const settings = loadState('easywebseitegenerator', 'settings')

@@ -76,6 +76,17 @@ export const sections = [
 		fields: [],
 	},
 	{
+		id: 'news',
+		name: 'Neues',
+		anchor: 'neues',
+		note: 'Beiträge kommen alle vier Stunden von selbst aus den Netzwerken. Beiträge ohne Bild erscheinen nicht. Ausblenden und Anheften gilt auf der Webseite, sobald du veröffentlichst.',
+		fields: [
+			{ key: 'instagram', type: 'toggle', label: 'Instagram zeigen' },
+			{ key: 'facebook', type: 'toggle', label: 'Facebook zeigen' },
+			{ key: 'youtube', type: 'toggle', label: 'YouTube zeigen' },
+		],
+	},
+	{
 		id: 'orchestra',
 		name: 'Orchester',
 		anchor: 'orchester',
