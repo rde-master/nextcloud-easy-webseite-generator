@@ -5,7 +5,7 @@
 	<name>Easy Webseite Generator</name>
 	<summary>Vereinswebseite in der Nextcloud pflegen und als statische Seite veröffentlichen</summary>
 	<description>Erzeugt aus Texten, Terminen und Fotos in der Nextcloud eine schnelle, statische Vereinswebseite ohne Login, Datenbank und Cookies.</description>
-	<version>0.2.0</version>
+	<version>0.3.0</version>
 	<licence>AGPL-3.0-or-later</licence>
 	<author>rde-master</author>
 	<namespace>EasyWebseiteGenerator</namespace>
@@ -15,11 +15,7 @@
 		<php min-version="8.3"/>
 		<nextcloud min-version="35" max-version="35"/>
 	</dependencies>
-	<navigations>
-		<!-- Bis die Gruppenprüfung in Schritt 2 da ist, nur für Administratoren -->
-		<navigation role="admin">
-			<name>Webseite</name>
-			<route>easywebseitegenerator.page.index</route>
-		</navigation>
-	</navigations>
+	<settings>
+		<admin>OCA\EasyWebseiteGenerator\Settings\AdminSettings</admin>
+	</settings>
 </info>

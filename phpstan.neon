@@ -1,7 +1,16 @@
 parameters:
 	level: 8
+	treatPhpDocTypesAsCertain: false
 	paths:
 		- lib
 		- tests
 	scanDirectories:
 		- vendor/nextcloud/ocp
+	ignoreErrors:
+		# Reine Doku-Angabe: Statuscode und Kopfzeilen als Typparameter der Nextcloud-Antworten
+		-
+			identifier: missingType.generics
+			paths:
+				- lib/Controller/*
+				- lib/Middleware/*
+				- lib/Settings/*

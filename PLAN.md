@@ -804,12 +804,15 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - [x] Startauftrag: Plan gelesen, Designdateien herausgeholt, `CLAUDE.md` angelegt
 - [x] Schritt 0: Repo, Commit-Schutz, CI und leere App, Release 0.1.0
 - [x] Schritt 1: Generator mit Vorlagen und Beispieldaten, Release 0.2.0. Pixelgleich mit dem Design bei 390 und 1280 px
-- [ ] Schritt 2 bis 7
+- [x] Schritt 2: Felder, Entwurf, Vorschau, Gruppe und Rechte, Release 0.3.0. Bildfelder folgen mit dem Fotoordner in Schritt 4, „Neues“ in Schritt 5
+- [ ] Schritt 3 bis 7
 
 ### Entscheidungen
 
 - 2026-12-29: `@nextcloud/vue` 9 mit Vue 3, PHP-Matrix 8.3 bis 8.5 (laut Doku zu Nextcloud 35).
-- 2026-12-29: Bis zur Gruppenprüfung in Schritt 2 ist die App nur für Administratoren erreichbar.
+- 2026-12-29: Zugriff auf die Inhalte haben nur Mitglieder der Gruppe, auch Administratoren brauchen die Mitgliedschaft. Die Gruppe wählen nur Administratoren.
+- 2026-12-29: Gleichzeitige Änderungen werden je Bereich zusammengeführt. Nur bei Änderungen im selben Bereich fragt die App nach.
+- 2026-12-29: Der CSRF-Schutz ist nur für den Aufruf der App-Seite selbst abgeschaltet, sonst ließe sie sich nicht öffnen. Die Vorschau wird als Formular abgerufen und bleibt geschützt.
 - 2026-12-29: Die Schrift liegt mit Lizenz in `site/schrift/` (aus `@fontsource-variable/manrope` 6.0.0).
 - 2026-12-29: Beitragstitel stehen als Bildbeschreibung statt als `aria-label`, damit Vorleseprogramme auch das Netzwerk nennen. Optisch unverändert.
 - 2026-12-29: Die große Veranstaltung verschwindet am Ende ihres Tages. Hat der Kalender zur selben Zeit einen Termin, erscheint nur dieser im Karussell.

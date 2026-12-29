@@ -1,0 +1,147 @@
+/**
+ * Bereiche in der Reihenfolge der Webseite mit ihren Feldern.
+ * Prüfung und Grenzen liegen auf dem Server in lib/Content/ContentSchema.php.
+ */
+const MARKDOWN = 'Möglich sind Absätze, **fett**, Listen mit - und Links als [Text](https://…).'
+const WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']
+const TARGET = 'E-Mail-Adresse oder Adresse mit https://'
+
+const rehearsals = {
+	key: 'rehearsals',
+	type: 'rows',
+	label: 'Probenzeiten',
+	add: 'Probenzeit hinzufügen',
+	max: 14,
+	empty: { weekday: 1, start: '19:00', end: '21:00' },
+	fields: [
+		{ key: 'weekday', type: 'choice', label: 'Wochentag', options: WEEKDAYS.map((label, index) => ({ value: index + 1, label })) },
+		{ key: 'start', type: 'time', label: 'Beginn' },
+		{ key: 'end', type: 'time', label: 'Ende' },
+	],
+}
+
+export const sections = [
+	{
+		id: 'general',
+		name: 'Allgemein',
+		anchor: 'start',
+		fields: [
+			{ key: 'name', label: 'Vereinsname' },
+			{ key: 'accentColor', type: 'color', label: 'Akzentfarbe', hint: 'Weiße Schrift muss darauf gut lesbar sein.' },
+			{ key: 'description', type: 'textarea', label: 'Kurzbeschreibung für Suchmaschinen', hint: 'Ein bis zwei Sätze. Sie erscheinen zum Beispiel in der Google-Suche.' },
+		],
+	},
+	{
+		id: 'welcome',
+		name: 'Willkommen',
+		anchor: 'start',
+		fields: [
+			{ key: 'title', label: 'Überschrift', hint: 'Ohne Überschrift steht hier der Vereinsname.' },
+			{ key: 'text', type: 'textarea', label: 'Text', hint: MARKDOWN },
+		],
+	},
+	{
+		id: 'highlight',
+		name: 'Große Veranstaltung',
+		anchor: 'start',
+		note: 'Erscheint, sobald Titel und Datum eingetragen sind, und verschwindet nach dem Termin von selbst.',
+		fields: [
+			{ key: 'enabled', type: 'toggle', label: 'Auf der Webseite zeigen' },
+			{ key: 'title', label: 'Titel' },
+			{ key: 'date', type: 'date', label: 'Datum' },
+			{ key: 'time', type: 'time', label: 'Uhrzeit' },
+			{ key: 'text', type: 'textarea', label: 'Text', hint: MARKDOWN },
+			{ key: 'location', label: 'Ort' },
+			{ key: 'buttonLabel', label: 'Knopftext', hint: 'Zum Beispiel: Karten bestellen' },
+			{ key: 'buttonTarget', label: 'Ziel des Knopfs', hint: TARGET },
+		],
+	},
+	{
+		id: 'events',
+		name: 'Termine',
+		anchor: 'termine',
+		note: 'Termine werden im Nextcloud-Kalender gepflegt, nicht hier. Die Verbindung zum Kalender folgt in einer der nächsten Versionen.',
+		fields: [],
+	},
+	{
+		id: 'orchestra',
+		name: 'Orchester',
+		anchor: 'orchester',
+		fields: [
+			{ key: 'text', type: 'textarea', label: 'Text', hint: MARKDOWN },
+			rehearsals,
+			{ key: 'rehearsalNote', label: 'Hinweis zu den Proben', hint: 'Zum Beispiel der Ort' },
+			{ key: 'repertoire', type: 'list', label: 'Repertoire', item: 'Musikrichtung', add: 'Musikrichtung hinzufügen', max: 40 },
+			{ key: 'frontName', label: 'Besetzung vorne', hint: 'Name in der Mehrzahl, zum Beispiel: Akkordeonstimmen' },
+			{ key: 'frontCount', type: 'number', label: 'Anzahl der Stimmen vorne', min: 0, max: 12 },
+			{ key: 'groups', type: 'list', label: 'Besetzung hinten', hint: 'Von links nach rechts', item: 'Gruppe', add: 'Gruppe hinzufügen', max: 12 },
+		],
+	},
+	{
+		id: 'trialCourse',
+		name: 'Schnupperkurs',
+		anchor: 'schueler',
+		note: 'Ohne Überschrift entfällt dieser Bereich auf der Webseite.',
+		fields: [
+			{ key: 'title', label: 'Überschrift' },
+			{ key: 'text', type: 'textarea', label: 'Text', hint: MARKDOWN },
+			{
+				key: 'buttons',
+				type: 'rows',
+				label: 'Knöpfe',
+				add: 'Knopf hinzufügen',
+				max: 2,
+				empty: { label: '', target: '' },
+				fields: [{ key: 'label', label: 'Beschriftung' }, { key: 'target', label: 'Ziel', hint: TARGET }],
+			},
+		],
+	},
+	{
+		id: 'students',
+		name: 'Schüler',
+		anchor: 'schueler',
+		fields: [
+			{ key: 'text', type: 'textarea', label: 'Text', hint: MARKDOWN },
+			rehearsals,
+			{ key: 'rehearsalNote', label: 'Hinweis zu den Proben', hint: 'Zum Beispiel: Nicht in den Schulferien' },
+			{
+				key: 'stages',
+				type: 'rows',
+				label: 'Der Weg ins Orchester',
+				add: 'Stufe hinzufügen',
+				max: 8,
+				empty: { title: '', text: '' },
+				fields: [{ key: 'title', label: 'Stufe' }, { key: 'text', label: 'Kurze Erklärung' }],
+			},
+		],
+	},
+	{
+		id: 'club',
+		name: 'Verein',
+		anchor: 'verein',
+		fields: [
+			{
+				key: 'timeline',
+				type: 'rows',
+				label: 'Zeitleiste',
+				hint: 'Empfohlen sind drei Stationen.',
+				add: 'Station hinzufügen',
+				max: 12,
+				empty: { year: '', text: '' },
+				fields: [{ key: 'year', label: 'Jahr' }, { key: 'text', type: 'textarea', label: 'Was ist passiert?' }],
+			},
+			{ key: 'history', type: 'textarea', label: 'Ganze Geschichte', hint: MARKDOWN },
+			{ key: 'email', label: 'E-Mail-Adresse' },
+			{ key: 'address', type: 'textarea', label: 'Anschrift' },
+		],
+	},
+	{
+		id: 'legal',
+		name: 'Rechtliches',
+		anchor: 'impressum',
+		fields: [
+			{ key: 'imprint', type: 'textarea', label: 'Impressum', hint: MARKDOWN },
+			{ key: 'privacy', type: 'textarea', label: 'Datenschutz', hint: MARKDOWN },
+		],
+	},
+]

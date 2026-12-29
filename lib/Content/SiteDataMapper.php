@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\EasyWebseiteGenerator\Content;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use OCA\EasyWebseiteGenerator\Generator\Model\Club;
+use OCA\EasyWebseiteGenerator\Generator\Model\Highlight;
+use OCA\EasyWebseiteGenerator\Generator\Model\Lineup;
+use OCA\EasyWebseiteGenerator\Generator\Model\Link;
+use OCA\EasyWebseiteGenerator\Generator\Model\Orchestra;
+use OCA\EasyWebseiteGenerator\Generator\Model\Rehearsal;
+use OCA\EasyWebseiteGenerator\Generator\Model\SiteData;
+use OCA\EasyWebseiteGenerator\Generator\Model\Stage;
+use OCA\EasyWebseiteGenerator\Generator\Model\Students;
+use OCA\EasyWebseiteGenerator\Generator\Model\TimelineEntry;
+use OCA\EasyWebseiteGenerator\Generator\Model\TrialCourse;
+
+/** Macht aus den gespeicherten Feldern die Daten für den Generator. */
+final class SiteDataMapper {
+	/** @param array<array-key, mixed> $content */
+	public static function map(array $content): SiteData {
+		// Die Prüfung legt Aufbau und Typen fest, darauf verlassen sich die folgenden Zeilen
+		$c = json_decode(json_encode(ContentSchema::normalize($content), JSON_THROW_ON_ERROR), false, 512, JSON_THROW_ON_ERROR);
+
+		$highlight = null;
+		if ($c->highlight->enabled && $c->highlight->title !== '' && $c->highlight->date !== '') {
+			$highlight = new Highlight(
+				$c->highlight->title,
+				new DateTimeImmutable("{$c->highlight->date} {$c->highlight->time}", new DateTimeZone('Europe/Berlin')),
+				$c->highlight->text,
+				$c->highlight->location,
+				button: self::link($c->highlight->buttonLabel, $c->highlight->buttonTarget),
+			);
+		}
+		$course = $c->trialCourse;
+		$buttons = [];
+		foreach ($course->buttons as $button) {
+			$buttons[] = self::link($button->label, $button->target);
+		}
+
+		return new SiteData(
+			name: $c->general->name !== '' ? $c->general->name : 'Vereinsname',
+			accentColor: $c->general->accentColor,
+			description: $c->general->description,
+			welcomeTitle: $c->welcome->title,
+			welcomeText: $c->welcome->text,
+			highlight: $highlight,
+			orchestra: new Orchestra(
+				$c->orchestra->text,
+				rehearsals: self::rehearsals($c->orchestra->rehearsals),
+				rehearsalNote: $c->orchestra->rehearsalNote,
+				repertoire: self::filled($c->orchestra->repertoire),
+				lineup: new Lineup($c->orchestra->frontName, $c->orchestra->frontCount, self::filled($c->orchestra->groups)),
+			),
+			trialCourse: $course->title === '' ? null : new TrialCourse($course->title, $course->text, buttons: array_values(array_filter($buttons))),
+			students: new Students(
+				$c->students->text,
+				self::rehearsals($c->students->rehearsals),
+				$c->students->rehearsalNote,
+				array_map(
+					static fn (\stdClass $row): Stage => new Stage($row->title, $row->text),
+					array_values(array_filter($c->students->stages, static fn (\stdClass $row): bool => $row->title !== '')),
+				),
+			),
+			club: new Club(
+				array_map(
+					static fn (\stdClass $row): TimelineEntry => new TimelineEntry($row->year, $row->text),
+					array_values(array_filter($c->club->timeline, static fn (\stdClass $row): bool => $row->year . $row->text !== '')),
+				),
+				$c->club->history,
+				email: $c->club->email,
+				address: $c->club->address,
+			),
+			imprint: $c->legal->imprint,
+			privacy: $c->legal->privacy,
+		);
+	}
+
+	private static function link(string $label, string $target): ?Link {
+		return $label === '' || $target === '' ? null : new Link($label, $target);
+	}
+
+	/**
+	 * @param array<\stdClass> $rows
+	 * @return list<Rehearsal>
+	 */
+	private static function rehearsals(array $rows): array {
+		usort($rows, static fn (\stdClass $a, object $b): int => [$a->weekday, $a->start] <=> [$b->weekday, $b->start]);
+		return array_map(static fn (\stdClass $row): Rehearsal => new Rehearsal($row->weekday, $row->start, $row->end), $rows);
+	}
+
+	/**
+	 * @param array<string> $items
+	 * @return list<string>
+	 */
+	private static function filled(array $items): array {
+		return array_values(array_filter($items, static fn (string $item): bool => $item !== ''));
+	}
+}

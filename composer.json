@@ -5,7 +5,7 @@
 	"license": "AGPL-3.0-or-later",
 	"require": { "php": ">=8.3" },
 	"autoload": { "psr-4": { "OCA\\EasyWebseiteGenerator\\": "lib/" } },
-	"autoload-dev": { "psr-4": { "OCA\\EasyWebseiteGenerator\\Tests\\": "tests/" } },
+	"autoload-dev": { "psr-4": { "OCP\\": "vendor/nextcloud/ocp/OCP/", "OCA\\EasyWebseiteGenerator\\Tests\\": "tests/" } },
 	"scripts": {
 		"cs": "php-cs-fixer fix --dry-run --diff",
 		"cs:fix": "php-cs-fixer fix",
