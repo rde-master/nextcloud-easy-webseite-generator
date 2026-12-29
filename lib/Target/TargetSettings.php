@@ -65,7 +65,7 @@ class TargetSettings {
 				$this->get('folder'),
 				$this->certificates->getAbsoluteBundlePath(),
 			),
-			default => throw new TargetException('Es ist noch kein Ablageziel eingerichtet. Das erledigt ein Administrator in den Einstellungen.'),
+			default => throw new TargetException('Es ist noch kein Ablageziel eingerichtet. Das geht in den Einstellungen unter „Webspace“.'),
 		};
 	}
 

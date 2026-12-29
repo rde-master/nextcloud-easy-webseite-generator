@@ -121,7 +121,7 @@ Felder je Bereich:
 - Die Akzentfarbe wird nur angenommen, wenn weiße Schrift darauf gut lesbar ist (Kontrast mindestens 4,5:1).
 - Probenzeiten bestehen aus Wochentag, Beginn und Ende. Die Balkengrafik wird daraus berechnet.
 
-Nur Nextcloud-Administratoren sehen: Gruppe, Kalender, Fotoordner, Ablageziel, Zugangsschlüssel, E-Mail für Störungen.
+Alle Mitglieder der Gruppe finden in der App links unter „Einstellungen“: Kalender, Fotoordner, Ablageziel, Zugangsschlüssel, E-Mail für Störungen. Nur Nextcloud-Administratoren wählen die Gruppe. (Geändert am 29.12.2026, siehe Kapitel 14.)
 
 ## 5. Datenquellen
 
@@ -194,7 +194,7 @@ Gerät doch ein Geheimnis ins Repo: sofort dem Nutzer melden, damit er es sperrt
 
 ### App
 
-- **Rechte:** Jede Route prüft serverseitig, ob die Person in der Gruppe ist. Einstellungen und Schlüssel nur für Administratoren. Standard ist verboten.
+- **Rechte:** Jede Route prüft serverseitig, ob die Person in der Gruppe ist. Das gilt auch für Einstellungen und Schlüssel. Die Gruppe wählen nur Administratoren. Als Quelle für Kalender und Fotos dürfen Mitglieder nur ihr eigenes Konto eintragen. Standard ist verboten.
 - **CSRF:** Den Schutz von Nextcloud auf keiner Route abschalten. Keine öffentlichen Routen anlegen.
 - **Schlüssel:** Als vertraulicher Wert über `IAppConfig` speichern, damit Nextcloud sie verschlüsselt. Die Oberfläche zeigt nur „hinterlegt“ oder „fehlt“. Nie in Protokolle, Fehlermeldungen oder Adressen schreiben, auch nicht über Ausnahmen des HTTP-Clients.
 - **Ausgabe:** Alle Texte je nach Stelle maskieren (HTML, Attribut, URL). Das gilt auch für Kalender und soziale Netzwerke. Links nur mit `https`, `mailto` und `tel`.
@@ -808,7 +808,8 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - [x] Schritt 3: Ablage, Prüfung, frühere Stände, Schutz des Zielordners, Release 0.4.0
 - [x] Schritt 4: Termine, Fotoordner, Dokumente, stündlicher Lauf, Statusseite, Release 0.5.0. Störungsmail folgt in Schritt 5
 - [x] Schritt 5: YouTube, Instagram, Facebook, doppelte Beiträge, Störungsmail, Release 0.6.0. Instagram und Facebook sind nur mit nachgestellten Antworten geprüft, bis der Nutzer die Meta-App angelegt hat
-- [ ] Schritt 6 und 7
+- [ ] Schritt 6: App läuft auf der Testinstanz. Auf Wunsch des Nutzers Einstellungen in der App und eigene Symbole, Release 0.7.0
+- [ ] Schritt 7
 
 ### Entscheidungen
 
@@ -834,6 +835,7 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - 2026-12-29: Je Netzwerk werden die neuesten 25 Beiträge geholt. Beiträge ohne Bild entfallen, weil das Design nur Bildkacheln kennt.
 - 2026-12-29: Instagram und Facebook gelten als derselbe Beitrag, wenn der Text ohne Schlagwörter, Links und Emojis gleich ist oder einer den anderen ab 40 Zeichen Länge fortsetzt, höchstens drei Tage auseinander.
 - 2026-12-29: Für die Störungsmail zählen nur automatische Läufe, nicht „Jetzt aktualisieren“.
+- 2026-12-29: Alle Mitglieder der Gruppe dürfen die Einstellungen ändern, sie stehen jetzt in der App (Wunsch des Nutzers). Fremde Konten als Quelle und Server im internen Netz können weiter nur Administratoren eintragen, sonst ließen sich fremde Kalender und Ordner veröffentlichen.
 - 2026-12-29: Lizenz AGPL-3.0-or-later, vom Nutzer bestätigt.
 - 2026-12-29: Repo unter dem GitHub-Konto `rde-master`, vom Nutzer bestätigt.
 

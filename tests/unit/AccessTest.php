@@ -7,6 +7,7 @@ namespace OCA\EasyWebseiteGenerator\Tests\unit;
 use OCA\EasyWebseiteGenerator\Access\AccessGroup;
 use OCA\EasyWebseiteGenerator\Controller\ConnectionController;
 use OCA\EasyWebseiteGenerator\Controller\DraftController;
+use OCA\EasyWebseiteGenerator\Controller\GroupController;
 use OCA\EasyWebseiteGenerator\Controller\HistoryController;
 use OCA\EasyWebseiteGenerator\Controller\PageController;
 use OCA\EasyWebseiteGenerator\Controller\PreviewController;
@@ -27,19 +28,16 @@ class AccessTest extends TestCase {
 	/** @return array<string, array{class-string<Controller>, ?string, bool}> */
 	public static function cases(): array {
 		$cases = [];
-		foreach ([PageController::class, DraftController::class, PreviewController::class, PublishController::class, HistoryController::class, SourceController::class] as $controller) {
+		foreach ([PageController::class, DraftController::class, PreviewController::class, PublishController::class, HistoryController::class, SourceController::class, SettingsController::class, ConnectionController::class] as $controller) {
 			$cases["$controller Mitglied"] = [$controller, 'mitglied', true];
 			$cases["$controller Admin ohne Gruppe"] = [$controller, 'admin', false];
 			$cases["$controller andere"] = [$controller, 'andere', false];
 			$cases["$controller nicht angemeldet"] = [$controller, null, false];
 		}
 		return $cases + [
-			'Verbindungen Mitglied' => [ConnectionController::class, 'mitglied', false],
-			'Verbindungen Admin' => [ConnectionController::class, 'admin', true],
-			'Verbindungen nicht angemeldet' => [ConnectionController::class, null, false],
-			'Einstellungen Mitglied' => [SettingsController::class, 'mitglied', false],
-			'Einstellungen Admin' => [SettingsController::class, 'admin', true],
-			'Einstellungen nicht angemeldet' => [SettingsController::class, null, false],
+			'Gruppe wählen Mitglied' => [GroupController::class, 'mitglied', false],
+			'Gruppe wählen Admin' => [GroupController::class, 'admin', true],
+			'Gruppe wählen nicht angemeldet' => [GroupController::class, null, false],
 		];
 	}
 

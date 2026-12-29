@@ -26,7 +26,7 @@
 			<p v-if="sources.photos.length === 0">
 				{{ sources.configured.folder
 					? `Im Ordner „${sources.folder}“ liegen noch keine Fotos. Lege welche hinein und klicke unter „Status“ auf „Jetzt aktualisieren“.`
-					: 'Ein Administrator muss zuerst den Fotoordner einrichten.' }}
+					: 'Es ist noch kein Fotoordner eingerichtet. Das geht links in den Einstellungen unter „Kalender und Fotos“.' }}
 			</p>
 			<ul v-else class="photo__grid">
 				<li v-for="entry in sources.photos" :key="entry.id">

@@ -94,7 +94,7 @@ final class SocialTest extends TestCase {
 
 	/** @return iterable<string, array{int, string, string}> */
 	public static function failures(): iterable {
-		yield 'abgelaufen' => [400, '{"error":{"code":190,"message":"geheimer-schluessel"}}', 'erneuern'];
+		yield 'abgelaufen' => [400, '{"error":{"code":190,"message":"geheimer-schluessel"}}', 'erneuere'];
 		yield 'Rechte' => [403, '{"error":{"code":200}}', 'Berechtigungen'];
 		yield 'zu viel' => [400, '{"error":{"code":80001}}', 'keine weiteren Abfragen'];
 		yield 'Störung' => [503, '<html>', 'Störung'];

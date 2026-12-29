@@ -11,7 +11,10 @@ test('Beiträge sehen, ausblenden, anheften und veröffentlichen', async ({ brow
 	const tiles = preview(page).locator('#neues .beitrag')
 	await expect(tiles).toHaveCount(3)
 	await expect(page.getByText('Instagram und Facebook')).toBeVisible()
-	await expect(page.locator('.posts img')).toHaveCount(3)
+	for (const post of await page.locator('.posts li').all()) {
+		await post.scrollIntoViewIfNeeded() // Bilder laden erst, wenn sie zu sehen sind
+		await expect(post.locator('img')).toBeVisible()
+	}
 
 	await page.getByRole('button', { name: 'Oben anheften: Nur auf Instagram' }).click()
 	await saved(page)
@@ -32,11 +35,9 @@ test('Beiträge sehen, ausblenden, anheften und veröffentlichen', async ({ brow
 	expect(online).not.toMatch(/Rückblick|abcdefghijk/)
 })
 
-test('Verbindungen einrichten, mit Anleitung und verständlichen Fehlern', async ({ page }) => {
-	await page.goto('/index.php/login?redirect_url=/index.php/settings/admin/additional')
-	await page.locator('input[name=user]').fill('admin')
-	await page.locator('input[name=password]').fill(process.env.ADMIN_PASSWORT)
-	await page.locator('button[type=submit]').click()
+test('Verbindungen einrichten, mit Anleitung und verständlichen Fehlern', async ({ browser }) => {
+	const page = await open(browser, 'test-mitglied')
+	await section(page, 'Netzwerke')
 	await expect(page.getByText('Verbunden: Facebook-Seite „Musterverein“, Instagram „musterverein“')).toBeVisible()
 	await page.getByText('Anleitung: So bekommst du die drei Angaben').click()
 	await expect(page.getByRole('link', { name: 'Graph API Explorer' })).toBeVisible()

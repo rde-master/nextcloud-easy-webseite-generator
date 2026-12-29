@@ -1,3 +1,23 @@
+import {
+	mdiAccountGroupOutline,
+	mdiAccountMusicOutline,
+	mdiBellAlertOutline,
+	mdiCalendarMonthOutline,
+	mdiCalendarSyncOutline,
+	mdiCloudUploadOutline,
+	mdiHandWaveOutline,
+	mdiHeartPulse,
+	mdiMusicNoteOutline,
+	mdiNewspaperVariantOutline,
+	mdiPaletteOutline,
+	mdiPanoramaOutline,
+	mdiPartyPopper,
+	mdiScaleBalance,
+	mdiSchoolOutline,
+	mdiShareVariantOutline,
+	mdiSubtitlesOutline,
+} from '@mdi/js'
+
 /**
  * Bereiche in der Reihenfolge der Webseite mit ihren Feldern.
  * Prüfung und Grenzen liegen auf dem Server in lib/Content/ContentSchema.php.
@@ -23,6 +43,7 @@ const rehearsals = {
 export const sections = [
 	{
 		id: 'general',
+		icon: mdiPaletteOutline,
 		name: 'Allgemein',
 		anchor: 'start',
 		fields: [
@@ -34,6 +55,7 @@ export const sections = [
 	},
 	{
 		id: 'hero',
+		icon: mdiPanoramaOutline,
 		name: 'Startbild',
 		anchor: 'start',
 		fields: [
@@ -44,6 +66,7 @@ export const sections = [
 	},
 	{
 		id: 'welcome',
+		icon: mdiHandWaveOutline,
 		name: 'Willkommen',
 		anchor: 'start',
 		fields: [
@@ -53,6 +76,7 @@ export const sections = [
 	},
 	{
 		id: 'highlight',
+		icon: mdiPartyPopper,
 		name: 'Große Veranstaltung',
 		anchor: 'start',
 		note: 'Erscheint, sobald Titel und Datum eingetragen sind, und verschwindet nach dem Termin von selbst.',
@@ -70,6 +94,7 @@ export const sections = [
 	},
 	{
 		id: 'events',
+		icon: mdiCalendarMonthOutline,
 		name: 'Termine',
 		anchor: 'termine',
 		note: 'Termine werden im Nextcloud-Kalender gepflegt, nicht hier. Veröffentlicht werden nur Titel, Zeit und Ort. Private Termine erscheinen nicht.',
@@ -77,6 +102,7 @@ export const sections = [
 	},
 	{
 		id: 'news',
+		icon: mdiNewspaperVariantOutline,
 		name: 'Neues',
 		anchor: 'neues',
 		note: 'Beiträge kommen alle vier Stunden von selbst aus den Netzwerken. Beiträge ohne Bild erscheinen nicht. Ausblenden und Anheften gilt auf der Webseite, sobald du veröffentlichst.',
@@ -88,6 +114,7 @@ export const sections = [
 	},
 	{
 		id: 'orchestra',
+		icon: mdiAccountMusicOutline,
 		name: 'Orchester',
 		anchor: 'orchester',
 		note: 'Die Galerie zeigt alle Fotos aus dem Unterordner „Orchester“, sortiert nach Dateiname, höchstens 24.',
@@ -104,6 +131,7 @@ export const sections = [
 	},
 	{
 		id: 'trialCourse',
+		icon: mdiMusicNoteOutline,
 		name: 'Schnupperkurs',
 		anchor: 'schueler',
 		note: 'Ohne Überschrift entfällt dieser Bereich auf der Webseite.',
@@ -124,6 +152,7 @@ export const sections = [
 	},
 	{
 		id: 'students',
+		icon: mdiSchoolOutline,
 		name: 'Schüler',
 		anchor: 'schueler',
 		note: 'Die Galerie zeigt alle Fotos aus dem Unterordner „Schüler“, sortiert nach Dateiname, höchstens 24.',
@@ -144,6 +173,7 @@ export const sections = [
 	},
 	{
 		id: 'club',
+		icon: mdiAccountGroupOutline,
 		name: 'Verein',
 		anchor: 'verein',
 		note: 'PDFs aus dem Unterordner „Dokumente“ erscheinen hier von selbst zum Herunterladen. Die Beschriftung entsteht aus dem Dateinamen. Höchstens 20 mit je 10 MB.',
@@ -167,6 +197,7 @@ export const sections = [
 	},
 	{
 		id: 'legal',
+		icon: mdiScaleBalance,
 		name: 'Rechtliches',
 		anchor: 'impressum',
 		fields: [
@@ -174,6 +205,14 @@ export const sections = [
 			{ key: 'privacy', type: 'textarea', label: 'Datenschutz', hint: MARKDOWN },
 		],
 	},
-	{ id: 'photos', name: 'Bildbeschreibungen', anchor: 'orchester', fields: [] },
-	{ id: 'status', name: 'Status', anchor: 'start', fields: [] },
+	{ id: 'photos', icon: mdiSubtitlesOutline, name: 'Bildbeschreibungen', anchor: 'orchester', fields: [] },
+	{ id: 'status', icon: mdiHeartPulse, name: 'Status', anchor: 'start', fields: [] },
+]
+
+/** Einstellungen haben eigene Formulare und gehören nicht zum Entwurf */
+export const settingsSections = [
+	{ id: 'sources', icon: mdiCalendarSyncOutline, name: 'Kalender und Fotos', anchor: 'start', fields: [] },
+	{ id: 'target', icon: mdiCloudUploadOutline, name: 'Webspace', anchor: 'start', fields: [] },
+	{ id: 'networks', icon: mdiShareVariantOutline, name: 'Netzwerke', anchor: 'start', fields: [] },
+	{ id: 'alerts', icon: mdiBellAlertOutline, name: 'Störungen', anchor: 'start', fields: [] },
 ]

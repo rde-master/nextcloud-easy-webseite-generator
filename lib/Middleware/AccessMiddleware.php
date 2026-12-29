@@ -6,9 +6,8 @@ namespace OCA\EasyWebseiteGenerator\Middleware;
 
 use Exception;
 use OCA\EasyWebseiteGenerator\Access\AccessGroup;
-use OCA\EasyWebseiteGenerator\Controller\ConnectionController;
+use OCA\EasyWebseiteGenerator\Controller\GroupController;
 use OCA\EasyWebseiteGenerator\Controller\PageController;
-use OCA\EasyWebseiteGenerator\Controller\SettingsController;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -20,7 +19,7 @@ use OCP\IUserSession;
 
 /**
  * Prüft jede Route der App. Neue Controller sind damit von selbst auf die
- * Gruppe beschränkt, Einstellungen auf Administratoren.
+ * Gruppe beschränkt. Welche Gruppe das ist, bestimmen nur Administratoren.
  */
 class AccessMiddleware extends Middleware {
 	public function __construct(
@@ -33,7 +32,7 @@ class AccessMiddleware extends Middleware {
 	#[\Override]
 	public function beforeController(Controller $controller, string $methodName): void {
 		$userId = $this->session->getUser()?->getUID();
-		$allowed = $controller instanceof SettingsController || $controller instanceof ConnectionController
+		$allowed = $controller instanceof GroupController
 			? $userId !== null && $this->groups->isAdmin($userId)
 			: $this->group->includes($userId);
 		if (!$allowed) {
