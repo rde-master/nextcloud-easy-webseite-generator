@@ -1,0 +1,8 @@
+
+/* Ergänzungen für Texte aus der App. Das freigegebene Design in style.css bleibt unverändert. */
+h1,h2,h3,p,li,a{overflow-wrap:break-word}
+.liste{display:grid;gap:4px;padding-left:1.3em}
+ul.liste{list-style:disc}
+ol.liste{list-style:decimal}
+.schnupper__text p a,.schnupper__text .liste a,.fuss .klappe__innen a{color:#FFF}
+.willkommen--ohne-bild{margin-top:24px}

@@ -40,6 +40,8 @@ composer pruefe-info     # info.xml gegen das App-Store-Schema
 dev/start.sh             # Nextcloud 35 auf http://localhost:8035
 tests/integration.sh     # Rechte und Auslieferung gegen diese Nextcloud
 tools/paket.sh           # Release-Paket mit Prüfsumme nach build/
+npm run beispiel         # Beispielseite nach build/beispiel/, dazu Referenz und Vorlage
+npm run test:browser     # Browsertests, vorher npm run beispiel
 npm run design           # Platzhalterbilder und Schrift für design/index.html
 ```
 

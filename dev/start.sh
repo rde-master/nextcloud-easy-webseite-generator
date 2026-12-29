@@ -13,5 +13,6 @@ until occ status 2>/dev/null | grep -q 'installed: true'; do
 	[ "$i" -lt 60 ] || { echo "Nextcloud startet nicht." >&2; docker compose logs --tail 30; exit 1; }
 	sleep 2
 done
+occ upgrade --no-interaction # nötig nach einer neuen App-Version
 occ app:enable easywebseitegenerator
 echo "Bereit: http://localhost:${NC_PORT:-8035}, Benutzer admin, Passwort in dev/.env"

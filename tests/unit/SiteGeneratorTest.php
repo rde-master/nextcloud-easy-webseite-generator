@@ -1,0 +1,152 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\EasyWebseiteGenerator\Tests\unit;
+
+use DateTimeImmutable;
+use InvalidArgumentException;
+use OCA\EasyWebseiteGenerator\Generator\Model\Club;
+use OCA\EasyWebseiteGenerator\Generator\Model\Event;
+use OCA\EasyWebseiteGenerator\Generator\Model\Highlight;
+use OCA\EasyWebseiteGenerator\Generator\Model\Image;
+use OCA\EasyWebseiteGenerator\Generator\Model\Lineup;
+use OCA\EasyWebseiteGenerator\Generator\Model\Link;
+use OCA\EasyWebseiteGenerator\Generator\Model\Orchestra;
+use OCA\EasyWebseiteGenerator\Generator\Model\Post;
+use OCA\EasyWebseiteGenerator\Generator\Model\SiteData;
+use OCA\EasyWebseiteGenerator\Generator\Model\Stage;
+use OCA\EasyWebseiteGenerator\Generator\Model\Students;
+use OCA\EasyWebseiteGenerator\Generator\Model\TimelineEntry;
+use OCA\EasyWebseiteGenerator\Generator\Model\TrialCourse;
+use OCA\EasyWebseiteGenerator\Generator\SiteGenerator;
+use OCA\EasyWebseiteGenerator\Tests\Fixtures\Musterverein;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+class SiteGeneratorTest extends TestCase {
+	private static function html(SiteData $data, string $now = '2027-01-01 12:00'): string {
+		return (new SiteGenerator())->generate($data, new DateTimeImmutable("$now Europe/Berlin"))['index.html'];
+	}
+
+	public function testLeereBereicheEntfallenAuchImFuss(): void {
+		$html = self::html(new SiteData('Musterverein', orchestra: new Orchestra(), students: new Students(), club: new Club()));
+
+		self::assertSame(1, substr_count($html, '<section'));
+		self::assertStringContainsString('<h1>Musterverein</h1>', $html);
+		self::assertSame(1, substr_count($html, 'id="start"'));
+		foreach (['<img', '<details', '#termine', '#neues', '#orchester', '#schueler', '#verein', '#kontakt', 'name="description"'] as $part) {
+			self::assertStringNotContainsString($part, $html);
+		}
+	}
+
+	public function testAlleVerweiseImFussHabenEinZiel(): void {
+		$html = self::html(Musterverein::data(static fn (string $name, int $width): string => $name . $width));
+		preg_match_all('/href="#([^"]+)"/', $html, $targets);
+		self::assertCount(7, $targets[1]);
+		foreach ($targets[1] as $id) {
+			self::assertSame(1, substr_count($html, "id=\"$id\""), $id);
+		}
+	}
+
+	public function testAlleEigenenDateienSindVorhanden(): void {
+		$files = (new SiteGenerator())->generate(
+			Musterverein::data(static fn (string $name, int $width): string => $name . $width),
+			new DateTimeImmutable('2027-01-01'),
+		);
+		self::assertSame('index.html', array_key_last($files));
+		self::assertArrayHasKey('.htaccess', $files);
+		$all = implode("\n", $files);
+		preg_match_all('~(?:bilder|dokumente|schrift)/[\w.-]+|(?:style|seite)-\w+\.(?:css|js)~', $all, $used);
+		foreach (array_unique($used[0]) as $path) {
+			self::assertArrayHasKey($path, $files);
+		}
+		self::assertStringContainsString('--akzent:#0B6E5F;', $all);
+	}
+
+	public function testFremdeTexteWerdenUeberallMaskiert(): void {
+		$bad = '"><script>alert(1)</script>\'';
+		$image = new Image($bad, [100 => 'x']);
+		$link = new Link($bad, 'javascript:alert(1)');
+		$start = new DateTimeImmutable('2027-05-01 10:00');
+		$html = self::html(new SiteData(
+			$bad,
+			description: $bad,
+			logo: $image,
+			heroImage: $image,
+			welcomeTitle: $bad,
+			welcomeText: $bad,
+			highlight: new Highlight($bad, $start, $bad, $bad, $image, $link),
+			events: [new Event($bad, $start, $start, location: $bad)],
+			posts: [
+				new Post(['instagram'], $bad, $image, 'https://example.org/"><script>'),
+				new Post(['facebook'], 'boese', $image, 'javascript:alert(1)'),
+				new Post(['youtube'], 'boese', $image, videoId: $bad),
+				new Post([$bad], 'boese', $image, 'https://example.org'),
+			],
+			orchestra: new Orchestra($bad, $image, [], '', [$bad], new Lineup($bad, 2, [$bad]), [$image]),
+			trialCourse: new TrialCourse($bad, $bad, $image, [$link]),
+			students: new Students($bad, [], $bad, [new Stage($bad, $bad)], [$image]),
+			club: new Club([new TimelineEntry($bad, $bad)], $bad, [], $bad, $bad, $image, 'data:text/html,x'),
+			imprint: $bad,
+			privacy: "[$bad](javascript:alert(1))",
+		));
+
+		self::assertSame(1, substr_count($html, '<script'));
+		self::assertDoesNotMatchRegularExpression('/(href|src)="(javascript|data):/', $html);
+		self::assertStringNotContainsString('boese', $html);
+	}
+
+	/** @return array<string, array{string, bool}> */
+	public static function highlightTimes(): array {
+		return [
+			'davor' => ['2027-05-09 09:00', true],
+			'am selben Abend' => ['2027-05-09 23:59', true],
+			'am Tag danach' => ['2027-05-10 00:00', false],
+		];
+	}
+
+	#[DataProvider('highlightTimes')]
+	public function testGrosseVeranstaltungVerschwindetVonSelbst(string $now, bool $visible): void {
+		$data = new SiteData('Musterverein', highlight: new Highlight('Konzert', new DateTimeImmutable('2027-05-09 14:00 Europe/Berlin')));
+		$html = self::html($data, $now);
+		self::assertSame($visible, str_contains($html, 'highlight__text'));
+		self::assertSame($visible, str_contains($html, 'id="termine"'));
+	}
+
+	public function testTermineSindSortiertUndNichtDoppelt(): void {
+		$at = static fn (string $time): DateTimeImmutable => new DateTimeImmutable("$time Europe/Berlin");
+		$html = self::html(new SiteData(
+			'Musterverein',
+			highlight: new Highlight('Konzert als Block', $at('2027-05-09 14:00')),
+			events: [
+				new Event('Spaeter', $at('2027-06-01 10:00'), $at('2027-06-01 11:00')),
+				new Event('Konzert im Kalender', new DateTimeImmutable('2027-05-09 12:00 UTC'), $at('2027-05-09 16:00')),
+				new Event('Laeuft noch', $at('2027-05-01 10:00'), $at('2027-05-02 12:00')),
+				new Event('Vorbei', $at('2027-04-01 10:00'), $at('2027-04-01 11:00')),
+			],
+		), '2027-05-02 11:00');
+		preg_match_all('~<h3>(.*?)</h3>~', $html, $titles);
+		self::assertSame(['Laeuft noch', 'Konzert im Kalender', 'Spaeter'], $titles[1]);
+	}
+
+	public function testMehrereBildgroessen(): void {
+		$html = self::html(new SiteData('Musterverein', heroImage: new Image('Bild', [2000 => 'gross', 800 => 'klein'])));
+		self::assertMatchesRegularExpression('~src="(bilder/\w+\.webp)" srcset="bilder/\w+\.webp 800w, \1 2000w" sizes="100vw" alt="Bild"~', $html);
+	}
+
+	/** @return array<string, array{SiteData}> */
+	public static function invalidSettings(): array {
+		return [
+			'zu helle Farbe' => [new SiteData('x', '#FFD800')],
+			'CSS in der Farbe' => [new SiteData('x', '#000000;}body{')],
+			'CSS im Bildausschnitt' => [new SiteData('x', heroPosition: '0% 0%;color:red')],
+		];
+	}
+
+	#[DataProvider('invalidSettings')]
+	public function testUngueltigeEinstellungen(SiteData $data): void {
+		$this->expectException(InvalidArgumentException::class);
+		self::html($data);
+	}
+}

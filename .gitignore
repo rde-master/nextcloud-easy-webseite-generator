@@ -40,5 +40,5 @@ bilder/
 !/tests/testbilder/*
 !/img/app.svg
 
-# aus dem npm-Paket kopierte Schrift
+# Kopie aus site/schrift
 /design/schrift/
