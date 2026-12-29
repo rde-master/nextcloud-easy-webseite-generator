@@ -1,22 +1,27 @@
 #!/bin/sh
-# Prüft gegen die lokale Nextcloud: Rechte jeder Route, CSRF, gleichzeitiges Bearbeiten, Oberfläche.
-# Der Entwurf der Testinstanz wird vorher gesichert und danach zurückgespielt.
+# Prüft gegen die lokale Nextcloud: Rechte jeder Route, CSRF, gleichzeitiges Bearbeiten, Veröffentlichen, Oberfläche.
+# Inhalte und Einstellungen der Testinstanz werden vorher gesichert und danach zurückgespielt.
 set -eu
 cd "$(dirname "$0")/../dev"
 . ./.env
 app=easywebseitegenerator
 basis="http://localhost:${NC_PORT:-8035}/index.php"
 occ() { docker compose exec -T -u www-data nextcloud php occ "$@"; }
-db() { docker compose exec -T -u www-data nextcloud php /var/www/html/custom_apps/$app/tests/entwurf.php "$1"; }
+db() { docker compose exec -T -u www-data nextcloud php /var/www/html/custom_apps/$app/tests/zustand.php "$1"; }
 fehler() { echo "FEHLER $1" >&2; exit 1; }
 
 passwort=$(openssl rand -hex 12)
 aufraeumen() {
 	db zurueck
+	occ security:certificates:remove test-ca.crt >/dev/null 2>&1 || true
+	docker compose exec -T nextcloud rm -f /tmp/test-ca.crt
 	for name in test-mitglied test-kollegin test-fremd; do occ user:delete $name >/dev/null 2>&1 || true; done
 }
 trap aufraeumen EXIT
 db sichern
+db leeren
+webspace=/var/www/webspace/test
+docker compose exec -T nextcloud find $webspace -mindepth 1 -delete
 for name in test-mitglied test-kollegin test-fremd; do
 	occ user:delete $name >/dev/null 2>&1 || true
 	docker compose exec -T -u www-data -e OC_PASS="$passwort" nextcloud php occ user:add --password-from-env $name >/dev/null
@@ -34,11 +39,12 @@ pruefe() { [ "$2" = "$3" ] || fehler "$1: $2 statt $3"; echo "ok $1: $2"; }
 
 # Die Liste kommt aus Nextcloud, damit keine Route vergessen wird
 routen=$(occ router:list $app --output=json | python3 -c 'import json,sys;[print(r["request"].split("|")[0], r["path"]) for r in json.load(sys.stdin)]')
-[ "$(echo "$routen" | wc -l)" -ge 4 ] || fehler "Routenliste unvollständig"
+[ "$(echo "$routen" | wc -l)" -ge 9 ] || fehler "Routenliste unvollständig"
 echo "$routen" | while read -r methode pfad; do
+	pfad=$(echo "$pfad" | sed 's/{id}/1/')
 	pruefe "$methode $pfad ohne Gruppe" "$(anfrage "$methode" "$pfad" -u "test-fremd:$passwort" -H 'OCS-APIRequest: true')" 403
 	pruefe "$methode $pfad nicht angemeldet" "$(anfrage "$methode" "$pfad" -H 'OCS-APIRequest: true' -H 'Accept: application/json')" 401
-	if [ "$methode" != GET ]; then
+	if [ "$pfad" != "/apps/$app/" ]; then # nur die Seite selbst öffnet der Browser ohne Schlüssel
 		pruefe "$methode $pfad ohne CSRF-Schlüssel" "$(anfrage "$methode" "$pfad" -u "admin:$NC_ADMIN_PASSWORT")" 412
 	fi
 done
@@ -61,11 +67,80 @@ pruefe "Vorschau" "$(mitglied POST /vorschau -D "$antwort.kopf")" 200
 grep -q '<h1>Integration &lt;b&gt;</h1>' "$antwort" || fehler "Vorschau zeigt den Entwurf nicht"
 grep -i '^content-security-policy:' "$antwort.kopf" | grep -q "default-src 'none'.*sandbox allow-scripts" || fehler "Vorschau ohne eigene CSP"
 echo "ok Vorschau ist abgeschottet"
+
+# Veröffentlichen in einen Ordner auf demselben Server
+wert() { python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$antwort" "$1"; }
+ablage() { anfrage PUT "/apps/$app/einstellungen/ablage" -u "admin:$NC_ADMIN_PASSWORT" -H 'OCS-APIRequest: true' -H 'Content-Type: application/json' -d "$1"; }
+im_webspace() { docker compose exec -T nextcloud "$@"; }
+veroeffentliche() { # Text, erwarteter Code des letzten Schritts
+	mitglied PUT /entwurf -d "{\"revision\":$revision,\"content\":{\"general\":{\"name\":\"Musterverein\"},\"welcome\":{\"title\":\"$1\"}}}" >/dev/null
+	revision=$(wert revision)
+	[ "$(mitglied POST /veroeffentlichen -d "{\"revision\":$revision}")" = 200 ] || fehler "Veröffentlichen beginnt nicht"
+	stand=$(wert id)
+	while :; do
+		code=$(mitglied POST "/veroeffentlichen/$stand")
+		[ "$code" = 200 ] && [ "$(wert left)" != 0 ] || break
+	done
+	[ "$code" = "$2" ] || cat "$antwort" >&2
+	pruefe "Veröffentlichen von $1" "$code" "$2"
+}
+db leeren
+revision=0
+web="http://localhost:${WEB_TEST_PORT:-8037}"
+pruefe "Veröffentlichen ohne Vereinsnamen" "$(mitglied POST /veroeffentlichen -d '{"revision":0}')" 409
+veroeffentliche "Ohne Ziel" 409
+pruefe "Ablage in der Nextcloud" "$(ablage '{"type":"local","path":"/var/www/html"}')" 200
+[ "$(wert ok)" = False ] || fehler "Ordner der Nextcloud wurde angenommen"
+
+im_webspace sh -c "echo wichtig > $webspace/fremd.txt"
+ablage "{\"type\":\"local\",\"path\":\"$webspace\"}" >/dev/null
+[ "$(wert ok)" = False ] || fehler "Ordner mit fremden Dateien wurde angenommen"
+veroeffentliche "Fremder Ordner" 409
+[ "$(im_webspace ls -A $webspace)" = fremd.txt ] || fehler "Fremder Ordner wurde verändert"
+im_webspace rm $webspace/fremd.txt
+
+ablage "{\"type\":\"local\",\"path\":\"$webspace\"}" >/dev/null
+[ "$(wert ok)" = True ] || fehler "Leerer Ordner wurde abgelehnt"
+veroeffentliche "Erste Seite" 200
+curl -fsS -D "$antwort.kopf" "$web/" | grep -q '<h1>Erste Seite</h1>' || fehler "Webseite ist nicht online"
+grep -qi "^content-security-policy: default-src 'none'" "$antwort.kopf" || fehler ".htaccess wirkt nicht"
+pruefe "Dateiliste ist nicht öffentlich" "$(curl -s -o /dev/null -w '%{http_code}' "$web/.easywebseite.json")" 403
+im_webspace sh -c "echo '<?php' > $webspace/x.php"
+pruefe "PHP ist gesperrt" "$(curl -s -o /dev/null -w '%{http_code}' "$web/x.php")" 403
+im_webspace rm $webspace/x.php
+pruefe "abgeschlossener Stand" "$(mitglied POST "/veroeffentlichen/$stand")" 409
+
+# Dasselbe über FTPS. Ohne bekannte Zertifizierungsstelle darf nichts übertragen werden.
+ftps='"type":"ftps","host":"ftps","user":"webseite"'
+ablage "{$ftps,\"password\":\"$NC_ADMIN_PASSWORT\"}" >/dev/null
+wert message | grep -q 'Zertifikat' || fehler "Unbekanntes Zertifikat wurde angenommen: $(wert message)"
+grep -q "$NC_ADMIN_PASSWORT" "$antwort" && fehler "Passwort steht in der Antwort"
+docker compose exec -T ftps cat /tls/ca.crt | docker compose exec -T nextcloud sh -c 'cat > /tmp/test-ca.crt'
+occ security:certificates:import /tmp/test-ca.crt >/dev/null
+ablage "{$ftps,\"password\":\"falsch-falsch\"}" >/dev/null
+wert message | grep -q 'Passwort' || fehler "Falsches Passwort nicht gemeldet: $(wert message)"
+im_ftps() { docker compose exec -T ftps "$@"; }
+im_ftps sh -c 'find /home/webseite -mindepth 1 -delete; echo fremd > /home/webseite/.versteckt'
+ablage "{$ftps,\"password\":\"$NC_ADMIN_PASSWORT\"}" >/dev/null
+wert message | grep -q 'nicht leer' || fehler "Versteckte fremde Datei nicht erkannt: $(wert message)"
+im_ftps rm /home/webseite/.versteckt
+ablage "{$ftps}" >/dev/null
+[ "$(wert ok)" = True ] || fehler "FTPS geht nicht: $(wert message)"
+veroeffentliche "FTPS-Seite" 200
+im_ftps grep -q '<h1>FTPS-Seite</h1>' /home/webseite/index.html || fehler "Seite liegt nicht auf dem FTPS-Server"
+veroeffentliche "FTPS-Seite zwei" 200
+im_ftps grep -q '<h1>FTPS-Seite zwei</h1>' /home/webseite/index.html || fehler "Seite wurde nicht ersetzt"
+occ config:list --output=json $app | grep -q "$NC_ADMIN_PASSWORT" && fehler "Passwort steht offen in der Konfiguration"
+im_webspace grep -q "$NC_ADMIN_PASSWORT" /var/www/html/data/nextcloud.log && fehler "Passwort steht im Protokoll"
+echo "ok FTPS: Zertifikat, Passwort, fremder Ordner und Übertragung"
 rm -f "$antwort" "$antwort.kopf"
 
 db leeren
+im_webspace find $webspace -mindepth 1 -delete
+occ config:app:set $app target_type --value local >/dev/null
+occ config:app:set $app target_path --value $webspace >/dev/null
 cd .. # die Aufräumarbeiten laufen danach wieder in dev/
 status=0
-NC_URL="http://localhost:${NC_PORT:-8035}" TEST_PASSWORT="$passwort" npx playwright test --config tests/app/playwright.config.js || status=$?
+WEB_URL="$web" NC_URL="http://localhost:${NC_PORT:-8035}" TEST_PASSWORT="$passwort" npx playwright test --config tests/app/playwright.config.js || status=$?
 cd dev
 exit $status

@@ -1,7 +1,10 @@
 <template>
 	<aside class="preview" aria-label="Vorschau">
 		<div class="preview__bar">
-			<h2>Vorschau</h2>
+			<h2>{{ release ? `Stand vom ${release.name}` : 'Vorschau' }}</h2>
+			<NcButton v-if="release" variant="primary" @click="$emit('closeRelease')">
+				Zurück zum Entwurf
+			</NcButton>
 			<NcCheckboxRadioSwitch
 				v-model="device"
 				type="radio"
@@ -31,6 +34,7 @@
 			target="easywebseite-vorschau"
 			:action="`${url}#${anchor}`">
 			<input type="hidden" name="requesttoken" :value="token">
+			<input type="hidden" name="stand" :value="release?.id ?? 0">
 		</form>
 	</aside>
 </template>
@@ -39,12 +43,16 @@
 import { getRequestToken, onRequestTokenUpdate } from '@nextcloud/auth'
 import { generateUrl } from '@nextcloud/router'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 
 const props = defineProps({
 	revision: { type: Number, required: true },
 	anchor: { type: String, required: true },
+	/** Früherer Stand, der statt des Entwurfs gezeigt wird */
+	release: { type: Object, default: null },
 })
+defineEmits(['closeRelease'])
 
 const url = generateUrl('/apps/easywebseitegenerator/vorschau')
 const token = ref(getRequestToken())
@@ -77,7 +85,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => observer.disconnect())
 
-watch(() => [props.revision, props.anchor], async () => {
+watch(() => [props.revision, props.anchor, props.release], async () => {
 	await nextTick()
 	form.value.submit()
 })
@@ -85,7 +93,7 @@ watch(() => [props.revision, props.anchor], async () => {
 
 <style scoped>
 .preview { display: flex; flex-direction: column; min-width: 0; height: 100%; border-inline-start: 1px solid var(--color-border); }
-.preview__bar { display: flex; align-items: center; gap: 16px; padding: 8px 16px; }
+.preview__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 8px 16px; }
 .preview__bar h2 { margin: 0; flex: 1; font-size: 18px; }
 .preview__stage { flex: 1; min-height: 0; overflow: hidden; background: var(--color-background-dark); }
 .preview__stage iframe { display: block; border: 0; background: #fff; transform-origin: 0 0; }

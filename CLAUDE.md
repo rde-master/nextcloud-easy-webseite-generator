@@ -38,7 +38,7 @@ composer cs              # Codestil, beheben mit composer cs:fix
 composer stan
 composer test
 composer pruefe-info     # info.xml gegen das App-Store-Schema
-dev/start.sh             # Nextcloud 35 auf http://localhost:8035
+dev/start.sh             # Nextcloud 35 auf http://localhost:8035, Webspace auf :8036, FTPS-Testserver
 npm test                 # Unit-Tests der Oberfläche
 tests/integration.sh     # Rechte, Speichern und Bedienung gegen diese Nextcloud
 tools/paket.sh           # Release-Paket mit Prüfsumme nach build/
