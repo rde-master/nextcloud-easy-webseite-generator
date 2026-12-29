@@ -8,7 +8,7 @@ test('Inhalte exportieren, importieren und Fehler verstehen', async ({ browser }
 	page.on('pageerror', (error) => errors.push(error.message))
 	const write = async (title) => {
 		await section(page, 'Willkommen')
-		await page.getByLabel('Überschrift').fill(title)
+		await page.getByLabel('Überschrift', { exact: true }).fill(title)
 		await saved(page)
 	}
 	const choose = (text) => page.getByLabel('Datei zum Importieren').setInputFiles({ name: 'inhalte.json', mimeType: 'application/json', buffer: Buffer.from(text) })
@@ -37,6 +37,6 @@ test('Inhalte exportieren, importieren und Fehler verstehen', async ({ browser }
 
 	await page.reload()
 	await section(page, 'Willkommen')
-	await expect(page.getByLabel('Überschrift')).toHaveValue('Gesicherter Text')
+	await expect(page.getByLabel('Überschrift', { exact: true })).toHaveValue('Gesicherter Text')
 	expect(errors).toEqual([])
 })

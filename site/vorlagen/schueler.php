@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use OCA\EasyWebseiteGenerator\Generator\Graphics;
 use OCA\EasyWebseiteGenerator\Generator\Html;
-use OCA\EasyWebseiteGenerator\Generator\Markdown;
+use OCA\EasyWebseiteGenerator\Generator\RichText;
 
 $course = $site->trialCourse;
 $students = $site->students;
@@ -26,7 +26,7 @@ if ($course === null && !$hasStudents) {
       <div class="schnupper">
         <div class="schnupper__text">
           <h2><?= $e($course->title) ?></h2>
-          <?= Markdown::toHtml($course->text) ?>
+          <?= RichText::toHtml($course->text) ?>
 
 <?php if ($buttons !== []) { ?>
           <div class="schnupper__knoepfe">
@@ -44,7 +44,7 @@ if ($course === null && !$hasStudents) {
       <div class="karte__innen zweispaltig zweispaltig--oben">
         <div class="stapel">
           <h2>Schüler</h2>
-          <?= Markdown::toHtml($students->text) ?>
+          <?= RichText::toHtml($students->text) ?>
 
 <?php if ($hasFolds) { ?>
           <div class="klappen">

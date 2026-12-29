@@ -6,6 +6,7 @@ namespace OCA\EasyWebseiteGenerator\Content;
 
 use OCA\EasyWebseiteGenerator\Generator\Color;
 use OCA\EasyWebseiteGenerator\Generator\Html;
+use OCA\EasyWebseiteGenerator\Generator\RichText;
 
 /**
  * Alle Felder, die in der Oberfläche bearbeitet werden. Unbekanntes wird verworfen,
@@ -22,10 +23,12 @@ final class ContentSchema {
 	private const SECTIONS = [
 		'general' => ['name' => ['line', 120], 'logo' => self::PHOTO, 'favicon' => self::PHOTO, 'accentColor' => ['color'], 'description' => ['line', 300]],
 		'hero' => ['photo' => self::PHOTO, 'focusX' => ['int', 0, 100, 50], 'focusY' => ['int', 0, 100, 50]],
-		'welcome' => ['title' => ['line', 120], 'text' => ['text', 5000]],
+		'welcome' => ['title' => ['line', 120], 'text' => ['html', 5000]],
 		'highlight' => [
-			'enabled' => ['bool'], 'photo' => self::PHOTO, 'title' => ['line', 160], 'date' => ['date'], 'time' => ['time', '19:00'],
-			'text' => ['text', 5000], 'location' => ['line', 200], 'buttonLabel' => ['line', 60], 'buttonTarget' => ['link'],
+			'items' => ['rows', 20, [
+				'enabled' => ['bool'], 'photo' => self::PHOTO, 'title' => ['line', 160], 'date' => ['date'], 'time' => ['time', '19:00'],
+				'text' => ['html', 5000], 'location' => ['line', 200], 'buttonLabel' => ['line', 60], 'buttonTarget' => ['link'],
+			]],
 		],
 		'news' => [
 			'instagram' => ['bool', true], 'facebook' => ['bool', true], 'youtube' => ['bool', true],
@@ -33,26 +36,26 @@ final class ContentSchema {
 		],
 		'orchestra' => [
 			'photo' => self::PHOTO,
-			'text' => ['text', 5000], 'rehearsals' => self::REHEARSALS, 'rehearsalNote' => ['line', 200],
+			'text' => ['html', 5000], 'rehearsals' => self::REHEARSALS, 'rehearsalNote' => ['line', 200],
 			'repertoire' => ['list', 40, ['line', 80]],
 			'frontName' => ['line', 60], 'frontCount' => ['int', 0, 12], 'groups' => ['list', 12, ['line', 40]],
 		],
 		'trialCourse' => [
-			'photo' => self::PHOTO, 'title' => ['line', 160], 'text' => ['text', 5000],
+			'photo' => self::PHOTO, 'title' => ['line', 160], 'text' => ['html', 5000],
 			'buttons' => ['rows', 2, ['label' => ['line', 60], 'target' => ['link']]],
 		],
 		'students' => [
-			'text' => ['text', 5000], 'rehearsals' => self::REHEARSALS, 'rehearsalNote' => ['line', 200],
+			'text' => ['html', 5000], 'rehearsals' => self::REHEARSALS, 'rehearsalNote' => ['line', 200],
 			'stages' => ['rows', 8, ['title' => ['line', 80], 'text' => ['line', 160]]],
 		],
 		'club' => [
 			'timeline' => ['rows', 12, ['year' => ['line', 20], 'text' => ['line', 400]]],
-			'history' => ['text', 50000], 'email' => ['email'], 'address' => ['text', 500],
+			'history' => ['html', 50000], 'email' => ['email'], 'address' => ['text', 500],
 			'partnerPhoto' => self::PHOTO, 'partnerUrl' => ['link'],
 		],
 		'photos' => ['alts' => ['rows', 2000, ['id' => self::PHOTO, 'text' => ['line', 300]]]],
 		'statistics' => ['enabled' => ['bool']],
-		'legal' => ['imprint' => ['text', 50000], 'privacy' => ['text', 50000]],
+		'legal' => ['imprint' => ['html', 50000], 'privacy' => ['html', 50000]],
 	];
 
 	/** @var array<string, string> */
@@ -68,6 +71,12 @@ final class ContentSchema {
 	 */
 	public static function normalize(array $input): array {
 		$schema = new self();
+		$highlight = $input['highlight'] ?? null;
+		if (is_array($highlight) && !isset($highlight['items'])) {
+			// Bis Version 0.9.0 gab es nur eine große Veranstaltung
+			$isUsed = array_filter(array_intersect_key($highlight, ['title' => 1, 'text' => 1, 'photo' => 1, 'date' => 1])) !== [];
+			$input['highlight'] = ['items' => $isUsed ? [$highlight] : []];
+		}
 		$content = [];
 		foreach (self::SECTIONS as $name => $fields) {
 			$content[$name] = $schema->fields($fields, $input[$name] ?? [], $name);
@@ -125,6 +134,9 @@ final class ContentSchema {
 				// no break
 			case 'text':
 				return mb_strlen($text) <= $rule[1] ? $text : $this->fail($path, "Höchstens $rule[1] Zeichen sind möglich.");
+			case 'html':
+				$text = strlen($text) > 20 * $rule[1] ? $text : RichText::clean($text);
+				return RichText::length($text) <= $rule[1] ? $text : $this->fail($path, "Höchstens $rule[1] Zeichen sind möglich.");
 			case 'color':
 				$text = $text === '' ? '#5B59DD' : $text;
 				return Color::isUsableAccent($text) ? strtoupper($text)

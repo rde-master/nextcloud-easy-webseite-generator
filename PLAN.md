@@ -107,7 +107,7 @@ Felder je Bereich:
 | Allgemein | Vereinsname, Logo, Favicon, Akzentfarbe, Kurzbeschreibung für Suchmaschinen |
 | Startbild | Bild, Bildausschnitt, Bildbeschreibung |
 | Willkommen | Überschrift, Text |
-| Große Veranstaltung | an/aus, Bild, Datum und Uhrzeit, Titel, Text, Ort, Knopftext, Link. Verschwindet nach dem Termin von selbst. |
+| Große Veranstaltungen | bis zu 20, je: an/aus, Bild, Datum und Uhrzeit, Titel, Text, Ort, Knopftext, Link. Verschwindet nach dem Termin von selbst. |
 | Termine | nur Anzeige und Hinweis, dass sie im Kalender gepflegt werden |
 | Neues | Netzwerke an/aus, einzelne Beiträge ausblenden, Beitrag oben anheften |
 | Orchester | Bild, Text, Probenzeiten, Repertoire (Liste), Besetzung (Liste), Fotogalerie |
@@ -117,7 +117,7 @@ Felder je Bereich:
 | Rechtliches | Impressum, Datenschutz |
 
 - Leere Bereiche und leere Felder werden auf der Webseite vollständig weggelassen.
-- Längere Texte verwenden eine kleine Markdown-Auswahl: Absätze, fett, Listen, Links. Kein HTML.
+- Längere Texte werden in einem Editor mit Formatknöpfen bearbeitet: Absätze, zwei Größen Überschriften, fett, kursiv, unterstrichen, Listen, Links. Der Server setzt das HTML aus genau diesen Elementen neu zusammen.
 - Die Akzentfarbe wird nur angenommen, wenn weiße Schrift darauf gut lesbar ist (Kontrast mindestens 4,5:1).
 - Probenzeiten bestehen aus Wochentag, Beginn und Ende. Die Balkengrafik wird daraus berechnet.
 
@@ -808,7 +808,7 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - [x] Schritt 3: Ablage, Prüfung, frühere Stände, Schutz des Zielordners, Release 0.4.0
 - [x] Schritt 4: Termine, Fotoordner, Dokumente, stündlicher Lauf, Statusseite, Release 0.5.0. Störungsmail folgt in Schritt 5
 - [x] Schritt 5: YouTube, Instagram, Facebook, doppelte Beiträge, Störungsmail, Release 0.6.0. Instagram und Facebook sind nur mit nachgestellten Antworten geprüft, bis der Nutzer die Meta-App angelegt hat
-- [ ] Schritt 6: App läuft auf der Testinstanz. Auf Wunsch des Nutzers Einstellungen in der App, eigene Symbole, Import und Export der Inhalte, Release 0.7.0. Besucherstatistik, Release 0.8.0. Favicon, Release 0.9.0
+- [ ] Schritt 6: App läuft auf der Testinstanz. Auf Wunsch des Nutzers Einstellungen in der App, eigene Symbole, Import und Export der Inhalte, Release 0.7.0. Besucherstatistik, Release 0.8.0. Favicon, Release 0.9.0. Mehrere große Veranstaltungen und Texteditor, Release 0.10.0
 - [ ] Schritt 7
 
 ### Entscheidungen
@@ -839,6 +839,8 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - 2026-12-29: Inhalte lassen sich als JSON exportieren und importieren (Wunsch des Nutzers). Fotos stehen darin mit Ordner und Dateiname, weil ihre Kennungen nur in einer Nextcloud gelten. Der Import ersetzt nur den Entwurf.
 - 2026-12-29: Besucherstatistik (Wunsch des Nutzers, Weg und Umfang von ihm gewählt): `zaehler.php` zählt auf dem Webspace, die Nextcloud holt die Zahlen beim stündlichen Lauf ab und speichert je Tag nur Summen. Keine öffentliche Route, keine Cookies, keine gespeicherten IP-Adressen. Besucher eines Tages erkennt ein Kürzel mit täglich neuem Zufallswert, am nächsten Tag wird beides gelöscht. Anfangs ausgeschaltet, weil die Datenschutzerklärung vorher ergänzt werden muss.
 - 2026-12-29: Favicon (Wunsch des Nutzers): ein Bild aus dem Fotoordner, daraus entstehen ein durchsichtiges PNG für den Browser-Tab und eines mit weißem Rand für den Startbildschirm. Ohne Auswahl gibt es keines, das Logo wird nicht von selbst verwendet, weil breite Logos so klein unlesbar sind.
+- 2026-12-29: Mehrere große Veranstaltungen (Wunsch des Nutzers): Jede ist ein eigener Block im freigegebenen Aussehen, nach Datum sortiert. Die bisherige einzelne Veranstaltung wird beim Laden übernommen.
+- 2026-12-29: Editor mit Formatknöpfen für die großen Textfelder (Wunsch des Nutzers), dazu eine Ansicht für den HTML-Code. Er nutzt Tiptap (MIT), weil ein eigener Editor beim Einfügen aus Word unzuverlässig wäre. Gespeichert wird HTML, `lib/Generator/RichText.php` baut es bei jedem Speichern und Erzeugen aus erlaubten Elementen neu auf. Ältere Texte in Markdown werden beim Laden umgewandelt.
 - 2026-12-29: Lizenz AGPL-3.0-or-later, vom Nutzer bestätigt.
 - 2026-12-29: Repo unter dem GitHub-Konto `rde-master`, vom Nutzer bestätigt.
 

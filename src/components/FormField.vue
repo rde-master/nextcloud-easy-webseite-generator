@@ -10,6 +10,12 @@
 		:hint="field.hint"
 		:decorative="field.decorative" />
 
+	<RichTextField
+		v-else-if="field.type === 'html'"
+		v-model="value"
+		:label="field.label"
+		:error="error" />
+
 	<NcTextArea
 		v-else-if="field.type === 'textarea'"
 		v-model="value"
@@ -60,9 +66,21 @@
 		<p v-if="error || field.hint" :class="{ field__error: error }">
 			{{ error || field.hint }}
 		</p>
-		<div v-for="(row, index) in value" :key="index" class="rows__row">
+		<div v-for="(row, index) in value" :key="field.title ? keyOf(row) : index" class="rows__row">
 			<div class="rows__fields">
-				<template v-if="field.type === 'rows'">
+				<NcButton
+					v-if="field.title"
+					variant="tertiary"
+					alignment="start"
+					wide
+					:aria-expanded="String(isOpen(row))"
+					@click="opened = isOpen(row) ? 0 : keyOf(row)">
+					<template #icon>
+						<NcIconSvgWrapper :path="hasErrors(index) ? mdiAlertCircleOutline : isOpen(row) ? mdiChevronDown : mdiChevronRight" />
+					</template>
+					{{ field.title(row) }}
+				</NcButton>
+				<template v-if="field.type === 'rows' && isOpen(row)">
 					<FormField
 						v-for="child in field.fields"
 						:key="child.key"
@@ -72,13 +90,14 @@
 						:errors="errors" />
 				</template>
 				<FormField
-					v-else
+					v-else-if="field.type === 'list'"
 					v-model="value[index]"
 					:field="{ label: `${field.item} ${index + 1}` }"
 					:path="`${path}.${index}`"
 					:errors="errors" />
 			</div>
 			<NcButton
+				v-if="!field.title"
 				variant="tertiary"
 				:disabled="index === 0"
 				:aria-label="`${field.label}: Eintrag ${index + 1} nach oben`"
@@ -96,7 +115,7 @@
 				</template>
 			</NcButton>
 		</div>
-		<NcButton v-if="value.length < field.max" @click="value.push(field.type === 'rows' ? { ...field.empty } : '')">
+		<NcButton v-if="value.length < field.max" @click="add">
 			{{ field.add }}
 		</NcButton>
 	</fieldset>
@@ -113,14 +132,15 @@
 </template>
 
 <script setup>
-import { mdiArrowUp, mdiDeleteOutline } from '@mdi/js'
-import { computed, useId } from 'vue'
+import { mdiAlertCircleOutline, mdiArrowUp, mdiChevronDown, mdiChevronRight, mdiDeleteOutline } from '@mdi/js'
+import { computed, ref, toRaw, useId } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcInputField from '@nextcloud/vue/components/NcInputField'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import PhotoField from './PhotoField.vue'
+import RichTextField from './RichTextField.vue'
 
 const value = defineModel({ type: [String, Number, Boolean, Array], required: true })
 const props = defineProps({
@@ -130,6 +150,32 @@ const props = defineProps({
 })
 const id = useId()
 const error = computed(() => props.errors[props.path])
+
+// Zuklappbare Einträge: Es ist immer nur einer offen, ein einzelner von Anfang an
+const keys = new WeakMap()
+let lastKey = 0
+/**
+ * @param {object} row Eintrag
+ * @return {number} bleibende Kennung, auch wenn andere Einträge wegfallen
+ */
+function keyOf(row) {
+	const raw = toRaw(row)
+	if (!keys.has(raw)) {
+		keys.set(raw, ++lastKey)
+	}
+	return keys.get(raw)
+}
+const opened = ref(props.field.title && value.value.length === 1 ? keyOf(value.value[0]) : 0)
+const isOpen = (row) => !props.field.title || opened.value === keyOf(row)
+const hasErrors = (index) => Object.keys(props.errors).some((path) => path.startsWith(`${props.path}.${index}.`))
+
+/** Hängt einen leeren Eintrag an und klappt ihn auf. */
+function add() {
+	value.value.push(props.field.type === 'rows' ? { ...props.field.empty } : '')
+	if (props.field.title) {
+		opened.value = keyOf(value.value.at(-1))
+	}
+}
 
 /**
  * Tauscht einen Eintrag mit dem davor.

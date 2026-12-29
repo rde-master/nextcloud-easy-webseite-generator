@@ -104,7 +104,7 @@ class SiteGeneratorTest extends TestCase {
 			heroImage: $image,
 			welcomeTitle: $bad,
 			welcomeText: $bad,
-			highlight: new Highlight($bad, $start, $bad, $bad, $image, $link),
+			highlights: [new Highlight($bad, $start, $bad, $bad, $image, $link)],
 			events: [new Event($bad, $start, $start, location: $bad)],
 			posts: [
 				new Post(['instagram'], $bad, $image, 'https://example.org/"><script>'),
@@ -136,7 +136,7 @@ class SiteGeneratorTest extends TestCase {
 
 	#[DataProvider('highlightTimes')]
 	public function testGrosseVeranstaltungVerschwindetVonSelbst(string $now, bool $visible): void {
-		$data = new SiteData('Musterverein', highlight: new Highlight('Konzert', new DateTimeImmutable('2027-05-09 14:00 Europe/Berlin')));
+		$data = new SiteData('Musterverein', highlights: [new Highlight('Konzert', new DateTimeImmutable('2027-05-09 14:00 Europe/Berlin'))]);
 		$html = self::html($data, $now);
 		self::assertSame($visible, str_contains($html, 'highlight__text'));
 		self::assertSame($visible, str_contains($html, 'id="termine"'));
@@ -146,7 +146,7 @@ class SiteGeneratorTest extends TestCase {
 		$at = static fn (string $time): DateTimeImmutable => new DateTimeImmutable("$time Europe/Berlin");
 		$html = self::html(new SiteData(
 			'Musterverein',
-			highlight: new Highlight('Konzert als Block', $at('2027-05-09 14:00')),
+			highlights: [new Highlight('Zweites Konzert', $at('2027-07-01 19:00')), new Highlight('Konzert als Block', $at('2027-05-09 14:00'))],
 			events: [
 				new Event('Spaeter', $at('2027-06-01 10:00'), $at('2027-06-01 11:00')),
 				new Event('Konzert im Kalender', new DateTimeImmutable('2027-05-09 12:00 UTC'), $at('2027-05-09 16:00')),
@@ -155,7 +155,9 @@ class SiteGeneratorTest extends TestCase {
 			],
 		), '2027-05-02 11:00');
 		preg_match_all('~<h3>(.*?)</h3>~', $html, $titles);
-		self::assertSame(['Laeuft noch', 'Konzert im Kalender', 'Spaeter'], $titles[1]);
+		self::assertSame(['Laeuft noch', 'Konzert im Kalender', 'Spaeter', 'Zweites Konzert'], $titles[1]);
+		self::assertSame(2, substr_count($html, 'class="highlight__text"'));
+		self::assertLessThan(strpos($html, '<h2>Zweites Konzert'), strpos($html, '<h2>Konzert als Block'));
 	}
 
 	public function testMehrereBildgroessen(): void {

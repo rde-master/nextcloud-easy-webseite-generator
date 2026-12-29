@@ -5,10 +5,26 @@
 const FORMAT = 'easywebseitegenerator'
 const VERSION = 1
 
-const photoFields = (sections) => sections.flatMap(({ id, fields }) => fields.filter(({ type }) => type === 'photo').map(({ key }) => [id, key]))
 const pathOf = ({ folder, name }) => folder ? `${folder}/${name}` : name
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
 const copy = (value) => JSON.parse(JSON.stringify(value))
+
+/**
+ * Ersetzt in einem Bereich alle Fotos, auch die in Listen.
+ *
+ * @param {object} values Werte des Bereichs oder einer Zeile
+ * @param {Array<object>} fields Felder dazu
+ * @param {(photo: number|string) => number|string} replace neuer Wert zu einem Foto
+ */
+function replacePhotos(values, fields, replace) {
+	for (const { key, type, fields: children } of fields) {
+		if (type === 'photo' && Object.hasOwn(values, key)) {
+			values[key] = replace(values[key])
+		} else if (type === 'rows' && Array.isArray(values[key])) {
+			values[key].filter(isObject).forEach((row) => replacePhotos(row, children, replace))
+		}
+	}
+}
 
 /**
  * @param {object} content Inhalte des Entwurfs
@@ -19,9 +35,7 @@ const copy = (value) => JSON.parse(JSON.stringify(value))
 export function exportContent(content, photos, sections) {
 	const paths = new Map(photos.map((photo) => [photo.id, pathOf(photo)]))
 	const result = copy(content)
-	for (const [section, key] of photoFields(sections)) {
-		result[section][key] = paths.get(result[section][key]) ?? ''
-	}
+	sections.forEach(({ id, fields }) => result[id] && replacePhotos(result[id], fields, (photo) => paths.get(photo) ?? ''))
 	result.photos.alts = result.photos.alts
 		.filter(({ id }) => paths.has(id))
 		.map(({ id, text }) => ({ photo: paths.get(id), text }))
@@ -64,6 +78,13 @@ export function importContent(text, current, photos, sections) {
 		return ids.get(path) ?? 0
 	}
 
+	// Bis Version 0.9.0 gab es nur eine große Veranstaltung
+	const { highlight } = file.content
+	if (isObject(highlight) && !Object.hasOwn(highlight, 'items')) {
+		file.content.highlight = { items: highlight.title || highlight.text ? [highlight] : [] }
+	}
+	sections.forEach(({ id, fields }) => isObject(file.content[id]) && replacePhotos(file.content[id], fields, find))
+
 	const content = copy(current)
 	for (const section of Object.keys(content)) {
 		const values = file.content[section]
@@ -74,11 +95,6 @@ export function importContent(text, current, photos, sections) {
 			if (Object.hasOwn(values, key)) {
 				content[section][key] = values[key]
 			}
-		}
-	}
-	for (const [section, key] of photoFields(sections)) {
-		if (isObject(file.content[section]) && Object.hasOwn(file.content[section], key)) {
-			content[section][key] = find(file.content[section][key])
 		}
 	}
 	if (Array.isArray(file.content.photos?.alts)) {
