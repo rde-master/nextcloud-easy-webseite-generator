@@ -5,7 +5,7 @@
 	<name>Easy Webseite Generator</name>
 	<summary>Vereinswebseite in der Nextcloud pflegen und als statische Seite veröffentlichen</summary>
 	<description>Erzeugt aus Texten, Terminen und Fotos in der Nextcloud eine schnelle, statische Vereinswebseite ohne Login, Datenbank und Cookies.</description>
-	<version>0.4.0</version>
+	<version>0.5.0</version>
 	<licence>AGPL-3.0-or-later</licence>
 	<author>rde-master</author>
 	<namespace>EasyWebseiteGenerator</namespace>
@@ -13,8 +13,15 @@
 	<bugs>https://github.com/rde-master/nextcloud-easy-webseite-generator/issues</bugs>
 	<dependencies>
 		<php min-version="8.3"/>
+		<lib>curl</lib>
+		<lib>exif</lib>
+		<lib>gd</lib>
+		<lib>intl</lib>
 		<nextcloud min-version="35" max-version="35"/>
 	</dependencies>
+	<background-jobs>
+		<job>OCA\EasyWebseiteGenerator\BackgroundJob\UpdateJob</job>
+	</background-jobs>
 	<settings>
 		<admin>OCA\EasyWebseiteGenerator\Settings\AdminSettings</admin>
 	</settings>

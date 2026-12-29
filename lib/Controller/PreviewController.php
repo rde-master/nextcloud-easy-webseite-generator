@@ -10,6 +10,7 @@ use OCA\EasyWebseiteGenerator\Content\SiteDataMapper;
 use OCA\EasyWebseiteGenerator\Generator\InlinePage;
 use OCA\EasyWebseiteGenerator\Generator\SiteGenerator;
 use OCA\EasyWebseiteGenerator\Publishing\ReleaseStore;
+use OCA\EasyWebseiteGenerator\Source\SourceLoader;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
@@ -23,6 +24,7 @@ class PreviewController extends Controller {
 		IRequest $request,
 		private readonly DraftStore $drafts,
 		private readonly ReleaseStore $releases,
+		private readonly SourceLoader $sources,
 		private readonly SiteGenerator $generator,
 		private readonly ITimeFactory $time,
 	) {
@@ -39,7 +41,7 @@ class PreviewController extends Controller {
 	#[FrontpageRoute(verb: 'POST', url: '/vorschau')]
 	public function show(int $stand = 0): DataDisplayResponse {
 		$content = ($stand > 0 ? $this->releases->find($stand)?->content : null) ?? $this->drafts->load()->content;
-		$page = InlinePage::from($this->generator->generate(SiteDataMapper::map($content), $this->time->now()));
+		$page = InlinePage::from($this->generator->generate(SiteDataMapper::map($content, $this->sources->load(small: true)), $this->time->now()));
 		return new DataDisplayResponse($page->html, Http::STATUS_OK, [
 			'Content-Type' => 'text/html; charset=utf-8',
 			'Content-Security-Policy' => $page->policy,

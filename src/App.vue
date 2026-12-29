@@ -59,12 +59,16 @@
 						:field="field"
 						:path="`${section.id}.${field.key}`"
 						:errors="errors" />
+					<EventList v-if="section.id === 'events'" />
+					<PhotoList v-if="section.id === 'photos'" />
+					<SourceStatus v-if="section.id === 'status'" />
 				</div>
 				<SitePreview
 					class="editor__preview"
 					:revision="revision"
 					:anchor="section.anchor"
 					:release="viewed"
+					:sources="sources"
 					@closeRelease="viewed = null" />
 			</div>
 		</NcAppContent>
@@ -76,7 +80,7 @@ import { mdiAlertCircleOutline, mdiTextBoxOutline } from '@mdi/js'
 import axios from '@nextcloud/axios'
 import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import NcAppContent from '@nextcloud/vue/components/NcAppContent'
 import NcAppNavigation from '@nextcloud/vue/components/NcAppNavigation'
 import NcAppNavigationItem from '@nextcloud/vue/components/NcAppNavigationItem'
@@ -84,11 +88,15 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcContent from '@nextcloud/vue/components/NcContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
+import EventList from './components/EventList.vue'
 import FormField from './components/FormField.vue'
+import PhotoList from './components/PhotoList.vue'
 import PublishBar from './components/PublishBar.vue'
 import SitePreview from './components/SitePreview.vue'
+import SourceStatus from './components/SourceStatus.vue'
 import { merge } from './merge.js'
 import { sections } from './sections.js'
+import { sources } from './sources.js'
 
 const SAVE_DELAY = 800
 const copy = (value) => JSON.parse(JSON.stringify(value))
@@ -105,6 +113,20 @@ const conflict = shallowRef(null)
 const failed = ref('')
 const saving = ref(false)
 const dirty = ref(false)
+
+// Bildbeschreibungen gehören zum Foto, nicht zur Stelle auf der Webseite
+provide('descriptions', {
+	get: (id) => content.value.photos.alts.find((row) => row.id === id)?.text ?? '',
+	set: (id, text) => {
+		const { alts } = content.value.photos
+		const row = alts.find((entry) => entry.id === id)
+		if (row) {
+			row.text = text
+		} else {
+			alts.push({ id, text })
+		}
+	},
+})
 
 // Stand beim letzten Speichern, einmal wie eingegeben und einmal wie vom Server bereinigt
 let mineBase = copy(draft.content)

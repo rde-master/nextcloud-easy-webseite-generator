@@ -8,8 +8,8 @@ $db = new PDO('sqlite:' . $files[0]);
 $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $db->setAttribute(PDO::ATTR_TIMEOUT, 10);
 
-$own = "appid = 'easywebseitegenerator' AND configkey IN ('group', 'site_id') OR appid = 'easywebseitegenerator' AND configkey LIKE 'target_%'";
-$tables = ['ewg_draft' => '1 = 1', 'ewg_release' => '1 = 1', 'appconfig' => $own];
+$own = "appid = 'easywebseitegenerator' AND configkey IN ('group', 'site_id') OR appid = 'easywebseitegenerator' AND (configkey LIKE 'target_%' OR configkey LIKE 'source_%')";
+$tables = ['ewg_draft' => '1 = 1', 'ewg_release' => '1 = 1', 'ewg_source' => '1 = 1', 'appconfig' => $own];
 $db->beginTransaction();
 foreach ($tables as $table => $where) {
 	match ($argv[1] ?? '') {

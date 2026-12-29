@@ -13,6 +13,31 @@
 			{{ groupMessage }}
 		</p>
 
+		<form class="target" @submit.prevent="saveSources">
+			<h3>Kalender und Fotos</h3>
+			<NcNoteCard type="warning">
+				Alles, was in diesem Ordner liegt, gilt als freigegeben und kann öffentlich im Internet erscheinen. Lege dort nur Fotos ab, für die alle abgebildeten Personen einverstanden sind, bei Kindern die Eltern.
+			</NcNoteCard>
+			<NcTextField
+				v-model="sources.user"
+				label="Konto"
+				helperText="Benutzername des Kontos, dem Ordner und Kalender gehören"
+				autocomplete="off" />
+			<NcTextField v-model="sources.folder" label="Ordner" helperText="Fehlt er, wird er mit Unterordnern angelegt." />
+			<NcSelect
+				v-model="calendar"
+				inputLabel="Kalender"
+				placeholder="Kein Kalender"
+				:options="sources.calendars" />
+			<p v-if="sources.calendars.length === 0">
+				Die Kalender erscheinen, sobald das Konto gespeichert ist.
+			</p>
+			<NcButton type="submit" variant="primary" :disabled="busy || !sources.user">
+				Quellen speichern
+			</NcButton>
+			<NcNoteCard v-if="sourceResult" :type="sourceResult.ok ? 'success' : 'error'" :text="sourceResult.message" />
+		</form>
+
 		<form class="target" @submit.prevent="saveTarget">
 			<h3>Webspace</h3>
 			<p>Hier landet die fertige Webseite. Der Ordner muss leer sein und nur für diese Webseite gedacht.</p>
@@ -77,6 +102,9 @@ const settings = loadState('easywebseitegenerator', 'settings')
 const exists = ref(settings.groupExists)
 const group = ref(settings.groups.find(({ id }) => id === settings.group) ?? null)
 const groupMessage = ref('')
+const sources = ref(settings.sources)
+const calendar = ref(findCalendar())
+const sourceResult = ref(null)
 const target = ref(settings.target)
 const password = ref('')
 const busy = ref(false)
@@ -91,6 +119,27 @@ async function saveGroup() {
 	} catch ({ response }) {
 		groupMessage.value = response?.data?.message ?? FAILED
 	}
+}
+
+/** @return {object|null} der gespeicherte Kalender in der Auswahl */
+function findCalendar() {
+	return sources.value.calendars.find(({ id }) => id === sources.value.calendar) ?? null
+}
+
+/** Speichert Konto, Ordner und Kalender. */
+async function saveSources() {
+	busy.value = true
+	sourceResult.value = null
+	try {
+		const { user, folder } = sources.value
+		const { data } = await axios.put(generateUrl('/apps/easywebseitegenerator/einstellungen/quellen'), { user, folder, calendar: calendar.value?.id ?? '' })
+		sources.value = data.sources
+		calendar.value = findCalendar()
+		sourceResult.value = { ok: true, message: calendar.value ? 'Gespeichert. Neue Termine und Fotos kommen jede Stunde von selbst.' : 'Gespeichert. Wähle jetzt noch den Kalender.' }
+	} catch ({ response }) {
+		sourceResult.value = { ok: false, message: response?.data?.message ?? FAILED }
+	}
+	busy.value = false
 }
 
 /** Speichert das Ablageziel und zeigt, ob es funktioniert. */

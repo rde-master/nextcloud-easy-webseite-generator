@@ -17,13 +17,20 @@ use OCA\EasyWebseiteGenerator\Generator\Model\Stage;
 use OCA\EasyWebseiteGenerator\Generator\Model\Students;
 use OCA\EasyWebseiteGenerator\Generator\Model\TimelineEntry;
 use OCA\EasyWebseiteGenerator\Generator\Model\TrialCourse;
+use OCA\EasyWebseiteGenerator\Source\SourceData;
 
 /** Macht aus den gespeicherten Feldern die Daten für den Generator. */
 final class SiteDataMapper {
 	/** @param array<array-key, mixed> $content */
-	public static function map(array $content): SiteData {
+	public static function map(array $content, SourceData $sources = new SourceData()): SiteData {
 		// Die Prüfung legt Aufbau und Typen fest, darauf verlassen sich die folgenden Zeilen
 		$c = json_decode(json_encode(ContentSchema::normalize($content), JSON_THROW_ON_ERROR), false, 512, JSON_THROW_ON_ERROR);
+
+		$alts = [];
+		foreach ($c->photos->alts as $row) {
+			$alts[$row->id] = $row->text;
+		}
+		$name = $c->general->name !== '' ? $c->general->name : 'Vereinsname';
 
 		$highlight = null;
 		if ($c->highlight->enabled && $c->highlight->title !== '' && $c->highlight->date !== '') {
@@ -32,7 +39,8 @@ final class SiteDataMapper {
 				new DateTimeImmutable("{$c->highlight->date} {$c->highlight->time}", new DateTimeZone('Europe/Berlin')),
 				$c->highlight->text,
 				$c->highlight->location,
-				button: self::link($c->highlight->buttonLabel, $c->highlight->buttonTarget),
+				$sources->photo($c->highlight->photo, $alts),
+				self::link($c->highlight->buttonLabel, $c->highlight->buttonTarget),
 			);
 		}
 		$course = $c->trialCourse;
@@ -42,20 +50,26 @@ final class SiteDataMapper {
 		}
 
 		return new SiteData(
-			name: $c->general->name !== '' ? $c->general->name : 'Vereinsname',
+			name: $name,
 			accentColor: $c->general->accentColor,
 			description: $c->general->description,
+			logo: $sources->photo($c->general->logo, $alts, $name),
+			heroImage: $sources->photo($c->hero->photo, $alts),
+			heroPosition: "{$c->hero->focusX}% {$c->hero->focusY}%",
 			welcomeTitle: $c->welcome->title,
 			welcomeText: $c->welcome->text,
 			highlight: $highlight,
+			events: $sources->events,
 			orchestra: new Orchestra(
 				$c->orchestra->text,
-				rehearsals: self::rehearsals($c->orchestra->rehearsals),
+				$sources->photo($c->orchestra->photo, $alts),
+				self::rehearsals($c->orchestra->rehearsals),
 				rehearsalNote: $c->orchestra->rehearsalNote,
 				repertoire: self::filled($c->orchestra->repertoire),
 				lineup: new Lineup($c->orchestra->frontName, $c->orchestra->frontCount, self::filled($c->orchestra->groups)),
+				gallery: $sources->gallery('Orchester', $alts),
 			),
-			trialCourse: $course->title === '' ? null : new TrialCourse($course->title, $course->text, buttons: array_values(array_filter($buttons))),
+			trialCourse: $course->title === '' ? null : new TrialCourse($course->title, $course->text, $sources->photo($course->photo, $alts), array_values(array_filter($buttons))),
 			students: new Students(
 				$c->students->text,
 				self::rehearsals($c->students->rehearsals),
@@ -64,6 +78,7 @@ final class SiteDataMapper {
 					static fn (\stdClass $row): Stage => new Stage($row->title, $row->text),
 					array_values(array_filter($c->students->stages, static fn (\stdClass $row): bool => $row->title !== '')),
 				),
+				$sources->gallery('Schüler', $alts),
 			),
 			club: new Club(
 				array_map(
@@ -71,8 +86,11 @@ final class SiteDataMapper {
 					array_values(array_filter($c->club->timeline, static fn (\stdClass $row): bool => $row->year . $row->text !== '')),
 				),
 				$c->club->history,
-				email: $c->club->email,
-				address: $c->club->address,
+				$sources->documents(),
+				$c->club->email,
+				$c->club->address,
+				$sources->photo($c->club->partnerPhoto, $alts),
+				$c->club->partnerUrl,
 			),
 			imprint: $c->legal->imprint,
 			privacy: $c->legal->privacy,

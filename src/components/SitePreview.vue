@@ -49,6 +49,8 @@ import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwit
 const props = defineProps({
 	revision: { type: Number, required: true },
 	anchor: { type: String, required: true },
+	/** Ändert sich mit neuen Fotos und Terminen */
+	sources: { type: Object, required: true },
 	/** Früherer Stand, der statt des Entwurfs gezeigt wird */
 	release: { type: Object, default: null },
 })
@@ -85,7 +87,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => observer.disconnect())
 
-watch(() => [props.revision, props.anchor, props.release], async () => {
+watch(() => [props.revision, props.anchor, props.release, props.sources], async () => {
 	await nextTick()
 	form.value.submit()
 })

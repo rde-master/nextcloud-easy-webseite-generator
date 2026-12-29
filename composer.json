@@ -22,6 +22,7 @@
 		"nextcloud/coding-standard": "^1.5",
 		"nextcloud/ocp": "^35.0",
 		"phpstan/phpstan": "^2.4",
-		"phpunit/phpunit": "^12"
+		"phpunit/phpunit": "^12",
+		"sabre/vobject": "4.5.6"
 	}
 }
