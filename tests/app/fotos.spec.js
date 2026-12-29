@@ -24,6 +24,14 @@ test('Aktualisieren, Foto wählen und beschreiben, Termine sehen', async ({ brow
 	await expect(hero).toBeVisible()
 	await expect(hero).toHaveCSS('object-position', '50% 80%')
 
+	await section(page, 'Allgemein')
+	await page.getByRole('button', { name: 'Favicon: Foto wählen' }).click()
+	await page.getByRole('button', { name: 'Orchester: probe.jpg' }).click()
+	await expect(page.getByRole('button', { name: 'Favicon: Foto entfernen' })).toBeVisible()
+	await expect(page.getByLabel('Bildbeschreibung für probe.jpg')).toHaveCount(0)
+	await saved(page)
+	await expect(preview(page).locator('link[rel=icon]')).toHaveAttribute('href', /^data:image\/png/)
+
 	await section(page, 'Bildbeschreibungen')
 	await expect(page.getByLabel('Orchester: probe.jpg')).toHaveValue('Probe im Saal')
 	await expect(page.getByText('Alle Fotos haben eine Beschreibung.')).toBeVisible()

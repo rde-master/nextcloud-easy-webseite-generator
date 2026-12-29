@@ -7,7 +7,8 @@
 		v-else-if="field.type === 'photo'"
 		v-model="value"
 		:label="field.label"
-		:hint="field.hint" />
+		:hint="field.hint"
+		:decorative="field.decorative" />
 
 	<NcTextArea
 		v-else-if="field.type === 'textarea'"

@@ -20,7 +20,7 @@ final class ContentSchema {
 	private const PHOTO = ['int', 0, PHP_INT_MAX];
 
 	private const SECTIONS = [
-		'general' => ['name' => ['line', 120], 'logo' => self::PHOTO, 'accentColor' => ['color'], 'description' => ['line', 300]],
+		'general' => ['name' => ['line', 120], 'logo' => self::PHOTO, 'favicon' => self::PHOTO, 'accentColor' => ['color'], 'description' => ['line', 300]],
 		'hero' => ['photo' => self::PHOTO, 'focusX' => ['int', 0, 100, 50], 'focusY' => ['int', 0, 100, 50]],
 		'welcome' => ['title' => ['line', 120], 'text' => ['text', 5000]],
 		'highlight' => [

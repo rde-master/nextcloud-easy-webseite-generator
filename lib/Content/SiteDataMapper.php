@@ -100,6 +100,7 @@ final class SiteDataMapper {
 			imprint: $c->legal->imprint,
 			privacy: $c->legal->privacy,
 			countVisits: $c->statistics->enabled,
+			favicon: $sources->photo($c->general->favicon, []),
 		);
 	}
 

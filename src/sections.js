@@ -51,6 +51,7 @@ export const sections = [
 		fields: [
 			{ key: 'name', label: 'Vereinsname' },
 			{ key: 'logo', type: 'photo', label: 'Logo', hint: 'Ohne Beschreibung wird der Vereinsname vorgelesen.' },
+			{ key: 'favicon', type: 'photo', decorative: true, label: 'Favicon', hint: 'Kleines Symbol im Browser-Tab und auf dem Startbildschirm des Handys. Am besten ein einfaches, quadratisches PNG mit mindestens 192 Bildpunkten. Du siehst es erst nach dem Veröffentlichen, nicht in der Vorschau.' },
 			{ key: 'accentColor', type: 'color', label: 'Akzentfarbe', hint: 'Weiße Schrift muss darauf gut lesbar sein.' },
 			{ key: 'description', type: 'textarea', label: 'Kurzbeschreibung für Suchmaschinen', hint: 'Ein bis zwei Sätze. Sie erscheinen zum Beispiel in der Google-Suche.' },
 		],

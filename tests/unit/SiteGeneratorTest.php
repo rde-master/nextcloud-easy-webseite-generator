@@ -64,6 +64,34 @@ class SiteGeneratorTest extends TestCase {
 		self::assertStringContainsString('--akzent:#0B6E5F;', $all);
 	}
 
+	public function testFaviconIstQuadratischUndPasstGanzHinein(): void {
+		$wide = imagecreatetruecolor(480, 240);
+		imagefill($wide, 0, 0, (int)imagecolorallocate($wide, 200, 0, 0));
+		ob_start();
+		imagewebp($wide);
+		$favicon = new Image('', [480 => (string)ob_get_clean()]);
+		$files = (new SiteGenerator())->generate(new SiteData('Musterverein', favicon: $favicon), new DateTimeImmutable('2027-01-01'));
+
+		// Rand: im Tab durchsichtig, auf dem Startbildschirm weiß
+		foreach (['icon" type="image/png' => [192, 127], 'apple-touch-icon' => [180, 0]] as $rel => [$size, $alpha]) {
+			self::assertSame(1, preg_match("~<link rel=\"$rel\" href=\"(bilder/symbol-\w+\.png)\">~", $files['index.html'], $match));
+			$icon = imagecreatefromstring($files[$match[1] ?? ''] ?? '');
+			self::assertNotFalse($icon);
+			self::assertSame([$size, $size], [imagesx($icon), imagesy($icon)]);
+			$edge = imagecolorsforindex($icon, (int)imagecolorat($icon, 0, 0));
+			self::assertSame([255, 255, 255, $alpha], array_values($edge));
+			$middle = imagecolorsforindex($icon, (int)imagecolorat($icon, 90, 90));
+			self::assertGreaterThan(180, $middle['red']);
+			self::assertLessThan(20, $middle['green']);
+			self::assertSame(0, $middle['alpha']);
+		}
+	}
+
+	public function testOhneLesbaresFaviconEntfaelltDasSymbol(): void {
+		self::assertStringNotContainsString('icon"', self::html(new SiteData('Musterverein')));
+		self::assertStringNotContainsString('icon"', self::html(new SiteData('Musterverein', favicon: new Image('', [480 => 'kaputt']))));
+	}
+
 	public function testFremdeTexteWerdenUeberallMaskiert(): void {
 		$bad = '"><script>alert(1)</script>\'';
 		$image = new Image($bad, [100 => 'x']);

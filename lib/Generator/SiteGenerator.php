@@ -33,6 +33,9 @@ final class SiteGenerator {
 			'--akzent:#5B59DD;' => "--akzent:$site->accentColor;",
 		]) . self::read('ergaenzung.css');
 
+		$icon = $site->favicon === null ? null : Favicon::png($site->favicon, 192);
+		$touchIcon = $site->favicon === null ? null : Favicon::png($site->favicon, 180, true);
+
 		$highlight = $this->upcomingHighlight($site->highlight, $now);
 		$html = $this->render('seite', [
 			'site' => $site,
@@ -40,6 +43,8 @@ final class SiteGenerator {
 			'css' => $assets->add('style-', $css, 'css'),
 			'js' => $assets->add('seite-', self::read('seite.js'), 'js'),
 			'counter' => $site->countVisits ? $assets->add('zaehler-', self::read('zaehler.js'), 'js') : null,
+			'icon' => $icon === null ? null : $assets->add('bilder/symbol-', $icon, 'png'),
+			'touchIcon' => $touchIcon === null ? null : $assets->add('bilder/symbol-', $touchIcon, 'png'),
 			'highlight' => $highlight,
 			'events' => $this->upcomingEvents($site->events, $highlight, $now),
 			'posts' => array_values(array_filter($site->posts, $this->isUsablePost(...))),
