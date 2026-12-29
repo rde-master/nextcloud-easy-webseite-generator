@@ -16,6 +16,7 @@ import {
 	mdiSchoolOutline,
 	mdiShareVariantOutline,
 	mdiSubtitlesOutline,
+	mdiSwapVertical,
 } from '@mdi/js'
 
 /**
@@ -215,4 +216,5 @@ export const settingsSections = [
 	{ id: 'target', icon: mdiCloudUploadOutline, name: 'Webspace', anchor: 'start', fields: [] },
 	{ id: 'networks', icon: mdiShareVariantOutline, name: 'Netzwerke', anchor: 'start', fields: [] },
 	{ id: 'alerts', icon: mdiBellAlertOutline, name: 'Störungen', anchor: 'start', fields: [] },
+	{ id: 'transfer', icon: mdiSwapVertical, name: 'Import und Export', anchor: 'start', fields: [] },
 ]
