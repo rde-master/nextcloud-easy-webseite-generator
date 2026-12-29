@@ -1,0 +1,45 @@
+# Easy Webseite Generator
+
+Nextcloud-35-App, die eine statische Vereinswebseite erzeugt. Verbindlich ist [PLAN.md](PLAN.md): Ziel, Architektur, Arbeitsschritte, Design (Kapitel 13). Vor jedem Schritt das passende Kapitel lesen und danach den Fortschritt in Kapitel 14 pflegen.
+
+## Grenzen
+
+- Nie auf die Nextcloud des Vereins, die bestehende Webseite, Domain oder DNS zugreifen.
+- Keine Konten anlegen, keine Entwicklerzugänge beantragen, keine Bedingungen bestätigen.
+- Zugangsdaten nie erfragen, ausgeben oder ins Repo schreiben.
+- Keine Sicherheitsprüfung abschalten oder umgehen, auch nicht mit `--no-verify`.
+- Offene Fragen stellen, nichts annehmen. Währenddessen an unabhängigen Teilen weiterarbeiten.
+- Kein öffentlicher Push, bevor Lizenz und GitHub-Konto vom Nutzer bestätigt sind.
+- Das Design in `design/` ist freigegeben. Nicht ohne Rückfrage ändern.
+
+## Regeln
+
+- Oberfläche, Doku und Commits auf Deutsch, Bezeichner im Code auf Englisch.
+- Keine Vereinsdaten im Code. Tests verwenden den erfundenen „Musterverein“.
+- Nur `OCP` verwenden, nie `OC`. So wenige Abhängigkeiten wie möglich.
+- Jede Route prüft Rechte auf dem Server, Standard ist verboten. Keine öffentlichen Routen. CSRF-Schutz nie bei Routen abschalten, die etwas ändern.
+- Schlüssel nur als vertraulicher Wert über `IAppConfig`, nie in Protokolle, Fehlermeldungen oder Adressen.
+- Alle Ausgaben je nach Stelle maskieren (HTML, Attribut, URL). Links nur `https`, `mailto`, `tel`.
+- Netzwerk nur zu festen Adressen über den HTTP-Client von Nextcloud, mit Größen- und Zeitgrenze.
+- XML ohne externe Entitäten. Zielpfade auflösen und prüfen. Eigene Dateinamen vergeben.
+- Keine Fotos, internen Dokumente oder Kalenderlinks ins Repo.
+
+Vollständig: PLAN.md, Kapitel 7.
+
+## Befehle
+
+```sh
+tools/einrichten.sh      # einmalig: gitleaks und Commit-Schutz
+composer install && npm ci
+npm run build            # Oberfläche bauen (js/, css/)
+npm run lint
+composer cs              # Codestil, beheben mit composer cs:fix
+composer stan
+composer test
+composer pruefe-info     # info.xml gegen das App-Store-Schema
+dev/start.sh             # Nextcloud 35 auf http://localhost:8035
+tests/integration.sh     # Rechte und Auslieferung gegen diese Nextcloud
+npm run design           # Platzhalterbilder und Schrift für design/index.html
+```
+
+`composer` braucht als root `COMPOSER_ALLOW_SUPERUSER=1`. Empfohlen ist Node 24, wie in der CI.

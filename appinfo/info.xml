@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>easywebseitegenerator</id>
+	<name>Easy Webseite Generator</name>
+	<summary>Vereinswebseite in der Nextcloud pflegen und als statische Seite veröffentlichen</summary>
+	<description>Erzeugt aus Texten, Terminen und Fotos in der Nextcloud eine schnelle, statische Vereinswebseite ohne Login, Datenbank und Cookies.</description>
+	<version>0.1.0</version>
+	<!-- VORLÄUFIG: Pflichtfeld. Die Lizenz ist noch nicht entschieden (PLAN.md, Kapitel 1). -->
+	<licence>AGPL-3.0-or-later</licence>
+	<author>rde-master</author>
+	<namespace>EasyWebseiteGenerator</namespace>
+	<category>organization</category>
+	<bugs>https://github.com/rde-master/nextcloud-easy-webseite-generator/issues</bugs>
+	<dependencies>
+		<php min-version="8.3"/>
+		<nextcloud min-version="35" max-version="35"/>
+	</dependencies>
+	<navigations>
+		<!-- Bis die Gruppenprüfung in Schritt 2 da ist, nur für Administratoren -->
+		<navigation role="admin">
+			<name>Webseite</name>
+			<route>easywebseitegenerator.page.index</route>
+		</navigation>
+	</navigations>
+</info>

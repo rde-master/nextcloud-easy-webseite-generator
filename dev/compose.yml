@@ -1,0 +1,17 @@
+# Lokale Test-Nextcloud mit erfundenen Daten. Start: dev/start.sh
+name: easywebseite-dev
+services:
+  nextcloud:
+    image: nextcloud:35.0.4-apache@sha256:8c1f902eaa3790823facb734357a6697d606ef483a19a9db2b4999635085cfe1
+    ports:
+      - "127.0.0.1:${NC_PORT:-8035}:80"
+    environment:
+      SQLITE_DATABASE: nextcloud
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: ${NC_ADMIN_PASSWORT:?Bitte dev/start.sh verwenden}
+      NEXTCLOUD_TRUSTED_DOMAINS: "localhost 127.0.0.1"
+    volumes:
+      - daten:/var/www/html
+      - ..:/var/www/html/custom_apps/easywebseitegenerator:ro
+volumes:
+  daten:

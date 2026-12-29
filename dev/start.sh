@@ -1,0 +1,17 @@
+#!/bin/sh
+# Startet die lokale Nextcloud 35 und aktiviert die App.
+set -eu
+cd "$(dirname "$0")"
+if [ ! -f .env ]; then
+	(umask 077; echo "NC_ADMIN_PASSWORT=$(openssl rand -hex 12)" > .env)
+fi
+docker compose up -d
+occ() { docker compose exec -T -u www-data nextcloud php occ "$@"; }
+i=0
+until occ status 2>/dev/null | grep -q 'installed: true'; do
+	i=$((i + 1))
+	[ "$i" -lt 60 ] || { echo "Nextcloud startet nicht." >&2; docker compose logs --tail 30; exit 1; }
+	sleep 2
+done
+occ app:enable easywebseitegenerator
+echo "Bereit: http://localhost:${NC_PORT:-8035}, Benutzer admin, Passwort in dev/.env"

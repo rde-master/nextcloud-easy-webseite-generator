@@ -1,0 +1,44 @@
+# Zugangsdaten und Schlüssel: gehören nie ins Repo
+.env*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+id_rsa*
+id_ed25519*
+lokal/
+
+# Abhängigkeiten und Build-Ergebnisse
+node_modules/
+vendor/
+/js/
+/css/
+/build/
+/tools/bin/
+/test-results/
+/playwright-report/
+*.tar.gz
+*.cache
+
+# Bilder: Fotos von Personen dürfen nicht ins Repo
+bilder/
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+*.[wW][eE][bB][pP]
+*.[aA][vV][iI][fF]
+*.[gG][iI][fF]
+*.[hH][eE][iI][cC]
+*.[hH][eE][iI][fF]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[bB][mM][pP]
+*.[sS][vV][gG]
+# Ausnahmen: selbst erzeugte Testbilder und das App-Symbol
+!/tests/testbilder/*
+!/img/app.svg
+
+# aus dem npm-Paket kopierte Schrift
+/design/schrift/

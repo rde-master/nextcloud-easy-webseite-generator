@@ -1,0 +1,9 @@
+#!/bin/sh
+# Stoppt den Commit, wenn gitleaks ein Geheimnis findet oder fehlt.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+if [ ! -x tools/bin/gitleaks ]; then
+	echo "gitleaks fehlt. Zuerst tools/einrichten.sh ausführen." >&2
+	exit 1
+fi
+exec tools/bin/gitleaks git --pre-commit --staged --redact --no-banner

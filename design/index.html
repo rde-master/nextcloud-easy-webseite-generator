@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akkordeon Club Vöhringen e.V.</title>
+<meta name="description" content="Orchester, Unterricht und Konzerte des Akkordeon Club Vöhringen e.V.">
+<link rel="stylesheet" href="style.css">
+<script src="seite.js" defer></script>
+</head>
+<body>
+<main>
+  <section class="start" id="start">
+    <img src="bilder/startbild.webp" alt="Das Orchester auf der Bühne, davor das Publikum" fetchpriority="high">
+  </section>
+
+  <div class="inhalt">
+    <section class="karte willkommen">
+      <div class="willkommen__logo"><img src="bilder/logo.webp" alt="Akkordeon Club Vöhringen e.V."></div>
+      <div class="willkommen__text">
+        <h1>Hier spielt Vöhringen Akkordeon.</h1>
+        <p class="leise">Seit 1950 gibt es unseren Verein. Heute sind wir ein Orchester mit vier Akkordeonstimmen, Bass, Keyboards, Gitarren und Schlagzeug.</p>
+      </div>
+    </section>
+
+    <!-- Nur ausgeben, wenn in der App eine große Veranstaltung hinterlegt und nicht vorbei ist -->
+    <section class="karte highlight rein">
+      <div class="highlight__bild"><img src="bilder/veranstaltung.webp" alt="Plakat zur Lachparade"></div>
+      <div class="highlight__text">
+        <p class="highlight__zeit">Sonntag, 9. Mai 2027, 14 Uhr</p>
+        <h2>Die große musikalische Lachparade zum Muttertag</h2>
+        <p>Mit Hansy Vogt und Frau Wäber sowie Bettina und Patricia. Jeder Gast bekommt ein Stück Kuchen und eine Tasse Kaffee kostenlos.</p>
+        <p class="leise">Kulturzentrum Wolfgang-Eychmüller-Haus, Vöhringen</p>
+        <a class="knopf" href="https://example.org/tickets">Tickets bei Reservix</a>
+      </div>
+    </section>
+
+    <!-- Alle künftigen Termine aus dem Kalender; ohne Termine den ganzen Bereich weglassen -->
+    <section class="karte termine rein" id="termine">
+      <div class="termine__kopf">
+        <h2>Alle Termine</h2>
+        <div class="pfeile">
+          <button type="button" class="pfeil" data-richtung="-1" aria-label="Vorherige Termine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="pfeil" data-richtung="1" aria-label="Weitere Termine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <ul class="karussell" tabindex="0" aria-label="Kommende Termine, seitlich verschiebbar">
+      <li class="termin"><div class="termin__tag">9.</div><div class="termin__monat">Mai 2027</div><h3>Die große musikalische Lachparade</h3><div class="leise">14 Uhr, Wolfgang-Eychmüller-Haus</div></li>
+      <li class="termin"><div class="termin__tag">[Tag]</div><div class="termin__monat">[Monat Jahr]</div><h3>[Beispieltermin]</h3><div class="leise">[Uhrzeit, Ort]</div></li>
+      <li class="termin"><div class="termin__tag">[Tag]</div><div class="termin__monat">[Monat Jahr]</div><h3>[Beispieltermin]</h3><div class="leise">[Uhrzeit, Ort]</div></li>
+      <li class="termin"><div class="termin__tag">[Tag]</div><div class="termin__monat">[Monat Jahr]</div><h3>[Beispieltermin]</h3><div class="leise">[Uhrzeit, Ort]</div></li>
+      <li class="termin"><div class="termin__tag">[Tag]</div><div class="termin__monat">[Monat Jahr]</div><h3>[Beispieltermin]</h3><div class="leise">[Uhrzeit, Ort]</div></li>
+      <li class="termin"><div class="termin__tag">[Tag]</div><div class="termin__monat">[Monat Jahr]</div><h3>[Beispieltermin]</h3><div class="leise">[Uhrzeit, Ort]</div></li>
+      </ul>
+    </section>
+
+    <section class="karte neues rein" id="neues">
+      <div class="neues__kopf">
+        <h2>Neues vom Verein</h2>
+        <div class="filter" role="group" aria-label="Beiträge filtern">
+          <button type="button" data-filter="alle" aria-pressed="true">Alle</button>
+          <button type="button" data-filter="instagram" aria-pressed="false">Instagram</button>
+          <button type="button" data-filter="facebook" aria-pressed="false">Facebook</button>
+          <button type="button" data-filter="youtube" aria-pressed="false">YouTube</button>
+        </div>
+      </div>
+      <div class="wand" data-filter="alle">
+      <a class="beitrag beitrag--gross" href="https://example.org/beitrag-1" data-netze="instagram facebook" aria-label="Rückblick auf das Jahreskonzert" data-start><img src="bilder/beitrag-1.webp" alt="" loading="lazy"><span class="beitrag__netz">Instagram</span></a>
+      <a class="beitrag" href="https://example.org/beitrag-2" data-netze="instagram facebook" aria-label="Die Lachparade kommt am 9. Mai 2027" data-start><img src="bilder/beitrag-2.webp" alt="" loading="lazy"><span class="beitrag__netz">Instagram</span></a>
+      <button type="button" class="beitrag beitrag--video" data-netze="youtube" data-video="VIDEO_ID_03" aria-label="Video abspielen: [Titel des neuesten Videos]. Dabei werden Daten an YouTube übertragen." data-start><img src="bilder/beitrag-3.webp" alt="" loading="lazy"><svg class="beitrag__play" viewBox="0 0 68 48" aria-hidden="true"><rect width="68" height="48" rx="12"/><path d="M27 14 47 24 27 34z" fill="#FFF"/></svg><span class="beitrag__netz">YouTube</span></button>
+      <a class="beitrag" href="https://example.org/beitrag-4" data-netze="instagram facebook" aria-label="Schnupperkurs Akkordeon" data-start><img src="bilder/beitrag-4.webp" alt="" loading="lazy"><span class="beitrag__netz">Instagram</span></a>
+      <a class="beitrag" href="https://example.org/beitrag-5" data-netze="facebook" aria-label="Wir sind bereit und freuen uns auf euch" data-start><img src="bilder/beitrag-5.webp" alt="" loading="lazy"><span class="beitrag__netz">Facebook</span></a>
+      <a class="beitrag" href="https://example.org/beitrag-6" data-netze="instagram" aria-label="Unser Steckbrief" data-start><img src="bilder/beitrag-6.webp" alt="" loading="lazy"><span class="beitrag__netz">Instagram</span></a>
+      <a class="beitrag" href="https://example.org/beitrag-7" data-netze="instagram" aria-label="Aufgespielt wird im Biergarten" data-start><img src="bilder/beitrag-7.webp" alt="" loading="lazy"><span class="beitrag__netz">Instagram</span></a>
+      <a class="beitrag" href="https://example.org/beitrag-8" data-netze="instagram" aria-label="Haltet euch bereit" data-start><img src="bilder/beitrag-8.webp" alt="" loading="lazy"><span class="beitrag__netz">Instagram</span></a>
+      <button type="button" class="beitrag beitrag--video" data-netze="youtube" data-video="VIDEO_ID_09" aria-label="Video abspielen: [Videotitel]. Dabei werden Daten an YouTube übertragen."><img src="bilder/beitrag-9.webp" alt="" loading="lazy"><svg class="beitrag__play" viewBox="0 0 68 48" aria-hidden="true"><rect width="68" height="48" rx="12"/><path d="M27 14 47 24 27 34z" fill="#FFF"/></svg><span class="beitrag__netz">YouTube</span></button>
+      <button type="button" class="beitrag beitrag--video" data-netze="youtube" data-video="VIDEO_ID_10" aria-label="Video abspielen: [Videotitel]. Dabei werden Daten an YouTube übertragen."><img src="bilder/beitrag-10.webp" alt="" loading="lazy"><svg class="beitrag__play" viewBox="0 0 68 48" aria-hidden="true"><rect width="68" height="48" rx="12"/><path d="M27 14 47 24 27 34z" fill="#FFF"/></svg><span class="beitrag__netz">YouTube</span></button>
+      </div>
+    </section>
+
+    <section class="karte rein" id="orchester">
+      <img class="breitbild" src="bilder/orchester.webp" alt="Musikerinnen und Musiker des Orchesters beim Spielen" loading="lazy">
+      <div class="karte__innen zweispaltig">
+        <div class="stapel">
+          <h2>Orchester</h2>
+          <p>Viele aktive Musikerinnen und Musiker spielen bei uns zusammen, von Klassik bis Rock’n’Roll.</p>
+          <div class="klappen">
+            <details class="klappe"><summary>Proben</summary><div class="klappe__innen"><div class="probe"><div><strong>Montag</strong> 19 bis 21 Uhr</div><div class="probe__spur"><div class="probe__balken" style="left:50%;width:50%"></div></div></div><div class="probe__stunden" aria-hidden="true"><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span></div><p class="leise">In den Proberäumen des Akkordeon Club Vöhringen</p></div></details>
+            <details class="klappe"><summary>Repertoire</summary><div class="klappe__innen"><ul class="schilder"><li>Klassik</li><li>Musical, Film und Operette</li><li>Medleys mit Gesang</li><li>Boogie, Swing und Rock’n’Roll</li><li>Leichte Unterhaltung</li><li>Festliches zu Weihnachten und Trauungen</li></ul></div></details>
+          </div>
+        </div>
+        <figure class="sitz">
+      <svg class="besetzung" viewBox="0 0 400 216" role="img" aria-label="Besetzung: vorne vier Akkordeonstimmen, dahinter Bass, Keyboards, Gitarren und Schlagzeug">
+        <g style="--nr:0"><path class="stimme" d="M252.0 206.9L318.0 205.5A118 118 0 0 0 285.2 126.3L237.5 172.0A52 52 0 0 1 252.0 206.9Z"/><text class="stimme-nr" x="278.5" y="181.5">4.</text></g>
+        <g style="--nr:1"><path class="stimme" d="M236.0 170.5L281.7 122.8A118 118 0 0 0 202.5 90.0L201.1 156.0A52 52 0 0 1 236.0 170.5Z"/><text class="stimme-nr" x="232.5" y="135.5">3.</text></g>
+        <g style="--nr:2"><path class="stimme" d="M198.9 156.0L197.5 90.0A118 118 0 0 0 118.3 122.8L164.0 170.5A52 52 0 0 1 198.9 156.0Z"/><text class="stimme-nr" x="167.5" y="135.5">2.</text></g>
+        <g style="--nr:3"><path class="stimme" d="M162.5 172.0L114.8 126.3A118 118 0 0 0 82.0 205.5L148.0 206.9A52 52 0 0 1 162.5 172.0Z"/><text class="stimme-nr" x="121.5" y="181.5">1.</text></g>
+        <g style="--nr:4"><path class="gruppe" d="M324.0 205.4L394.0 203.9A194 194 0 0 0 340.0 73.7L289.5 122.2A124 124 0 0 1 324.0 205.4Z"/><text x="346.9" y="152.2">Schlagzeug</text></g>
+        <g style="--nr:5"><path class="gruppe" d="M285.8 118.5L334.3 68.0A194 194 0 0 0 204.1 14.0L202.6 84.0A124 124 0 0 1 285.8 118.5Z"/><text x="260.8" y="66.1">Gitarren</text></g>
+        <g style="--nr:6"><path class="gruppe" d="M197.4 84.0L195.9 14.0A194 194 0 0 0 65.7 68.0L114.2 118.5A124 124 0 0 1 197.4 84.0Z"/><text x="139.2" y="66.1">Keyboards</text></g>
+        <g style="--nr:7"><path class="gruppe" d="M110.5 122.2L60.0 73.7A194 194 0 0 0 6.0 203.9L76.0 205.4A124 124 0 0 1 110.5 122.2Z"/><text x="53.1" y="152.2">Bass</text></g>
+        <circle class="akk-schwarz" cx="200" cy="198" r="15"/>
+      </svg>
+          <figcaption class="besetzung__text">Vier Akkordeonstimmen, dahinter Bass, Keyboards, Gitarren und Schlagzeug</figcaption>
+        </figure>
+      </div>
+      <div class="galerie">
+      <img src="bilder/orchester-1.webp" alt="[Beschreibung aus der App]" loading="lazy">
+      <img src="bilder/orchester-2.webp" alt="[Beschreibung aus der App]" loading="lazy">
+      <img src="bilder/orchester-3.webp" alt="[Beschreibung aus der App]" loading="lazy">
+      <img src="bilder/orchester-4.webp" alt="[Beschreibung aus der App]" loading="lazy">
+      <img src="bilder/orchester-5.webp" alt="[Beschreibung aus der App]" loading="lazy">
+      <img src="bilder/orchester-6.webp" alt="[Beschreibung aus der App]" loading="lazy">
+      <img src="bilder/orchester-7.webp" alt="[Beschreibung aus der App]" loading="lazy">
+      <img src="bilder/orchester-8.webp" alt="[Beschreibung aus der App]" loading="lazy">
+      </div>
+    </section>
+
+    <section class="karte rein" id="schueler">
+      <div class="schnupper">
+        <div class="schnupper__text">
+          <h2>Schnupperkurs: erst mal ausprobieren</h2>
+          <p>In 10 Stunden lernt ihr das Akkordeon kennen. Noten müsst ihr noch nicht können. Ein Instrument leihen wir euch gegen eine geringe Gebühr.</p>
+          <div class="schnupper__knoepfe">
+            <a class="knopf knopf--hell" href="mailto:schnupperkurs@example.org">Akkordeon anfragen</a>
+            <a href="mailto:gitarre@example.org">Gitarre anfragen</a>
+          </div>
+        </div>
+        <div><img src="bilder/schnupperkurs.webp" alt="Akkordeon auf der geschmückten Bühne" loading="lazy"></div>
+      </div>
+      <div class="karte__innen zweispaltig zweispaltig--oben">
+        <div class="stapel">
+          <h2>Schüler</h2>
+          <p>Wir unterrichten alle Stufen und Altersklassen, vom Grundschulkind bis zum „Frührentner“. Gelernt wird in der Gruppe, mit aktiven Spielern aus unserem Orchester.</p>
+          <div class="klappen">
+            <details class="klappe"><summary>Proben</summary><div class="klappe__innen"><div class="probe"><div><strong>Montag</strong> 18 bis 19 Uhr</div><div class="probe__spur"><div class="probe__balken" style="left:25%;width:25%"></div></div></div><div class="probe"><div><strong>Donnerstag</strong> 17 bis 20 Uhr</div><div class="probe__spur"><div class="probe__balken" style="left:0%;width:75%"></div></div></div><div class="probe__stunden" aria-hidden="true"><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span></div><p class="leise">Nicht in den bayerischen Schulferien</p></div></details>
+            <details class="klappe"><summary>Der Weg ins Orchester</summary><div class="klappe__innen"><ol class="weg">
+            <li><svg viewBox="0 0 118 76" aria-hidden="true"><rect class="akk-gehaeuse" x="24.5" y="8" width="34" height="60" rx="5"/><rect class="akk-weiss" x="27.5" y="12" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="27.5" y="21" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="27.5" y="30" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="27.5" y="39" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="27.5" y="48" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="27.5" y="57" width="16" height="7.4" rx="1"/><rect class="akk-schwarz" x="27.5" y="18.4" width="9" height="4"/><rect class="akk-schwarz" x="27.5" y="27.4" width="9" height="4"/><rect class="akk-schwarz" x="27.5" y="45.4" width="9" height="4"/><rect class="akk-schwarz" x="27.5" y="54.4" width="9" height="4"/><path class="akk-balg" d="M58.5 10l4.5 4 4.5-4v56l-4.5-4-4.5 4z"/><rect class="akk-gehaeuse" x="67.5" y="8" width="26" height="60" rx="5"/><circle class="akk-weiss" cx="75.5" cy="18" r="2.3"/><circle class="akk-weiss" cx="75.5" cy="28" r="2.3"/><circle class="akk-weiss" cx="75.5" cy="38" r="2.3"/><circle class="akk-weiss" cx="75.5" cy="48" r="2.3"/><circle class="akk-weiss" cx="75.5" cy="58" r="2.3"/><circle class="akk-weiss" cx="84.5" cy="18" r="2.3"/><circle class="akk-weiss" cx="84.5" cy="28" r="2.3"/><circle class="akk-weiss" cx="84.5" cy="38" r="2.3"/><circle class="akk-weiss" cx="84.5" cy="48" r="2.3"/><circle class="akk-weiss" cx="84.5" cy="58" r="2.3"/></svg><div><strong><b>1.</b> Schnupperkurs</strong><br><span class="leise">10 Stunden zum Ausprobieren</span></div></li>
+            <li><svg viewBox="0 0 118 76" aria-hidden="true"><rect class="akk-gehaeuse" x="20" y="8" width="34" height="60" rx="5"/><rect class="akk-weiss" x="23" y="12" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="23" y="21" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="23" y="30" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="23" y="39" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="23" y="48" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="23" y="57" width="16" height="7.4" rx="1"/><rect class="akk-schwarz" x="23" y="18.4" width="9" height="4"/><rect class="akk-schwarz" x="23" y="27.4" width="9" height="4"/><rect class="akk-schwarz" x="23" y="45.4" width="9" height="4"/><rect class="akk-schwarz" x="23" y="54.4" width="9" height="4"/><path class="akk-balg" d="M54 10l4.5 4 4.5-4v56l-4.5-4-4.5 4z"/><path class="akk-balg" d="M63 10l4.5 4 4.5-4v56l-4.5-4-4.5 4z"/><rect class="akk-gehaeuse" x="72" y="8" width="26" height="60" rx="5"/><circle class="akk-weiss" cx="80" cy="18" r="2.3"/><circle class="akk-weiss" cx="80" cy="28" r="2.3"/><circle class="akk-weiss" cx="80" cy="38" r="2.3"/><circle class="akk-weiss" cx="80" cy="48" r="2.3"/><circle class="akk-weiss" cx="80" cy="58" r="2.3"/><circle class="akk-weiss" cx="89" cy="18" r="2.3"/><circle class="akk-weiss" cx="89" cy="28" r="2.3"/><circle class="akk-weiss" cx="89" cy="38" r="2.3"/><circle class="akk-weiss" cx="89" cy="48" r="2.3"/><circle class="akk-weiss" cx="89" cy="58" r="2.3"/></svg><div><strong><b>2.</b> Gruppen&shy;unterricht</strong><br><span class="leise">Für alle Stufen und jedes Alter</span></div></li>
+            <li><svg viewBox="0 0 118 76" aria-hidden="true"><rect class="akk-gehaeuse" x="11" y="8" width="34" height="60" rx="5"/><rect class="akk-weiss" x="14" y="12" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="14" y="21" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="14" y="30" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="14" y="39" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="14" y="48" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="14" y="57" width="16" height="7.4" rx="1"/><rect class="akk-schwarz" x="14" y="18.4" width="9" height="4"/><rect class="akk-schwarz" x="14" y="27.4" width="9" height="4"/><rect class="akk-schwarz" x="14" y="45.4" width="9" height="4"/><rect class="akk-schwarz" x="14" y="54.4" width="9" height="4"/><path class="akk-balg" d="M45 10l4.5 4 4.5-4v56l-4.5-4-4.5 4z"/><path class="akk-balg" d="M54 10l4.5 4 4.5-4v56l-4.5-4-4.5 4z"/><path class="akk-balg" d="M63 10l4.5 4 4.5-4v56l-4.5-4-4.5 4z"/><path class="akk-balg" d="M72 10l4.5 4 4.5-4v56l-4.5-4-4.5 4z"/><rect class="akk-gehaeuse" x="81" y="8" width="26" height="60" rx="5"/><circle class="akk-weiss" cx="89" cy="18" r="2.3"/><circle class="akk-weiss" cx="89" cy="28" r="2.3"/><circle class="akk-weiss" cx="89" cy="38" r="2.3"/><circle class="akk-weiss" cx="89" cy="48" r="2.3"/><circle class="akk-weiss" cx="89" cy="58" r="2.3"/><circle class="akk-weiss" cx="98" cy="18" r="2.3"/><circle class="akk-weiss" cx="98" cy="28" r="2.3"/><circle class="akk-weiss" cx="98" cy="38" r="2.3"/><circle class="akk-weiss" cx="98" cy="48" r="2.3"/><circle class="akk-weiss" cx="98" cy="58" r="2.3"/></svg><div><strong><b>3.</b> Schüler&shy;orchester</strong><br><span class="leise">Zum ersten Mal gemeinsam spielen</span></div></li>
+            <li><svg viewBox="0 0 118 76" aria-hidden="true"><rect class="akk-gehaeuse" x="2" y="8" width="34" height="60" rx="5"/><rect class="akk-weiss" x="5" y="12" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="5" y="21" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="5" y="30" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="5" y="39" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="5" y="48" width="16" height="7.4" rx="1"/><rect class="akk-weiss" x="5" y="57" width="16" height="7.4" rx="1"/><rect class="akk-schwarz" x="5" y="18.4" width="9" height="4"/><rect class="akk-schwarz" x="5" y="27.4" width="9" height="4"/><rect class="akk-schwarz" x="5" y="45.4" width="9" height="4"/><rect class="akk-schwarz" x="5" y="54.4" width="9" height="4"/><path class="akk-balg" d="M36 10l4.5 4 4.5-4v56l-4.5-4-4.5 4z"/><path class="akk-balg" d="M45 10l4.5 4 4.5-4v56l-4.5-4-4.5 4z"/><path class="akk-balg" d="M54 10l4.5 4 4.5-4v56l-4.5-4-4.5 4z"/><path class="akk-balg" d="M63 10l4.5 4 4.5-4v56l-4.5-4-4.5 4z"/><path class="akk-balg" d="M72 10l4.5 4 4.5-4v56l-4.5-4-4.5 4z"/><path class="akk-balg" d="M81 10l4.5 4 4.5-4v56l-4.5-4-4.5 4z"/><rect class="akk-gehaeuse" x="90" y="8" width="26" height="60" rx="5"/><circle class="akk-weiss" cx="98" cy="18" r="2.3"/><circle class="akk-weiss" cx="98" cy="28" r="2.3"/><circle class="akk-weiss" cx="98" cy="38" r="2.3"/><circle class="akk-weiss" cx="98" cy="48" r="2.3"/><circle class="akk-weiss" cx="98" cy="58" r="2.3"/><circle class="akk-weiss" cx="107" cy="18" r="2.3"/><circle class="akk-weiss" cx="107" cy="28" r="2.3"/><circle class="akk-weiss" cx="107" cy="38" r="2.3"/><circle class="akk-weiss" cx="107" cy="48" r="2.3"/><circle class="akk-weiss" cx="107" cy="58" r="2.3"/></svg><div><strong><b>4.</b> Orchester</strong><br><span class="leise">Mit auf die große Bühne</span></div></li>
+            </ol></div></details>
+          </div>
+        </div>
+        <div class="fotos">
+          <img src="bilder/schueler-1.webp" alt="[Beschreibung aus der App]" loading="lazy">
+          <img src="bilder/schueler-2.webp" alt="[Beschreibung aus der App]" loading="lazy">
+          <img src="bilder/schueler-3.webp" alt="[Beschreibung aus der App]" loading="lazy">
+          <img src="bilder/schueler-4.webp" alt="[Beschreibung aus der App]" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <section class="karte karte__innen verein rein" id="verein">
+      <h2>Verein</h2>
+      <ol class="zeitleiste">
+        <li><strong>1950</strong>Gründung mit sieben Mitgliedern. Schon zwei Jahre später gibt es das erste Orchester.</li>
+        <li><strong>1993</strong>Einzug in die eigenen Vereinsräume im denkmalgeschützten Adlergebäude</li>
+        <li><strong>2025</strong>75 Jahre Akkordeon Club Vöhringen, mit Orchester und mehr als 30 Schülern</li>
+      </ol>
+      <details class="klappe klappe--schlicht"><summary>Unsere ganze Geschichte</summary><div class="klappe__innen"><p>[Text aus der App]</p></div></details>
+      <div class="dreispaltig">
+        <div>
+          <h3>Downloads</h3>
+          <div class="downloads">
+            <a href="dokumente/mitgliedsantrag.pdf">Mitglied werden <span class="leise">PDF</span></a>
+            <a href="dokumente/satzung.pdf">Satzung <span class="leise">PDF</span></a>
+            <a href="dokumente/steckbrief.pdf">Steckbrief <span class="leise">PDF</span></a>
+          </div>
+        </div>
+        <div class="kontakt" id="kontakt">
+          <h3>Kontakt</h3>
+          <p><a href="mailto:info@example.org">info@example.org</a></p>
+          <p>Kulturzentrum Wolfgang-Eychmüller-Haus<br>Hettstedter Platz 1<br>89269 Vöhringen</p>
+        </div>
+        <a class="partner" href="https://voehringer-vereine.de/"><img src="bilder/partner.webp" alt="Vöhringer Vereine, zur Webseite" loading="lazy"></a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="fuss">
+  <div class="fuss__innen">
+    <nav aria-label="Seitenbereiche"><a href="#start">Nach oben</a><a href="#termine">Termine</a><a href="#neues">Neues</a><a href="#orchester">Orchester</a><a href="#schueler">Schüler</a><a href="#verein">Verein</a><a href="#kontakt">Kontakt</a></nav>
+    <div>Akkordeon Club Vöhringen e.V.</div>
+    <details class="klappe klappe--schlicht" id="impressum"><summary>Impressum</summary><div class="klappe__innen"><p>[Text aus der App]</p></div></details>
+    <details class="klappe klappe--schlicht" id="datenschutz"><summary>Datenschutz</summary><div class="klappe__innen"><p>[Text aus der App]</p></div></details>
+  </div>
+</footer>
+</body>
+</html>
