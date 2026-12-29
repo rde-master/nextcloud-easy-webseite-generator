@@ -22,6 +22,8 @@ test('Mehrere große Veranstaltungen anlegen und Texte formatieren', async ({ br
 	})
 
 	await test.step('formatieren mit Knöpfen', async () => {
+		const width = (locator) => locator.evaluate((element) => element.getBoundingClientRect().width)
+		expect(await width(text)).toBeGreaterThan(await width(page.getByLabel('Titel')) - 10)
 		await text.click()
 		await page.keyboard.type('Programm')
 		await tool('Große Überschrift').click()

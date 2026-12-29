@@ -225,11 +225,13 @@ watch(() => props.error, (error) => editor.value?.view.dom.setAttribute('aria-in
 .richtext__link > :first-child { flex: 1 1 220px; }
 .richtext__source { display: block; width: 100%; margin: 0; padding: 12px; border: 0; border-radius: 0; font-family: monospace; resize: vertical; }
 .richtext__text { max-height: 60vh; overflow-y: auto; }
-.richtext__text :deep(.ProseMirror) { min-height: 140px; padding: 12px; outline: none; white-space: pre-wrap; overflow-wrap: break-word; }
+/* Nextcloud gibt bearbeitbaren Flächen sonst einen eigenen Rahmen und 130 Pixel Breite */
+.richtext__text :deep(.ProseMirror) { width: 100% !important; min-height: 140px; margin: 0 !important; padding: 12px; border: 0 !important; box-shadow: none !important; outline: none !important; white-space: pre-wrap; overflow-wrap: break-word; }
 .richtext__text :deep(.ProseMirror > * + *) { margin-top: 12px; }
 .richtext__text :deep(p) { color: var(--color-main-text); }
 .richtext__text :deep(h3) { margin-bottom: 0; font-size: 20px; font-weight: bold; }
 .richtext__text :deep(h4) { margin-bottom: 0; font-size: 17px; font-weight: bold; }
+.richtext__text :deep(strong) { font-weight: bold; }
 .richtext__text :deep(em) { font-style: italic; }
 .richtext__text :deep(ul), .richtext__text :deep(ol) { padding-inline-start: 24px; }
 .richtext__text :deep(ul) { list-style: disc; }
