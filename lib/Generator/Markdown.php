@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\EasyWebseiteGenerator\Generator;
 
-/** Kleine Markdown-Auswahl: Absätze, fett, Listen, Links. HTML wird als Text ausgegeben. */
+/** Texte aus der Zeit vor dem Editor: Absätze, fett, Listen, Links. HTML wird als Text ausgegeben. */
 final class Markdown {
 	public static function toHtml(string $text, string $paragraphClass = ''): string {
 		$html = [];

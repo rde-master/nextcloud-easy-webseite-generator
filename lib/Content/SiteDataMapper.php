@@ -32,16 +32,18 @@ final class SiteDataMapper {
 		}
 		$name = $c->general->name !== '' ? $c->general->name : 'Vereinsname';
 
-		$highlight = null;
-		if ($c->highlight->enabled && $c->highlight->title !== '' && $c->highlight->date !== '') {
-			$highlight = new Highlight(
-				$c->highlight->title,
-				new DateTimeImmutable("{$c->highlight->date} {$c->highlight->time}", new DateTimeZone('Europe/Berlin')),
-				$c->highlight->text,
-				$c->highlight->location,
-				$sources->photo($c->highlight->photo, $alts),
-				self::link($c->highlight->buttonLabel, $c->highlight->buttonTarget),
-			);
+		$highlights = [];
+		foreach ($c->highlight->items as $item) {
+			if ($item->enabled && $item->title !== '' && $item->date !== '') {
+				$highlights[] = new Highlight(
+					$item->title,
+					new DateTimeImmutable("$item->date $item->time", new DateTimeZone('Europe/Berlin')),
+					$item->text,
+					$item->location,
+					$sources->photo($item->photo, $alts),
+					self::link($item->buttonLabel, $item->buttonTarget),
+				);
+			}
 		}
 		$course = $c->trialCourse;
 		$buttons = [];
@@ -58,7 +60,7 @@ final class SiteDataMapper {
 			heroPosition: "{$c->hero->focusX}% {$c->hero->focusY}%",
 			welcomeTitle: $c->welcome->title,
 			welcomeText: $c->welcome->text,
-			highlight: $highlight,
+			highlights: $highlights,
 			events: $sources->events,
 			posts: $sources->posts(
 				array_values(array_filter(['instagram', 'facebook', 'youtube'], static fn (string $network): bool => $c->news->$network)),

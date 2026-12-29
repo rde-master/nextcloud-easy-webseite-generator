@@ -8,6 +8,7 @@ namespace OCA\EasyWebseiteGenerator\Generator\Model;
 final readonly class SiteData {
 	/**
 	 * @param ?string $heroPosition Bildausschnitt, zum Beispiel "66% 12%"
+	 * @param list<Highlight> $highlights
 	 * @param list<Event> $events
 	 * @param list<Post> $posts Reihenfolge wie auf der Seite
 	 */
@@ -20,7 +21,7 @@ final readonly class SiteData {
 		public ?string $heroPosition = null,
 		public string $welcomeTitle = '',
 		public string $welcomeText = '',
-		public ?Highlight $highlight = null,
+		public array $highlights = [],
 		public array $events = [],
 		public array $posts = [],
 		public ?Orchestra $orchestra = null,

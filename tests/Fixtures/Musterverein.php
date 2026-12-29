@@ -46,14 +46,14 @@ final class Musterverein {
 			heroPosition: '50% 40%',
 			welcomeTitle: 'Musik verbindet Musterstadt.',
 			welcomeText: 'Seit 1962 machen wir **gemeinsam Musik**, vom ersten Ton bis zum großen Konzert.',
-			highlight: new Highlight(
+			highlights: [new Highlight(
 				'Großes Frühlingskonzert',
 				new DateTimeImmutable('2027-04-17 19:30 Europe/Berlin'),
 				"Das Orchester spielt Filmmusik und Klassik.\n\n- Einlass ab 18:30 Uhr\n- Kinder haben freien Eintritt",
 				'Stadthalle Musterstadt',
 				$image('veranstaltung', 1000, 800, 'Plakat zum Frühlingskonzert'),
 				new Link('Karten bestellen', 'https://example.org/karten'),
-			),
+			)],
 			events: [
 				new Event('Tag der offenen Tür', new DateTimeImmutable('2027-05-08 Europe/Berlin'), new DateTimeImmutable('2027-05-09 Europe/Berlin'), true, 'Probenraum'),
 				new Event('Probenwochenende', new DateTimeImmutable('2027-06-11 17:00 Europe/Berlin'), new DateTimeImmutable('2027-06-13 15:00 Europe/Berlin'), location: 'Jugendherberge'),

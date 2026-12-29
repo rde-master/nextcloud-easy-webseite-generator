@@ -24,7 +24,6 @@ import {
  * Bereiche in der Reihenfolge der Webseite mit ihren Feldern.
  * Prüfung und Grenzen liegen auf dem Server in lib/Content/ContentSchema.php.
  */
-const MARKDOWN = 'Möglich sind Absätze, **fett**, Listen mit - und Links als [Text](https://…).'
 const WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']
 const TARGET = 'E-Mail-Adresse oder Adresse mit https://'
 
@@ -74,26 +73,45 @@ export const sections = [
 		anchor: 'start',
 		fields: [
 			{ key: 'title', label: 'Überschrift', hint: 'Ohne Überschrift steht hier der Vereinsname.' },
-			{ key: 'text', type: 'textarea', label: 'Text', hint: MARKDOWN },
+			{ key: 'text', type: 'html', label: 'Text' },
 		],
 	},
 	{
 		id: 'highlight',
 		icon: mdiPartyPopper,
-		name: 'Große Veranstaltung',
+		name: 'Große Veranstaltungen',
 		anchor: 'start',
-		note: 'Erscheint, sobald Titel und Datum eingetragen sind, und verschwindet nach dem Termin von selbst.',
-		fields: [
-			{ key: 'enabled', type: 'toggle', label: 'Auf der Webseite zeigen' },
-			{ key: 'photo', type: 'photo', label: 'Bild' },
-			{ key: 'title', label: 'Titel' },
-			{ key: 'date', type: 'date', label: 'Datum' },
-			{ key: 'time', type: 'time', label: 'Uhrzeit' },
-			{ key: 'text', type: 'textarea', label: 'Text', hint: MARKDOWN },
-			{ key: 'location', label: 'Ort' },
-			{ key: 'buttonLabel', label: 'Knopftext', hint: 'Zum Beispiel: Karten bestellen' },
-			{ key: 'buttonTarget', label: 'Ziel des Knopfs', hint: TARGET },
-		],
+		note: 'Erscheinen nach Datum sortiert, sobald Titel und Datum eingetragen sind. Jede verschwindet nach ihrem Termin von selbst.',
+		fields: [{
+			key: 'items',
+			type: 'rows',
+			label: 'Veranstaltungen',
+			add: 'Veranstaltung hinzufügen',
+			max: 20,
+			/**
+			 * Einträge lassen sich zuklappen, die Webseite sortiert sie selbst
+			 *
+			 * @param {{title: string, date: string, enabled: boolean}} row Eintrag
+			 * @return {string} Beschriftung
+			 */
+			title: ({ title, date, enabled }) => [
+				title.trim() || 'Neue Veranstaltung',
+				date && new Date(`${date}T00:00`).toLocaleDateString('de-DE'),
+				!enabled && 'ausgeblendet',
+			].filter(Boolean).join(', '),
+			empty: { enabled: true, photo: 0, title: '', date: '', time: '19:00', text: '', location: '', buttonLabel: '', buttonTarget: '' },
+			fields: [
+				{ key: 'enabled', type: 'toggle', label: 'Auf der Webseite zeigen' },
+				{ key: 'title', label: 'Titel' },
+				{ key: 'date', type: 'date', label: 'Datum' },
+				{ key: 'time', type: 'time', label: 'Uhrzeit' },
+				{ key: 'photo', type: 'photo', label: 'Bild' },
+				{ key: 'text', type: 'html', label: 'Text' },
+				{ key: 'location', label: 'Ort' },
+				{ key: 'buttonLabel', label: 'Knopftext', hint: 'Zum Beispiel: Karten bestellen' },
+				{ key: 'buttonTarget', label: 'Ziel des Knopfs', hint: TARGET },
+			],
+		}],
 	},
 	{
 		id: 'events',
@@ -123,7 +141,7 @@ export const sections = [
 		note: 'Die Galerie zeigt alle Fotos aus dem Unterordner „Orchester“, sortiert nach Dateiname, höchstens 24.',
 		fields: [
 			{ key: 'photo', type: 'photo', label: 'Breites Bild' },
-			{ key: 'text', type: 'textarea', label: 'Text', hint: MARKDOWN },
+			{ key: 'text', type: 'html', label: 'Text' },
 			rehearsals,
 			{ key: 'rehearsalNote', label: 'Hinweis zu den Proben', hint: 'Zum Beispiel der Ort' },
 			{ key: 'repertoire', type: 'list', label: 'Repertoire', item: 'Musikrichtung', add: 'Musikrichtung hinzufügen', max: 40 },
@@ -141,7 +159,7 @@ export const sections = [
 		fields: [
 			{ key: 'title', label: 'Überschrift' },
 			{ key: 'photo', type: 'photo', label: 'Bild' },
-			{ key: 'text', type: 'textarea', label: 'Text', hint: MARKDOWN },
+			{ key: 'text', type: 'html', label: 'Text' },
 			{
 				key: 'buttons',
 				type: 'rows',
@@ -160,7 +178,7 @@ export const sections = [
 		anchor: 'schueler',
 		note: 'Die Galerie zeigt alle Fotos aus dem Unterordner „Schüler“, sortiert nach Dateiname, höchstens 24.',
 		fields: [
-			{ key: 'text', type: 'textarea', label: 'Text', hint: MARKDOWN },
+			{ key: 'text', type: 'html', label: 'Text' },
 			rehearsals,
 			{ key: 'rehearsalNote', label: 'Hinweis zu den Proben', hint: 'Zum Beispiel: Nicht in den Schulferien' },
 			{
@@ -191,7 +209,7 @@ export const sections = [
 				empty: { year: '', text: '' },
 				fields: [{ key: 'year', label: 'Jahr' }, { key: 'text', type: 'textarea', label: 'Was ist passiert?' }],
 			},
-			{ key: 'history', type: 'textarea', label: 'Ganze Geschichte', hint: MARKDOWN },
+			{ key: 'history', type: 'html', label: 'Ganze Geschichte' },
 			{ key: 'email', label: 'E-Mail-Adresse' },
 			{ key: 'address', type: 'textarea', label: 'Anschrift' },
 			{ key: 'partnerPhoto', type: 'photo', label: 'Logo eines Partners' },
@@ -204,8 +222,8 @@ export const sections = [
 		name: 'Rechtliches',
 		anchor: 'impressum',
 		fields: [
-			{ key: 'imprint', type: 'textarea', label: 'Impressum', hint: MARKDOWN },
-			{ key: 'privacy', type: 'textarea', label: 'Datenschutz', hint: MARKDOWN },
+			{ key: 'imprint', type: 'html', label: 'Impressum' },
+			{ key: 'privacy', type: 'html', label: 'Datenschutz' },
 		],
 	},
 	{ id: 'photos', icon: mdiSubtitlesOutline, name: 'Bildbeschreibungen', anchor: 'orchester', fields: [] },

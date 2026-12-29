@@ -6,7 +6,7 @@ test('Veröffentlichen, frühere Stände ansehen und wiederherstellen', async ({
 	const online = async () => (await (await request.get(process.env.WEB_URL)).text()).match(/<h1>(.*?)<\/h1>/)?.[1]
 	const write = async (title) => {
 		await section(page, 'Willkommen')
-		await page.getByLabel('Überschrift').fill(title)
+		await page.getByLabel('Überschrift', { exact: true }).fill(title)
 		await saved(page)
 	}
 	const publish = async () => {
@@ -45,7 +45,7 @@ test('Veröffentlichen, frühere Stände ansehen und wiederherstellen', async ({
 	await page.getByRole('button', { name: 'Frühere Stände' }).click()
 	await page.getByRole('button', { name: /wiederherstellen$/ }).last().click()
 	await page.getByRole('button', { name: 'Entwurf ersetzen' }).click()
-	await expect(page.getByLabel('Überschrift')).toHaveValue('Erster Stand')
+	await expect(page.getByLabel('Überschrift', { exact: true })).toHaveValue('Erster Stand')
 	expect(await online()).toBe('Zweiter Stand')
 	await publish()
 	expect(await online()).toBe('Erster Stand')

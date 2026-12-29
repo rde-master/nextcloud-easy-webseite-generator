@@ -36,7 +36,7 @@ final class SiteGenerator {
 		$icon = $site->favicon === null ? null : Favicon::png($site->favicon, 192);
 		$touchIcon = $site->favicon === null ? null : Favicon::png($site->favicon, 180, true);
 
-		$highlight = $this->upcomingHighlight($site->highlight, $now);
+		$highlights = $this->upcomingHighlights($site->highlights, $now);
 		$html = $this->render('seite', [
 			'site' => $site,
 			'assets' => $assets,
@@ -45,8 +45,8 @@ final class SiteGenerator {
 			'counter' => $site->countVisits ? $assets->add('zaehler-', self::read('zaehler.js'), 'js') : null,
 			'icon' => $icon === null ? null : $assets->add('bilder/symbol-', $icon, 'png'),
 			'touchIcon' => $touchIcon === null ? null : $assets->add('bilder/symbol-', $touchIcon, 'png'),
-			'highlight' => $highlight,
-			'events' => $this->upcomingEvents($site->events, $highlight, $now),
+			'highlights' => $highlights,
+			'events' => $this->upcomingEvents($site->events, $highlights, $now),
 			'posts' => array_values(array_filter($site->posts, $this->isUsablePost(...))),
 			'networks' => self::NETWORKS,
 			'scale' => RehearsalScale::for([...$site->orchestra->rehearsals ?? [], ...$site->students->rehearsals ?? []]),
@@ -59,26 +59,35 @@ final class SiteGenerator {
 		];
 	}
 
-	/** Die große Veranstaltung bleibt bis zum Ende ihres Tages stehen. */
-	private function upcomingHighlight(?Highlight $highlight, DateTimeImmutable $now): ?Highlight {
-		if ($highlight === null || GermanDate::local($highlight->start)->modify('tomorrow') <= $now) {
-			return null;
-		}
-		return $highlight;
+	/**
+	 * Große Veranstaltungen der Reihe nach. Jede bleibt bis zum Ende ihres Tages stehen.
+	 *
+	 * @param list<Highlight> $highlights
+	 * @return list<Highlight>
+	 */
+	private function upcomingHighlights(array $highlights, DateTimeImmutable $now): array {
+		$highlights = array_filter($highlights, static fn (Highlight $highlight): bool => GermanDate::local($highlight->start)->modify('tomorrow') > $now);
+		usort($highlights, static fn (Highlight $a, Highlight $b): int => $a->start <=> $b->start);
+		return $highlights;
 	}
 
 	/**
-	 * Laufende und künftige Termine. Die große Veranstaltung kommt dazu, sofern der
+	 * Laufende und künftige Termine. Große Veranstaltungen kommen dazu, sofern der
 	 * Kalender zur selben Zeit nicht schon einen Termin hat.
 	 *
 	 * @param list<Event> $events
+	 * @param list<Highlight> $highlights
 	 * @return list<Event>
 	 */
-	private function upcomingEvents(array $events, ?Highlight $highlight, DateTimeImmutable $now): array {
+	private function upcomingEvents(array $events, array $highlights, DateTimeImmutable $now): array {
 		$events = array_filter($events, static fn (Event $event): bool => $event->end > $now || $event->start > $now);
-		if ($highlight !== null && !array_filter($events, static fn (Event $event): bool => $event->start == $highlight->start)) {
-			$events[] = new Event($highlight->title, $highlight->start, $highlight->start, location: $highlight->location);
+		$added = [];
+		foreach ($highlights as $highlight) {
+			if (!array_filter($events, static fn (Event $event): bool => $event->start == $highlight->start)) {
+				$added[] = new Event($highlight->title, $highlight->start, $highlight->start, location: $highlight->location);
+			}
 		}
+		$events = [...$events, ...$added];
 		usort($events, static fn (Event $a, Event $b): int => $a->start <=> $b->start);
 		return $events;
 	}

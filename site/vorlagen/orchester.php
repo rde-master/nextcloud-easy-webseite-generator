@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use OCA\EasyWebseiteGenerator\Generator\Graphics;
-use OCA\EasyWebseiteGenerator\Generator\Markdown;
+use OCA\EasyWebseiteGenerator\Generator\RichText;
 
 $orchestra = $site->orchestra;
 if ($orchestra === null) {
@@ -27,7 +27,7 @@ if (!$hasText && $lineup === null && $orchestra->image === null && $orchestra->g
       <div class="karte__innen zweispaltig">
         <div class="stapel">
           <h2>Orchester</h2>
-          <?= Markdown::toHtml($orchestra->text) ?>
+          <?= RichText::toHtml($orchestra->text) ?>
 
 <?php if ($hasFolds) { ?>
           <div class="klappen">

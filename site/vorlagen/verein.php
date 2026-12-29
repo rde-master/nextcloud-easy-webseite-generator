@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use OCA\EasyWebseiteGenerator\Generator\Html;
-use OCA\EasyWebseiteGenerator\Generator\Markdown;
+use OCA\EasyWebseiteGenerator\Generator\RichText;
 
 $club = $site->club;
 if ($club === null) {
@@ -25,7 +25,7 @@ if (!$hasColumns && $club->timeline === [] && trim($club->history) === '') {
       </ol>
 <?php } ?>
 <?php if (trim($club->history) !== '') { ?>
-      <details class="klappe klappe--schlicht"><summary>Unsere ganze Geschichte</summary><div class="klappe__innen"><?= Markdown::toHtml($club->history) ?></div></details>
+      <details class="klappe klappe--schlicht"><summary>Unsere ganze Geschichte</summary><div class="klappe__innen"><?= RichText::toHtml($club->history) ?></div></details>
 <?php } ?>
 <?php if ($hasColumns) { ?>
       <div class="dreispaltig">

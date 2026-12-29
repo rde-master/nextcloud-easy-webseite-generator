@@ -27,9 +27,9 @@ class ContentTest extends TestCase {
 		return [
 			'zu helle Farbe' => [['general' => ['accentColor' => '#FFFF00']], 'general.accentColor'],
 			'zu lang' => [['general' => ['name' => str_repeat('ä', 121)]], 'general.name'],
-			'unsicherer Link' => [['highlight' => ['buttonTarget' => 'javascript:alert(1)']], 'highlight.buttonTarget'],
-			'falsches Datum' => [['highlight' => ['date' => '2027-02-30']], 'highlight.date'],
-			'falsche Uhrzeit' => [['highlight' => ['time' => '24:00']], 'highlight.time'],
+			'unsicherer Link' => [['highlight' => ['items' => [['buttonTarget' => 'javascript:alert(1)']]]], 'highlight.items.0.buttonTarget'],
+			'falsches Datum' => [['highlight' => ['items' => [['date' => '2027-02-30']]]], 'highlight.items.0.date'],
+			'falsche Uhrzeit' => [['highlight' => ['items' => [['time' => '24:00']]]], 'highlight.items.0.time'],
 			'Ende vor Beginn' => [['students' => ['rehearsals' => [['weekday' => 1, 'start' => '18:00', 'end' => '17:00']]]], 'students.rehearsals.0.end'],
 			'falscher Wochentag' => [['orchestra' => ['rehearsals' => [['weekday' => 8]]]], 'orchestra.rehearsals.0.weekday'],
 			'zu viele Knöpfe' => [['trialCourse' => ['buttons' => [[], [], []]]], 'trialCourse.buttons'],
@@ -70,7 +70,26 @@ class ContentTest extends TestCase {
 		}
 
 		$content['highlight']['enabled'] = false;
-		self::assertNull(SiteDataMapper::map($content)->highlight);
+		self::assertSame([], SiteDataMapper::map($content)->highlights);
+	}
+
+	public function testAeltereInhalteBleibenErhalten(): void {
+		$content = ContentSchema::normalize([
+			'highlight' => ['enabled' => true, 'title' => 'Konzert', 'date' => '2027-05-09', 'text' => "Mit **Chor**\n\n- Einlass & Kasse"],
+		]);
+		self::assertCount(1, $content['highlight']['items']);
+		self::assertSame('Konzert', $content['highlight']['items'][0]['title']);
+		self::assertSame("<p>Mit <strong>Chor</strong></p>\n<ul><li>Einlass &amp; Kasse</li></ul>", $content['highlight']['items'][0]['text']);
+		self::assertSame($content, ContentSchema::normalize($content));
+		// Leer war das Formular immer vorhanden
+		self::assertSame([], ContentSchema::normalize(['highlight' => ['enabled' => true, 'title' => '', 'time' => '19:00']])['highlight']['items']);
+	}
+
+	public function testLaengeZaehltDenSichtbarenText(): void {
+		$text = '<p>' . str_repeat('<strong>&amp;</strong>', 5000) . '</p>';
+		self::assertStringContainsString('&amp;', ContentSchema::normalize(['welcome' => ['text' => $text]])['welcome']['text']);
+		$this->expectException(InvalidContentException::class);
+		ContentSchema::normalize(['welcome' => ['text' => '<p>' . str_repeat('ä', 5001) . '</p>']]);
 	}
 
 	public function testLeererEntwurfErgibtEineSeite(): void {

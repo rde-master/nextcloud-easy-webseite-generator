@@ -66,14 +66,14 @@ final class ReferenceSite {
 			heroImage: $this->image('//*[@id="start"]/img'),
 			welcomeTitle: $this->text('//h1'),
 			welcomeText: $this->text('//*[@class="willkommen__text"]/p'),
-			highlight: new Highlight(
+			highlights: [new Highlight(
 				$this->text('//*[@class="highlight__text"]/h2'),
 				$start,
 				$this->text('//*[@class="highlight__text"]/p[2]'),
 				$this->text('//*[@class="highlight__text"]/p[3]'),
 				$this->image('//*[@class="highlight__bild"]/img'),
 				$this->links('//*[@class="highlight__text"]/a')[0],
-			),
+			)],
 			events: $this->events($start),
 			posts: $this->posts(),
 			orchestra: new Orchestra(
