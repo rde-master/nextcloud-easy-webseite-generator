@@ -43,6 +43,7 @@ jobs:
         with: { node-version: '24' }
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - run: npm run build
       - run: npm audit --omit=dev --audit-level=high
   browser:
@@ -71,5 +72,6 @@ jobs:
         with: { node-version: '24' }
       - run: npm ci
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
       - run: dev/start.sh
       - run: tests/integration.sh

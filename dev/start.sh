@@ -15,4 +15,7 @@ until occ status 2>/dev/null | grep -q 'installed: true'; do
 done
 occ upgrade --no-interaction # nötig nach einer neuen App-Version
 occ app:enable easywebseitegenerator
+occ app:disable firstrunwizard >/dev/null # Einführungsfenster stört beim Testen
+occ group:add Webseite >/dev/null 2>&1 || true # gibt es nach dem ersten Start schon
+occ group:adduser Webseite admin
 echo "Bereit: http://localhost:${NC_PORT:-8035}, Benutzer admin, Passwort in dev/.env"

@@ -1,15 +1,220 @@
 <template>
 	<NcContent appName="easywebseitegenerator">
+		<NcAppNavigation aria-label="Bereiche der Webseite">
+			<template #list>
+				<NcAppNavigationItem
+					v-for="item in sections"
+					:key="item.id"
+					:name="item.name"
+					:active="item.id === section.id"
+					@click.prevent="section = item">
+					<template #icon>
+						<NcIconSvgWrapper :path="hasErrors(item.id) ? mdiAlertCircleOutline : mdiTextBoxOutline" />
+					</template>
+				</NcAppNavigationItem>
+			</template>
+		</NcAppNavigation>
+
 		<NcAppContent>
-			<NcEmptyContent
-				name="Easy Webseite Generator"
-				description="Die App ist eingerichtet. Hier entsteht die Bearbeitung der Webseite." />
+			<div class="editor">
+				<div class="editor__form">
+					<h1>{{ section.name }}</h1>
+					<p class="editor__status" role="status">
+						{{ status }}
+					</p>
+
+					<NcNoteCard v-if="conflict" type="warning" :heading="`${conflict.user} hat gleichzeitig etwas geändert`">
+						<p>Betroffen: {{ conflict.names }}. Welche Fassung soll gelten?</p>
+						<div class="editor__choice">
+							<NcButton variant="primary" @click="resolve(false)">
+								Fassung von {{ conflict.user }} übernehmen
+							</NcButton>
+							<NcButton @click="resolve(true)">
+								Meine Fassung behalten
+							</NcButton>
+						</div>
+					</NcNoteCard>
+					<NcNoteCard v-if="failed" type="error">
+						<p>{{ failed }}</p>
+						<NcButton @click="save">
+							Erneut versuchen
+						</NcButton>
+					</NcNoteCard>
+					<NcNoteCard v-if="section.note" type="info" :text="section.note" />
+
+					<FormField
+						v-for="field in section.fields"
+						:key="`${section.id}.${field.key}`"
+						v-model="content[section.id][field.key]"
+						:field="field"
+						:path="`${section.id}.${field.key}`"
+						:errors="errors" />
+				</div>
+				<SitePreview class="editor__preview" :revision="revision" :anchor="section.anchor" />
+			</div>
 		</NcAppContent>
 	</NcContent>
 </template>
 
 <script setup>
+import { mdiAlertCircleOutline, mdiTextBoxOutline } from '@mdi/js'
+import axios from '@nextcloud/axios'
+import { loadState } from '@nextcloud/initial-state'
+import { generateUrl } from '@nextcloud/router'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import NcAppContent from '@nextcloud/vue/components/NcAppContent'
+import NcAppNavigation from '@nextcloud/vue/components/NcAppNavigation'
+import NcAppNavigationItem from '@nextcloud/vue/components/NcAppNavigationItem'
+import NcButton from '@nextcloud/vue/components/NcButton'
 import NcContent from '@nextcloud/vue/components/NcContent'
-import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
+import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
+import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
+import FormField from './components/FormField.vue'
+import SitePreview from './components/SitePreview.vue'
+import { merge } from './merge.js'
+import { sections } from './sections.js'
+
+const SAVE_DELAY = 800
+const copy = (value) => JSON.parse(JSON.stringify(value))
+
+const draft = loadState('easywebseitegenerator', 'draft')
+const section = shallowRef(sections[0])
+const content = ref(copy(draft.content))
+const revision = ref(draft.revision)
+const errors = ref({})
+const conflict = shallowRef(null)
+const failed = ref('')
+const saving = ref(false)
+const dirty = ref(false)
+
+// Stand beim letzten Speichern, einmal wie eingegeben und einmal wie vom Server bereinigt
+let mineBase = copy(draft.content)
+let serverBase = draft.content
+let timer
+
+const status = computed(() => {
+	if (saving.value) {
+		return 'Wird gespeichert …'
+	}
+	if (Object.keys(errors.value).length > 0) {
+		const names = sections.filter(({ id }) => hasErrors(id)).map(({ name }) => name)
+		return `Noch nicht gespeichert. Bitte prüfen: ${names.join(', ')}`
+	}
+	if (conflict.value || failed.value) {
+		return 'Noch nicht gespeichert'
+	}
+	return dirty.value ? 'Änderungen werden gleich gespeichert' : 'Entwurf gespeichert'
+})
+
+watch(content, () => {
+	dirty.value = JSON.stringify(content.value) !== JSON.stringify(mineBase)
+	clearTimeout(timer)
+	if (dirty.value && !conflict.value) {
+		timer = setTimeout(save, SAVE_DELAY)
+	}
+}, { deep: true })
+
+/**
+ * @param {string} id Bereich
+ * @return {boolean} ob der Bereich ungültige Eingaben enthält
+ */
+function hasErrors(id) {
+	return Object.keys(errors.value).some((path) => path.startsWith(`${id}.`))
+}
+
+/** Speichert den Entwurf. Läuft schon ein Speichern, folgt das nächste danach. */
+async function save() {
+	if (saving.value) {
+		return
+	}
+	saving.value = true
+	failed.value = ''
+	const sent = copy(content.value)
+	let again = true
+	try {
+		const { data } = await axios.put(generateUrl('/apps/easywebseitegenerator/entwurf'), { revision: revision.value, content: sent })
+		mineBase = sent
+		serverBase = data.content
+		revision.value = data.revision
+		errors.value = {}
+	} catch ({ response }) {
+		if (response?.status === 409) {
+			applyConflict(response.data)
+		} else if (response?.status === 422) {
+			errors.value = response.data.errors
+			again = JSON.stringify(content.value) !== JSON.stringify(sent)
+		} else {
+			failed.value = 'Der Entwurf konnte nicht gespeichert werden. Deine Eingaben sind noch da, bitte lass die Seite offen.'
+			again = false
+		}
+	}
+	saving.value = false
+	dirty.value = JSON.stringify(content.value) !== JSON.stringify(mineBase)
+	if (dirty.value && again && !conflict.value) {
+		clearTimeout(timer)
+		timer = setTimeout(save, SAVE_DELAY)
+	}
+}
+
+/**
+ * Übernimmt fremde Änderungen. Nur bei Änderungen im selben Bereich muss die Person entscheiden.
+ *
+ * @param {{content: object, revision: number, user: string}} theirs neuer Stand auf dem Server
+ */
+function applyConflict(theirs) {
+	const { content: merged, conflicts } = merge(content.value, mineBase, theirs.content, serverBase)
+	mineBase = copy(theirs.content)
+	serverBase = theirs.content
+	revision.value = theirs.revision
+	if (conflicts.length > 0) {
+		conflict.value = {
+			user: theirs.user,
+			ids: conflicts,
+			names: sections.filter(({ id }) => conflicts.includes(id)).map(({ name }) => name).join(', '),
+		}
+	}
+	content.value = copy(merged)
+}
+
+/**
+ * @param {boolean} keepMine ob die eigene Fassung gelten soll
+ */
+function resolve(keepMine) {
+	const { ids } = conflict.value
+	conflict.value = null
+	if (!keepMine) {
+		const next = copy(content.value)
+		ids.forEach((id) => {
+			next[id] = copy(serverBase[id])
+		})
+		content.value = next
+	}
+	save()
+}
+
+/**
+ * Warnt vor dem Schließen, solange etwas ungespeichert ist.
+ *
+ * @param {Event} event Ereignis des Browsers
+ */
+function warn(event) {
+	if (dirty.value || saving.value) {
+		event.preventDefault()
+	}
+}
+onMounted(() => window.addEventListener('beforeunload', warn))
+onBeforeUnmount(() => window.removeEventListener('beforeunload', warn))
 </script>
+
+<style scoped>
+.editor { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; height: 100%; }
+.editor__form { display: flex; flex-direction: column; gap: 20px; padding: 16px 24px 64px; overflow-y: auto; }
+.editor__form h1 { margin: 0; padding-inline-start: 32px; font-size: 24px; font-weight: bold; }
+.editor__status { color: var(--color-text-maxcontrast); }
+.editor__choice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+@media (max-width: 1100px) {
+	.editor { grid-template-columns: 1fr; height: auto; }
+	.editor__form { overflow-y: visible; }
+	.editor__preview { height: 80vh; border-top: 1px solid var(--color-border); }
+}
+</style>
