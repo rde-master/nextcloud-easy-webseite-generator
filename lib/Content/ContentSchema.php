@@ -16,20 +16,25 @@ use OCA\EasyWebseiteGenerator\Generator\Html;
 final class ContentSchema {
 	private const REHEARSALS = ['rows', 14, ['weekday' => ['int', 1, 7], 'start' => ['time', '19:00'], 'end' => ['time', '21:00']]];
 
+	/** Kennung eines Fotos, 0 heißt keines */
+	private const PHOTO = ['int', 0, PHP_INT_MAX];
+
 	private const SECTIONS = [
-		'general' => ['name' => ['line', 120], 'accentColor' => ['color'], 'description' => ['line', 300]],
+		'general' => ['name' => ['line', 120], 'logo' => self::PHOTO, 'accentColor' => ['color'], 'description' => ['line', 300]],
+		'hero' => ['photo' => self::PHOTO, 'focusX' => ['int', 0, 100, 50], 'focusY' => ['int', 0, 100, 50]],
 		'welcome' => ['title' => ['line', 120], 'text' => ['text', 5000]],
 		'highlight' => [
-			'enabled' => ['bool'], 'title' => ['line', 160], 'date' => ['date'], 'time' => ['time', '19:00'],
+			'enabled' => ['bool'], 'photo' => self::PHOTO, 'title' => ['line', 160], 'date' => ['date'], 'time' => ['time', '19:00'],
 			'text' => ['text', 5000], 'location' => ['line', 200], 'buttonLabel' => ['line', 60], 'buttonTarget' => ['link'],
 		],
 		'orchestra' => [
+			'photo' => self::PHOTO,
 			'text' => ['text', 5000], 'rehearsals' => self::REHEARSALS, 'rehearsalNote' => ['line', 200],
 			'repertoire' => ['list', 40, ['line', 80]],
 			'frontName' => ['line', 60], 'frontCount' => ['int', 0, 12], 'groups' => ['list', 12, ['line', 40]],
 		],
 		'trialCourse' => [
-			'title' => ['line', 160], 'text' => ['text', 5000],
+			'photo' => self::PHOTO, 'title' => ['line', 160], 'text' => ['text', 5000],
 			'buttons' => ['rows', 2, ['label' => ['line', 60], 'target' => ['link']]],
 		],
 		'students' => [
@@ -39,7 +44,9 @@ final class ContentSchema {
 		'club' => [
 			'timeline' => ['rows', 12, ['year' => ['line', 20], 'text' => ['line', 400]]],
 			'history' => ['text', 50000], 'email' => ['email'], 'address' => ['text', 500],
+			'partnerPhoto' => self::PHOTO, 'partnerUrl' => ['link'],
 		],
+		'photos' => ['alts' => ['rows', 2000, ['id' => self::PHOTO, 'text' => ['line', 300]]]],
 		'legal' => ['imprint' => ['text', 50000], 'privacy' => ['text', 50000]],
 	];
 
@@ -88,7 +95,7 @@ final class ContentSchema {
 			case 'bool':
 				return $value === true;
 			case 'int':
-				$number = filter_var($value ?? $rule[1], FILTER_VALIDATE_INT);
+				$number = filter_var($value ?? $rule[3] ?? $rule[1], FILTER_VALIDATE_INT);
 				return is_int($number) && $number >= $rule[1] && $number <= $rule[2]
 					? $number : $this->fail($path, "Bitte eine Zahl von $rule[1] bis $rule[2] eingeben.", $rule[1]);
 			case 'rows':

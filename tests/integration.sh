@@ -39,7 +39,7 @@ pruefe() { [ "$2" = "$3" ] || fehler "$1: $2 statt $3"; echo "ok $1: $2"; }
 
 # Die Liste kommt aus Nextcloud, damit keine Route vergessen wird
 routen=$(occ router:list $app --output=json | python3 -c 'import json,sys;[print(r["request"].split("|")[0], r["path"]) for r in json.load(sys.stdin)]')
-[ "$(echo "$routen" | wc -l)" -ge 9 ] || fehler "Routenliste unvollständig"
+[ "$(echo "$routen" | wc -l)" -ge 13 ] || fehler "Routenliste unvollständig"
 echo "$routen" | while read -r methode pfad; do
 	pfad=$(echo "$pfad" | sed 's/{id}/1/')
 	pruefe "$methode $pfad ohne Gruppe" "$(anfrage "$methode" "$pfad" -u "test-fremd:$passwort" -H 'OCS-APIRequest: true')" 403
@@ -133,9 +133,70 @@ im_ftps grep -q '<h1>FTPS-Seite zwei</h1>' /home/webseite/index.html || fehler "
 occ config:list --output=json $app | grep -q "$NC_ADMIN_PASSWORT" && fehler "Passwort steht offen in der Konfiguration"
 im_webspace grep -q "$NC_ADMIN_PASSWORT" /var/www/html/data/nextcloud.log && fehler "Passwort steht im Protokoll"
 echo "ok FTPS: Zertifikat, Passwort, fremder Ordner und Übertragung"
-rm -f "$antwort" "$antwort.kopf"
 
+# Termine und Fotos kommen ohne Handarbeit online, Texte aus dem Entwurf nicht
+im_webspace find $webspace -mindepth 1 -delete
+ablage "{\"type\":\"local\",\"path\":\"$webspace\"}" >/dev/null
+veroeffentliche "Quellen" 200
+mitglied PUT /entwurf -d "{\"revision\":$revision,\"content\":{\"general\":{\"name\":\"Musterverein\"},\"welcome\":{\"title\":\"Nur im Entwurf\"}}}" >/dev/null
+dav() { curl -s -o /dev/null -w '%{http_code}' -u "test-mitglied:$passwort" -X "$@"; }
+davbasis="${basis%/index.php}/remote.php/dav"
+kalender="$davbasis/calendars/test-mitglied/verein"
+[ "$(dav MKCALENDAR "$kalender")" = 201 ] || fehler "Testkalender nicht angelegt"
+termin() { # Kennung, Titel, weitere Zeile
+	printf 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Test//DE\r\nBEGIN:VEVENT\r\nUID:%s\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:%s\r\nDTEND:%s\r\nSUMMARY:%s\r\nDESCRIPTION:Interne Notiz\r\n%s\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n' \
+		"$1" "$(date -u -d '+30 days' +%Y%m%dT170000Z)" "$(date -u -d '+30 days' +%Y%m%dT190000Z)" "$2" "$3" \
+		| dav PUT "$kalender/$1.ics" -H 'Content-Type: text/calendar; charset=utf-8' --data-binary @- | grep -q '^20' || fehler "Termin nicht angelegt"
+}
+quellen() { anfrage PUT "/apps/$app/einstellungen/quellen" -u "admin:$NC_ADMIN_PASSWORT" -H 'OCS-APIRequest: true' -H 'Content-Type: application/json' -d "$1"; }
+job=$(occ background-job:list --output=json --class 'OCA\EasyWebseiteGenerator\BackgroundJob\UpdateJob' | python3 -c 'import json,sys;print(json.load(sys.stdin)[0]["id"])')
+stundenlauf() { occ background-job:execute --force-execute "$job" >/dev/null; }
+pruefe "Mitglied wählt keine Quellen" "$(mitglied PUT /einstellungen/quellen -d '{"user":"admin"}')" 403
+pruefe "fremder Pfad als Ordner" "$(quellen '{"user":"test-mitglied","folder":"../admin"}')" 422
+pruefe "Quellen einrichten" "$(quellen '{"user":"test-mitglied","folder":"Webseite","calendar":"verein"}')" 200
+termin eins 'Probe & Fest' 'LOCATION:Musterhalle'
+termin zwei 'Geheime Sitzung' 'CLASS:PRIVATE'
+foto=$(mktemp)
+docker compose exec -T nextcloud php /var/www/html/custom_apps/$app/tests/foto.php > "$foto"
+grep -q GEHEIMER-ORT "$foto" || fehler "Testfoto ohne Metadaten"
+hochladen() { [ "$(dav PUT "$davbasis/files/test-mitglied/Webseite/$1" --data-binary "@$2")" = 201 ] || fehler "$1 nicht hochgeladen"; }
+hochladen Orchester/probe.jpg "$foto"
+printf '%%PDF-1.4\n%%Satzung\n' > "$antwort"
+hochladen Dokumente/Satzung.pdf "$antwort"
+hochladen Orchester/kein-foto.jpg "$antwort.kopf"
+hochladen privat.txt "$antwort.kopf"
+stundenlauf
+seite=$(curl -fsS "$web/")
+echo "$seite" | grep -q 'Probe &amp; Fest' || fehler "Termin fehlt auf der Webseite"
+echo "$seite" | grep -q 'Musterhalle' || fehler "Ort fehlt auf der Webseite"
+echo "$seite" | grep -qE 'Geheime Sitzung|Interne Notiz|Nur im Entwurf' && fehler "Vertrauliches steht auf der Webseite"
+echo "$seite" | grep -q 'dokumente/satzung-' || fehler "Dokument fehlt auf der Webseite"
+bilder=$(im_webspace sh -c "ls $webspace/bilder/*.webp | wc -l")
+[ "$bilder" -ge 1 ] || fehler "Foto fehlt auf der Webseite"
+im_webspace grep -rqE 'GEHEIMER-ORT|Exif|EXIF' $webspace/bilder && fehler "Foto enthält Metadaten"
+mitglied GET /quellen >/dev/null
+grep -q 'kein-foto.jpg' "$antwort" || fehler "Unlesbares Foto wird nicht gemeldet"
+echo "ok Termin, Foto ohne Metadaten und Dokument sind online"
+stempel() { im_webspace sh -c "find $webspace -type f -printf '%p %T@\n' | sort | md5sum"; }
+vorher=$(stempel)
+stundenlauf
+[ "$(stempel)" = "$vorher" ] || fehler "Ohne Änderung wurde etwas hochgeladen"
+termin drei 'Neuer Termin' 'LOCATION:Musterhalle'
+stundenlauf
+curl -fsS "$web/" | grep -q 'Neuer Termin' || fehler "Neuer Termin erscheint nicht von selbst"
+# Eine fehlende Quelle lässt den letzten guten Stand stehen
+dav MOVE "$davbasis/files/test-mitglied/Webseite" -H "Destination: $davbasis/files/test-mitglied/Weg" >/dev/null
+stundenlauf
+curl -fsS "$web/" | grep -q 'bilder/' || fehler "Fotos verschwinden, wenn der Ordner fehlt"
+mitglied GET /quellen >/dev/null
+grep -q 'gibt es nicht mehr' "$antwort" || fehler "Fehlender Ordner wird nicht gemeldet"
+dav MOVE "$davbasis/files/test-mitglied/Weg" -H "Destination: $davbasis/files/test-mitglied/Webseite" >/dev/null
+echo "ok Aktualisierung nur bei Änderungen, Fehler behalten den letzten Stand"
 db leeren
+# Über occ, weil der Webserver die gelöschten Werte noch kurz zwischenspeichert
+occ config:app:set $app source_user --value test-mitglied >/dev/null
+occ config:app:set $app source_calendar --value verein >/dev/null
+rm -f "$foto" "$antwort" "$antwort.kopf"
 im_webspace find $webspace -mindepth 1 -delete
 occ config:app:set $app target_type --value local >/dev/null
 occ config:app:set $app target_path --value $webspace >/dev/null

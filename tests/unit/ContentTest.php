@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 class ContentTest extends TestCase {
 	public function testFehlendesWirdErgaenztUndUnbekanntesVerworfen(): void {
 		$content = ContentSchema::normalize(['general' => ['name' => "  Muster\nverein\0 ", 'fremd' => 1], 'boese' => ['x' => 1]]);
-		self::assertSame(['name' => 'Muster verein', 'accentColor' => '#5B59DD', 'description' => ''], $content['general']);
+		self::assertSame(['name' => 'Muster verein', 'logo' => 0, 'accentColor' => '#5B59DD', 'description' => ''], $content['general']);
 		self::assertArrayNotHasKey('boese', $content);
 		self::assertSame($content, ContentSchema::normalize($content));
 	}

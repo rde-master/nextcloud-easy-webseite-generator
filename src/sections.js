@@ -27,8 +27,19 @@ export const sections = [
 		anchor: 'start',
 		fields: [
 			{ key: 'name', label: 'Vereinsname' },
+			{ key: 'logo', type: 'photo', label: 'Logo', hint: 'Ohne Beschreibung wird der Vereinsname vorgelesen.' },
 			{ key: 'accentColor', type: 'color', label: 'Akzentfarbe', hint: 'Weiße Schrift muss darauf gut lesbar sein.' },
 			{ key: 'description', type: 'textarea', label: 'Kurzbeschreibung für Suchmaschinen', hint: 'Ein bis zwei Sätze. Sie erscheinen zum Beispiel in der Google-Suche.' },
+		],
+	},
+	{
+		id: 'hero',
+		name: 'Startbild',
+		anchor: 'start',
+		fields: [
+			{ key: 'photo', type: 'photo', label: 'Startbild', hint: 'Am besten ein breites Foto mit mindestens 1920 Bildpunkten.' },
+			{ key: 'focusX', type: 'range', label: 'Bildausschnitt von links nach rechts' },
+			{ key: 'focusY', type: 'range', label: 'Bildausschnitt von oben nach unten', hint: 'Dieser Teil des Bildes bleibt auch auf schmalen Geräten sichtbar.' },
 		],
 	},
 	{
@@ -47,6 +58,7 @@ export const sections = [
 		note: 'Erscheint, sobald Titel und Datum eingetragen sind, und verschwindet nach dem Termin von selbst.',
 		fields: [
 			{ key: 'enabled', type: 'toggle', label: 'Auf der Webseite zeigen' },
+			{ key: 'photo', type: 'photo', label: 'Bild' },
 			{ key: 'title', label: 'Titel' },
 			{ key: 'date', type: 'date', label: 'Datum' },
 			{ key: 'time', type: 'time', label: 'Uhrzeit' },
@@ -60,14 +72,16 @@ export const sections = [
 		id: 'events',
 		name: 'Termine',
 		anchor: 'termine',
-		note: 'Termine werden im Nextcloud-Kalender gepflegt, nicht hier. Die Verbindung zum Kalender folgt in einer der nächsten Versionen.',
+		note: 'Termine werden im Nextcloud-Kalender gepflegt, nicht hier. Veröffentlicht werden nur Titel, Zeit und Ort. Private Termine erscheinen nicht.',
 		fields: [],
 	},
 	{
 		id: 'orchestra',
 		name: 'Orchester',
 		anchor: 'orchester',
+		note: 'Die Galerie zeigt alle Fotos aus dem Unterordner „Orchester“, sortiert nach Dateiname, höchstens 24.',
 		fields: [
+			{ key: 'photo', type: 'photo', label: 'Breites Bild' },
 			{ key: 'text', type: 'textarea', label: 'Text', hint: MARKDOWN },
 			rehearsals,
 			{ key: 'rehearsalNote', label: 'Hinweis zu den Proben', hint: 'Zum Beispiel der Ort' },
@@ -84,6 +98,7 @@ export const sections = [
 		note: 'Ohne Überschrift entfällt dieser Bereich auf der Webseite.',
 		fields: [
 			{ key: 'title', label: 'Überschrift' },
+			{ key: 'photo', type: 'photo', label: 'Bild' },
 			{ key: 'text', type: 'textarea', label: 'Text', hint: MARKDOWN },
 			{
 				key: 'buttons',
@@ -100,6 +115,7 @@ export const sections = [
 		id: 'students',
 		name: 'Schüler',
 		anchor: 'schueler',
+		note: 'Die Galerie zeigt alle Fotos aus dem Unterordner „Schüler“, sortiert nach Dateiname, höchstens 24.',
 		fields: [
 			{ key: 'text', type: 'textarea', label: 'Text', hint: MARKDOWN },
 			rehearsals,
@@ -119,6 +135,7 @@ export const sections = [
 		id: 'club',
 		name: 'Verein',
 		anchor: 'verein',
+		note: 'PDFs aus dem Unterordner „Dokumente“ erscheinen hier von selbst zum Herunterladen. Die Beschriftung entsteht aus dem Dateinamen. Höchstens 20 mit je 10 MB.',
 		fields: [
 			{
 				key: 'timeline',
@@ -133,6 +150,8 @@ export const sections = [
 			{ key: 'history', type: 'textarea', label: 'Ganze Geschichte', hint: MARKDOWN },
 			{ key: 'email', label: 'E-Mail-Adresse' },
 			{ key: 'address', type: 'textarea', label: 'Anschrift' },
+			{ key: 'partnerPhoto', type: 'photo', label: 'Logo eines Partners' },
+			{ key: 'partnerUrl', label: 'Webseite des Partners', hint: 'Adresse mit https://' },
 		],
 	},
 	{
@@ -144,4 +163,6 @@ export const sections = [
 			{ key: 'privacy', type: 'textarea', label: 'Datenschutz', hint: MARKDOWN },
 		],
 	},
+	{ id: 'photos', name: 'Bildbeschreibungen', anchor: 'orchester', fields: [] },
+	{ id: 'status', name: 'Status', anchor: 'start', fields: [] },
 ]

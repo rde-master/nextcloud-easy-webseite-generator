@@ -3,6 +3,12 @@
 		{{ field.label }}
 	</NcCheckboxRadioSwitch>
 
+	<PhotoField
+		v-else-if="field.type === 'photo'"
+		v-model="value"
+		:label="field.label"
+		:hint="field.hint" />
+
 	<NcTextArea
 		v-else-if="field.type === 'textarea'"
 		v-model="value"
@@ -10,6 +16,21 @@
 		:label="field.label"
 		:error="!!error"
 		:helperText="error || field.hint" />
+
+	<div v-else-if="field.type === 'range'" class="field">
+		<label :for="id">{{ field.label }}</label>
+		<input
+			:id="id"
+			v-model.lazy.number="value"
+			type="range"
+			min="0"
+			max="100"
+			step="5"
+			:aria-describedby="`${id}-hint`">
+		<p v-if="error || field.hint" :id="`${id}-hint`" :class="{ field__error: error }">
+			{{ error || field.hint }}
+		</p>
+	</div>
 
 	<div v-else-if="field.type === 'color' || field.type === 'choice'" class="field">
 		<label :for="id">{{ field.label }}</label>
@@ -98,6 +119,7 @@ import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwit
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcInputField from '@nextcloud/vue/components/NcInputField'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
+import PhotoField from './PhotoField.vue'
 
 const value = defineModel({ type: [String, Number, Boolean, Array], required: true })
 const props = defineProps({

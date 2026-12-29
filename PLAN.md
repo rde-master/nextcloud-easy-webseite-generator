@@ -806,7 +806,8 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - [x] Schritt 1: Generator mit Vorlagen und Beispieldaten, Release 0.2.0. Pixelgleich mit dem Design bei 390 und 1280 px
 - [x] Schritt 2: Felder, Entwurf, Vorschau, Gruppe und Rechte, Release 0.3.0. Bildfelder folgen mit dem Fotoordner in Schritt 4, „Neues“ in Schritt 5
 - [x] Schritt 3: Ablage, Prüfung, frühere Stände, Schutz des Zielordners, Release 0.4.0
-- [ ] Schritt 4 bis 7
+- [x] Schritt 4: Termine, Fotoordner, Dokumente, stündlicher Lauf, Statusseite, Release 0.5.0. Störungsmail folgt in Schritt 5
+- [ ] Schritt 5 bis 7
 
 ### Entscheidungen
 
@@ -821,6 +822,11 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - 2026-12-29: Die Schrift liegt mit Lizenz in `site/schrift/` (aus `@fontsource-variable/manrope` 6.0.0).
 - 2026-12-29: Beitragstitel stehen als Bildbeschreibung statt als `aria-label`, damit Vorleseprogramme auch das Netzwerk nennen. Optisch unverändert.
 - 2026-12-29: Die große Veranstaltung verschwindet am Ende ihres Tages. Hat der Kalender zur selben Zeit einen Termin, erscheint nur dieser im Karussell.
+- 2026-12-29: Termine werden über `OCP\Calendar\ICalendarExport` gelesen statt über `searchForPrincipal`: So sieht die App jeden Eintrag vollständig und kann Privates, Abgesagtes und Ausnahmen von Serien selbst sicher erkennen. Angezeigt werden höchstens 200 Termine der nächsten zwei Jahre.
+- 2026-12-29: Kalender und Fotoordner gehören zu einem gemeinsamen Konto, das ein Administrator einträgt.
+- 2026-12-29: Galerien und Downloads entstehen von selbst aus den Unterordnern „Orchester“, „Schüler“ und „Dokumente“. Höchstens 24 Fotos je Galerie, 20 PDFs mit je 10 MB. PDFs werden unverändert übernommen.
+- 2026-12-29: Fotos bis 40 MB und 50 Millionen Bildpunkte in 480, 960 und 1920 Pixel Breite. HEIC wird mit Hinweis abgelehnt, weil PHP es nicht zuverlässig lesen kann.
+- 2026-12-29: Fällt eine Quelle aus, bleibt ihr letzter erfolgreicher Stand online. Auch ein fehlender Ordner löscht keine Fotos von der Webseite.
 - 2026-12-29: Lizenz AGPL-3.0-or-later, vom Nutzer bestätigt.
 - 2026-12-29: Repo unter dem GitHub-Konto `rde-master`, vom Nutzer bestätigt.
 

@@ -8,6 +8,7 @@ use OCA\EasyWebseiteGenerator\AppInfo\Application;
 use OCA\EasyWebseiteGenerator\Content\ContentSchema;
 use OCA\EasyWebseiteGenerator\Content\DraftStore;
 use OCA\EasyWebseiteGenerator\Publishing\ReleaseStore;
+use OCA\EasyWebseiteGenerator\Source\SourceOverview;
 use OCA\EasyWebseiteGenerator\Target\TargetSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -25,6 +26,7 @@ class PageController extends Controller {
 		private readonly DraftStore $drafts,
 		private readonly ReleaseStore $releases,
 		private readonly TargetSettings $target,
+		private readonly SourceOverview $sources,
 		private readonly IInitialState $state,
 	) {
 		parent::__construct(Application::APP_ID, $request);
@@ -50,6 +52,7 @@ class PageController extends Controller {
 			'ready' => $target['type'] !== '',
 			'address' => $target['address'],
 		]);
+		$this->state->provideInitialState('sources', $this->sources->describe());
 		Util::addScript(Application::APP_ID, Application::APP_ID . '-main');
 		Util::addStyle(Application::APP_ID, Application::APP_ID . '-main');
 
