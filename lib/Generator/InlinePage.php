@@ -27,6 +27,7 @@ final readonly class InlinePage {
 		foreach ($files as $path => $content) {
 			match (true) {
 				str_ends_with($path, '.webp') => $data[$path] = 'data:image/webp;base64,' . base64_encode($content),
+				str_ends_with($path, '.png') => $data[$path] = 'data:image/png;base64,' . base64_encode($content),
 				str_ends_with($path, '.woff2') => $data[$path] = 'data:font/woff2;base64,' . base64_encode($content),
 				str_ends_with($path, '.css') => $css = $content,
 				str_ends_with($path, '.js') => $js = $content,

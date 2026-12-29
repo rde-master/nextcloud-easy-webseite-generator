@@ -23,6 +23,13 @@ test('Veröffentlichen, frühere Stände ansehen und wiederherstellen', async ({
 	await publish()
 	expect(await online()).toBe('Erster Stand')
 
+	// Das Favicon hat fotos.spec.js gewählt
+	const visitor = await browser.newPage()
+	await visitor.goto(process.env.WEB_URL)
+	const icon = await visitor.locator('link[rel=icon]').evaluate((link) => link.href)
+	expect((await request.get(icon)).headers()['content-type']).toBe('image/png')
+	await visitor.close()
+
 	await write('Zweiter Stand')
 	await expect(page.getByText('Es gibt unveröffentlichte Änderungen')).toBeVisible()
 	expect(await online()).toBe('Erster Stand')

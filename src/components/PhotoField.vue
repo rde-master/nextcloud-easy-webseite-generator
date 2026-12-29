@@ -7,6 +7,7 @@
 		<template v-if="photo">
 			<PhotoThumb :path="`/fotos/${photo.id}`" class="photo__image" />
 			<NcTextField
+				v-if="!decorative"
 				:modelValue="descriptions.get(photo.id)"
 				:label="`Bildbeschreibung für ${photo.name}`"
 				helperText="Kurz sagen, was zu sehen ist. Das wird blinden Menschen vorgelesen."
@@ -53,6 +54,8 @@ const value = defineModel({ type: Number, required: true })
 defineProps({
 	label: { type: String, required: true },
 	hint: { type: String, default: '' },
+	/** Ohne Bildbeschreibung, weil das Bild nicht auf der Seite steht */
+	decorative: { type: Boolean, default: false },
 })
 const descriptions = inject('descriptions')
 const choosing = ref(false)

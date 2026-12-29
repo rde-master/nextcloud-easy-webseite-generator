@@ -30,6 +30,7 @@ final readonly class SiteData {
 		public string $imprint = '',
 		public string $privacy = '',
 		public bool $countVisits = false,
+		public ?Image $favicon = null,
 	) {
 	}
 }

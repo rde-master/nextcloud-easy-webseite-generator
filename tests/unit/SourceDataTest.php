@@ -27,13 +27,14 @@ final class SourceDataTest extends TestCase {
 
 	public function testFotosUndDokumenteLandenImRichtigenBereich(): void {
 		$site = SiteDataMapper::map([
-			'general' => ['name' => 'Musterverein', 'logo' => 2],
+			'general' => ['name' => 'Musterverein', 'logo' => 2, 'favicon' => 2],
 			'hero' => ['photo' => 1, 'focusX' => 20, 'focusY' => 80],
 			'photos' => ['alts' => [['id' => 1, 'text' => 'Auf der Bühne']]],
 		], self::source());
 		self::assertEquals(new Image('Auf der Bühne', [480 => 'Inhalt a', 960 => 'Inhalt b', 1920 => 'Inhalt c']), $site->heroImage);
 		self::assertSame('20% 80%', $site->heroPosition);
 		self::assertEquals(new Image('Musterverein', [300 => 'Inhalt d']), $site->logo);
+		self::assertEquals(new Image('', [300 => 'Inhalt d']), $site->favicon);
 		self::assertEquals([new Image('', [300 => 'Inhalt d'])], $site->orchestra?->gallery);
 		self::assertSame([], $site->students?->photos);
 		self::assertEquals([new Download('Mitglied werden', 'Inhalt e')], $site->club?->downloads);

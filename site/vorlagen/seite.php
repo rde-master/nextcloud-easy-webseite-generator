@@ -14,6 +14,8 @@ use OCA\EasyWebseiteGenerator\Generator\Markdown;
  * @var string $css
  * @var string $js
  * @var ?string $counter Skript des Besucherzählers
+ * @var ?string $icon Symbol im Browser-Tab
+ * @var ?string $touchIcon Symbol auf dem Startbildschirm eines Handys
  * @var ?\OCA\EasyWebseiteGenerator\Generator\Model\Highlight $highlight
  * @var list<\OCA\EasyWebseiteGenerator\Generator\Model\Event> $events
  * @var list<\OCA\EasyWebseiteGenerator\Generator\Model\Post> $posts
@@ -49,6 +51,12 @@ $legal = array_filter(['Impressum' => $site->imprint, 'Datenschutz' => $site->pr
 <title><?= $e($site->name) ?></title>
 <?php if ($site->description !== '') { ?>
 <meta name="description" content="<?= $e($site->description) ?>">
+<?php } ?>
+<?php if ($icon !== null) { ?>
+<link rel="icon" type="image/png" href="<?= $icon ?>">
+<?php } ?>
+<?php if ($touchIcon !== null) { ?>
+<link rel="apple-touch-icon" href="<?= $touchIcon ?>">
 <?php } ?>
 <link rel="stylesheet" href="<?= $css ?>">
 <script src="<?= $js ?>" defer></script>
