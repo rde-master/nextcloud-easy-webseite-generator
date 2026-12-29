@@ -809,8 +809,8 @@ for (const bereich of document.querySelectorAll('.neues')) {
 
 - 2026-12-29: `@nextcloud/vue` 9 mit Vue 3, PHP-Matrix 8.3 bis 8.5 (laut Doku zu Nextcloud 35).
 - 2026-12-29: Bis zur Gruppenprüfung in Schritt 2 ist die App nur für Administratoren erreichbar.
-- Offen: Lizenz. In `info.xml` steht vorläufig AGPL-3.0-or-later, weil das Feld Pflicht ist.
-- Offen: GitHub-Konto.
+- 2026-12-29: Lizenz AGPL-3.0-or-later, vom Nutzer bestätigt.
+- 2026-12-29: Repo unter dem GitHub-Konto `rde-master`, vom Nutzer bestätigt.
 
 ## 15. Quellen
 

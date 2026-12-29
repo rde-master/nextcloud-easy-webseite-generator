@@ -9,7 +9,7 @@ Nextcloud-35-App, die eine statische Vereinswebseite erzeugt. Verbindlich ist [P
 - Zugangsdaten nie erfragen, ausgeben oder ins Repo schreiben.
 - Keine Sicherheitsprüfung abschalten oder umgehen, auch nicht mit `--no-verify`.
 - Offene Fragen stellen, nichts annehmen. Währenddessen an unabhängigen Teilen weiterarbeiten.
-- Kein öffentlicher Push, bevor Lizenz und GitHub-Konto vom Nutzer bestätigt sind.
+- Änderungen über Branch und Pull Request, mergen nur bei grüner CI.
 - Das Design in `design/` ist freigegeben. Nicht ohne Rückfrage ändern.
 
 ## Regeln
@@ -39,6 +39,7 @@ composer test
 composer pruefe-info     # info.xml gegen das App-Store-Schema
 dev/start.sh             # Nextcloud 35 auf http://localhost:8035
 tests/integration.sh     # Rechte und Auslieferung gegen diese Nextcloud
+tools/paket.sh           # Release-Paket mit Prüfsumme nach build/
 npm run design           # Platzhalterbilder und Schrift für design/index.html
 ```
 
