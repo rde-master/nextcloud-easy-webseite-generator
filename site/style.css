@@ -1,0 +1,184 @@
+/* Schrift: Manrope (OFL), als woff2 selbst ausliefern, nie von Google laden */
+@font-face{font-family:Manrope;src:url("schrift/manrope-variable.woff2") format("woff2");font-weight:400 800;font-display:swap}
+
+:root{
+  --akzent:#5B59DD;                 /* einzige Akzentfarbe, in der App einstellbar */
+  --tinte:#222524;
+  --grau:#5C6160;
+  --linie:#D5D8D6;
+  --hauch:color-mix(in srgb,var(--akzent) 7%,#FFF);
+  --ton:color-mix(in srgb,var(--akzent) 12%,#FFF);
+  --mittel:color-mix(in srgb,var(--akzent) 32%,#FFF);
+  interpolate-size:allow-keywords;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font:400 18px/1.55 Manrope,system-ui,sans-serif;color:var(--tinte);background:var(--hauch)}
+img,svg{display:block;max-width:100%}
+p,h1,h2,h3,ol,ul,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+h1,h2,h3{font-weight:700;letter-spacing:-.025em;line-height:1.12}
+h2{font-size:32px}
+a{color:var(--akzent);text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--akzent);outline-offset:3px}
+.leise{color:var(--grau)}
+.nur-vorlesen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.knopf{display:inline-block;background:var(--akzent);color:#FFF;font-weight:700;padding:13px 22px;border-radius:10px;text-decoration:none}
+.knopf--hell{background:#FFF;color:var(--tinte)}
+
+/* Startbild ohne Kopfzeile und ohne Menü */
+.start{overflow:clip}
+.start img{width:100%;aspect-ratio:2/1;min-height:420px;max-height:760px;object-fit:cover;object-position:66% 12%}
+
+.inhalt{max-width:1160px;margin:0 auto;padding:0 24px 64px;display:flex;flex-direction:column;gap:20px}
+.karte{background:#FFF;border-radius:16px;overflow:clip;min-width:0}
+.karte__innen{padding:36px 28px}
+
+.willkommen{position:relative;margin-top:-120px;padding:34px 30px;display:flex;flex-wrap:wrap;align-items:center;gap:26px 56px}
+.willkommen__logo{flex:0 1 300px;min-width:0}
+.willkommen__text{flex:1 1 280px;min-width:0;display:grid;gap:14px}
+.willkommen h1{font-size:44px;line-height:1.05}
+
+/* Nächste große Veranstaltung */
+.highlight{padding:28px;display:flex;flex-wrap:wrap;align-items:center;gap:28px 40px}
+.highlight__bild{flex:1 1 260px;min-width:0}
+.highlight__bild img{width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:8px}
+.highlight__text{flex:2 1 280px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.highlight h2{font-size:36px}
+.highlight__zeit{font-weight:600;color:var(--akzent)}
+
+/* Termine als Karussell */
+.termine{padding:28px;display:flex;flex-direction:column;gap:18px}
+.termine__kopf{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.pfeile{display:flex;gap:8px}
+.pfeil{width:46px;height:46px;border:0;border-radius:10px;background:var(--ton);color:var(--tinte);cursor:pointer;display:grid;place-items:center}
+.pfeil svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.karussell{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}
+.termin{flex:0 0 236px;border:1px solid var(--linie);border-radius:14px;padding:20px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px}
+.termin__tag{font-weight:700;font-size:44px;line-height:1;letter-spacing:-.03em;color:var(--akzent)}
+.termin__monat{font-weight:700}
+.termin h3{margin-top:10px;font-size:19px;line-height:1.3;letter-spacing:0}
+.termin .leise{font-size:16px;line-height:1.4}
+
+/* Neues vom Verein */
+.neues{padding:38px 28px;display:flex;flex-direction:column;gap:22px}
+.neues__kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px}
+.neues h2{font-size:50px;line-height:1.05;letter-spacing:-.03em}
+.filter{display:flex;flex-wrap:wrap;gap:1px}
+.filter button{font:700 14.5px/1.55 Manrope,system-ui,sans-serif;border:0;border-radius:8px;padding:9px 6px;min-height:46px;cursor:pointer;background:none;color:var(--tinte)}
+.filter button[aria-pressed=true]{background:var(--akzent);color:#FFF}
+.wand{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(130px,22%),1fr));grid-auto-flow:dense;gap:12px}
+.beitrag{position:relative;aspect-ratio:4/5;width:100%;height:100%;min-width:0;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--ton);cursor:pointer;display:block;font:inherit}
+.beitrag[hidden]{display:none}
+.beitrag img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.beitrag--video{grid-column:span 2;aspect-ratio:16/9}
+.wand[data-filter=alle] .beitrag--gross{grid-column:span 2;grid-row:span 2}
+.beitrag__netz{position:absolute;left:10px;bottom:10px;background:#FFF;color:var(--tinte);border-radius:6px;padding:3px 9px;font-size:14px;font-weight:700}
+.beitrag__play{position:absolute;left:50%;top:50%;width:74px;translate:-50% -50%}
+.beitrag__play rect{fill:var(--akzent)}
+.beitrag iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* Orchester */
+.breitbild{width:100%;aspect-ratio:5/2;min-height:240px;object-fit:cover;object-position:50% 30%}
+.zweispaltig{display:flex;flex-wrap:wrap;align-items:center;gap:32px 56px}
+.zweispaltig--oben{align-items:flex-start;gap:28px 40px}
+.zweispaltig>*{flex:1 1 280px;min-width:0}
+.stapel{display:flex;flex-direction:column;gap:16px}
+.klappen{display:flex;flex-direction:column;gap:10px}
+.klappe{background:var(--ton);border-radius:10px}
+.klappe summary{cursor:pointer;padding:15px 18px;font-weight:700}
+.klappe__innen{padding:4px 18px 20px;display:flex;flex-direction:column;gap:14px}
+.klappe--schlicht{background:none}
+.klappe--schlicht summary{padding:9px 0;color:var(--akzent);font-weight:600}
+.klappe--schlicht .klappe__innen{padding:6px 0 12px;max-width:44em}
+.probe{display:grid;gap:6px}
+.probe__spur{position:relative;height:18px;background:#FFF;border-radius:6px}
+.probe__balken{position:absolute;inset-block:0;background:var(--akzent);border-radius:6px}
+.probe__stunden{display:flex;justify-content:space-between;color:var(--grau);font-size:14px;margin-top:-8px}
+.schilder{display:flex;flex-wrap:wrap;gap:8px}
+.schilder li{background:#FFF;border-radius:8px;padding:7px 13px;font-size:16px;font-weight:600}
+.besetzung{width:100%;height:auto}
+.besetzung text{font:700 13px Manrope,sans-serif;text-anchor:middle;fill:var(--tinte)}
+.besetzung .stimme{fill:var(--akzent)}
+.besetzung .gruppe{fill:var(--ton)}
+.besetzung text.stimme-nr{font-size:20px;fill:#FFF}
+.besetzung__text{margin-top:14px;color:var(--grau);font-size:16px;text-align:center}
+.galerie{padding:0 28px 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(max(130px,20%),1fr));gap:10px}
+.galerie img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px}
+
+/* Schnupperkurs und Schüler */
+.schnupper{background:var(--akzent);color:#FFF;display:flex;flex-wrap:wrap}
+.schnupper>*{flex:1 1 300px;min-width:0}
+.schnupper__text{padding:36px 28px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:16px}
+.schnupper h2{font-size:34px}
+.schnupper img{width:100%;height:100%;min-height:260px;object-fit:cover;object-position:15% 50%}
+.schnupper__knoepfe{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+.schnupper__knoepfe a:not(.knopf){color:#FFF;font-weight:600;padding:9px 0}
+.fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fotos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.weg{display:grid;gap:8px}
+.weg li{display:flex;align-items:center;gap:10px;background:#FFF;border-radius:10px;padding:10px;line-height:1.35}
+.weg svg{flex:0 0 60px;width:60px}
+.weg b{color:var(--akzent)}
+.weg .leise{font-size:16px}
+.akk-gehaeuse{fill:var(--akzent)}.akk-balg{fill:var(--mittel)}.akk-balg:nth-of-type(even){fill:var(--ton)}.akk-weiss{fill:#FFF}.akk-schwarz{fill:var(--tinte)}
+
+/* Verein */
+.verein{display:flex;flex-direction:column;gap:32px}
+.zeitleiste{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:32px 0}
+.zeitleiste li{position:relative;padding:21px 18px 0 0;font-size:16px;line-height:1.45}
+.zeitleiste li::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--mittel)}
+.zeitleiste li::after{content:"";position:absolute;left:0;top:-6px;width:15px;height:15px;border-radius:50%;background:var(--akzent)}
+.zeitleiste strong{display:block;font-size:28px;line-height:1.1;letter-spacing:-.025em;color:var(--akzent);margin-bottom:6px}
+.dreispaltig{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:28px 36px}
+.dreispaltig h3{font-size:22px;margin-bottom:12px}
+.downloads{border-bottom:1px solid var(--linie)}
+.downloads a{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--linie);color:var(--tinte);font-weight:600;text-decoration:none}
+.kontakt p:first-of-type{border-top:1px solid var(--linie);padding-top:13px;margin-bottom:12px}
+.kontakt a{font-weight:600;overflow-wrap:anywhere}
+.partner{display:block;background:#D7E1F0;border-radius:12px;overflow:clip}
+.partner img{width:100%;height:100%;max-height:210px;object-fit:contain}
+
+/* Fuß */
+.fuss{background:var(--tinte);color:#FFF}
+.fuss__innen{max-width:1160px;margin:0 auto;padding:28px 24px;display:flex;flex-wrap:wrap;gap:8px 48px}
+.fuss nav{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:0 24px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #55595A}
+.fuss nav a{color:#FFF;padding:9px 0;text-decoration:none;font-weight:600}
+.fuss__innen>div,.fuss__innen>details{flex:1 1 280px;min-width:0}
+.fuss__innen>div{padding:9px 0}
+.fuss summary{color:#FFF!important}
+
+/* ---------- Bewegung ---------- */
+@keyframes zoom{from{transform:scale(1.12)}}
+@keyframes hoch{from{opacity:0;transform:translateY(60px)}}
+@keyframes rein{from{opacity:0;transform:translateY(70px) scale(.97)}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@keyframes linie{from{transform:scaleX(0)}}
+@keyframes kachel{from{opacity:0;transform:scale(.86)}}
+
+.start img{animation:zoom 2.6s cubic-bezier(.2,.7,.2,1)}
+.willkommen{animation:hoch .9s .25s cubic-bezier(.2,.8,.2,1) backwards}
+.wand.wechsel .beitrag{animation:kachel .45s calc(var(--nr,0)*50ms) cubic-bezier(.2,.8,.2,1) backwards}
+
+/* Scroll-Animationen nur, wo der Browser sie kann; sonst steht alles fertig da.
+   Vorfahren dürfen kein overflow:hidden haben (nur clip), sonst läuft view() nicht. */
+@supports (animation-timeline:view()){
+  .rein{animation:rein linear both;animation-timeline:view();animation-range:entry 0% entry 260px}
+  .galerie img,.zeitleiste li::after{animation:pop linear both;animation-timeline:view();animation-range:entry 0% entry 200px}
+  .zeitleiste li::before{animation:linie linear both;animation-timeline:view();animation-range:entry 0% cover 34%;transform-origin:0 0}
+  .sitz{view-timeline:--sitz}
+  .besetzung g{animation:pop linear both;animation-timeline:--sitz;transform-origin:50% 100%;animation-range:entry calc(10% + var(--nr)*9%) entry calc(45% + var(--nr)*9%)}
+}
+.termin,.beitrag,.knopf{transition:transform .3s,box-shadow .3s}
+.beitrag img,.galerie img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+@media (hover:hover){
+  .termin:hover,.beitrag:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(34,37,36,.16)}
+  .beitrag:hover img{transform:scale(1.07)}
+  .galerie img:hover{transform:scale(1.05)}
+}
+details::details-content{block-size:0;overflow:clip;transition:block-size .4s,content-visibility .4s allow-discrete}
+details[open]::details-content{block-size:auto}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after,*::details-content{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

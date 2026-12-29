@@ -3,6 +3,17 @@
 declare(strict_types=1);
 
 // Macht design/ im Browser ansehbar: neutrale Platzhalterbilder und die Schrift.
+/** Graues WebP mit Name und Größe */
+function placeholder(string $name, int $breite, int $hoehe): string {
+	$bild = imagecreatetruecolor($breite, $hoehe);
+	$ton = 175 + crc32($name) % 45;
+	imagefill($bild, 0, 0, imagecolorallocate($bild, $ton, $ton, $ton + 14));
+	imagestring($bild, 5, 20, 20, "$name $breite x $hoehe", imagecolorallocate($bild, 70, 70, 90));
+	ob_start();
+	imagewebp($bild, null, 80);
+	return (string)ob_get_clean();
+}
+
 $design = __DIR__ . '/../design';
 $html = (string)file_get_contents("$design/index.html");
 preg_match_all('~bilder/([a-z0-9-]+)\.webp~', $html, $treffer);
@@ -17,23 +28,13 @@ foreach (["$design/bilder", "$design/schrift"] as $ordner) {
 		mkdir($ordner);
 	}
 }
-foreach (array_unique($treffer[1]) as $nr => $name) {
+foreach (array_unique($treffer[1]) as $name) {
 	[$breite, $hoehe] = $formate[$name] ?? match (strstr($name, '-', true)) {
 		'beitrag' => [800, 1000],
 		'schueler' => [800, 600],
 		default => [900, 600],
 	};
-	$bild = imagecreatetruecolor($breite, $hoehe);
-	$ton = 175 + ($nr * 11) % 45;
-	imagefill($bild, 0, 0, imagecolorallocate($bild, $ton, $ton, $ton + 14));
-	$schrift = imagecolorallocate($bild, 70, 70, 90);
-	imagestring($bild, 5, 20, 20, "$name $breite x $hoehe", $schrift);
-	imagewebp($bild, "$design/bilder/$name.webp", 80);
+	file_put_contents("$design/bilder/$name.webp", placeholder($name, $breite, $hoehe));
 }
-$paket = __DIR__ . '/../node_modules/@fontsource-variable/manrope';
-if (!copy("$paket/files/manrope-latin-wght-normal.woff2", "$design/schrift/manrope-variable.woff2")
-	|| !copy("$paket/LICENSE", "$design/schrift/LICENSE")) {
-	fwrite(STDERR, "Schrift fehlt. Zuerst npm ci ausführen.\n");
-	exit(1);
-}
+copy(__DIR__ . '/../site/schrift/manrope-variable.woff2', "$design/schrift/manrope-variable.woff2");
 echo count(array_unique($treffer[1])) . " Bilder und die Schrift liegen in design/.\n";

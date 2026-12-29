@@ -1,13 +1,15 @@
 {
   "name": "easywebseitegenerator",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "vite build",
     "watch": "vite build --watch --mode development",
-    "lint": "eslint src",
-    "design": "php tools/platzhalter.php"
+    "lint": "eslint src tests/browser playwright.config.js",
+    "design": "php tools/platzhalter.php",
+    "beispiel": "php tools/beispiel.php",
+    "test:browser": "playwright test"
   },
   "browserslist": [
     "extends @nextcloud/browserslist-config"
@@ -19,10 +21,11 @@
     "vue": "^3.5.48"
   },
   "devDependencies": {
-    "@fontsource-variable/manrope": "^6.0.0",
+    "@axe-core/playwright": "^4.14.1",
     "@nextcloud/browserslist-config": "^3.1.2",
     "@nextcloud/eslint-config": "^9.1.0",
     "@nextcloud/vite-config": "^2.5.4",
+    "@playwright/test": "^1.66.1",
     "browserslist": "^4.30.0",
     "eslint": "^10.17.0",
     "sass": "^1.109.0",
