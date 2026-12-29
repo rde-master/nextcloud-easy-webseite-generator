@@ -253,8 +253,10 @@ occ config:app:set $app target_path --value $webspace >/dev/null
 cd .. # die Aufräumarbeiten laufen danach wieder in dev/
 status=0
 WEB_URL="$web" NC_URL="http://localhost:${NC_PORT:-8035}" TEST_PASSWORT="$passwort" npx playwright test --config tests/app/playwright.config.js bearbeiten einstellungen fotos veroeffentlichen uebertragen || status=$?
+# Braucht eine veröffentlichte Seite und noch keine Netzwerke, sonst würde „Jetzt aktualisieren“ sie abfragen
+WEB_URL="$web" NC_URL="http://localhost:${NC_PORT:-8035}" TEST_PASSWORT="$passwort" npx playwright test --config tests/app/playwright.config.js statistik || status=$?
 docker compose -f dev/compose.yml exec -T -u www-data nextcloud php /var/www/html/custom_apps/$app/tests/beitraege.php
 sleep 4 # Nextcloud speichert Einstellungen im Webserver 3 Sekunden zwischen
-WEB_URL="$web" NC_URL="http://localhost:${NC_PORT:-8035}" TEST_PASSWORT="$passwort" ADMIN_PASSWORT="$NC_ADMIN_PASSWORT" npx playwright test --config tests/app/playwright.config.js neues statistik || status=$?
+WEB_URL="$web" NC_URL="http://localhost:${NC_PORT:-8035}" TEST_PASSWORT="$passwort" ADMIN_PASSWORT="$NC_ADMIN_PASSWORT" npx playwright test --config tests/app/playwright.config.js neues || status=$?
 cd dev
 exit $status
