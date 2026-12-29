@@ -4,6 +4,7 @@ import {
 	mdiBellAlertOutline,
 	mdiCalendarMonthOutline,
 	mdiCalendarSyncOutline,
+	mdiChartBar,
 	mdiCloudUploadOutline,
 	mdiHandWaveOutline,
 	mdiHeartPulse,
@@ -207,6 +208,14 @@ export const sections = [
 		],
 	},
 	{ id: 'photos', icon: mdiSubtitlesOutline, name: 'Bildbeschreibungen', anchor: 'orchester', fields: [] },
+	{
+		id: 'statistics',
+		icon: mdiChartBar,
+		name: 'Statistik',
+		anchor: 'start',
+		note: 'Zählt ohne Cookies und ohne gespeicherte IP-Adressen. Der Webspace braucht dafür PHP. Ergänze die Datenschutzerklärung, bevor du die Zählung einschaltest.',
+		fields: [{ key: 'enabled', type: 'toggle', label: 'Besucher zählen' }],
+	},
 	{ id: 'status', icon: mdiHeartPulse, name: 'Status', anchor: 'start', fields: [] },
 ]
 

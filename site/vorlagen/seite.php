@@ -13,6 +13,7 @@ use OCA\EasyWebseiteGenerator\Generator\Markdown;
  * @var \OCA\EasyWebseiteGenerator\Generator\Assets $assets
  * @var string $css
  * @var string $js
+ * @var ?string $counter Skript des Besucherzählers
  * @var ?\OCA\EasyWebseiteGenerator\Generator\Model\Highlight $highlight
  * @var list<\OCA\EasyWebseiteGenerator\Generator\Model\Event> $events
  * @var list<\OCA\EasyWebseiteGenerator\Generator\Model\Post> $posts
@@ -51,6 +52,9 @@ $legal = array_filter(['Impressum' => $site->imprint, 'Datenschutz' => $site->pr
 <?php } ?>
 <link rel="stylesheet" href="<?= $css ?>">
 <script src="<?= $js ?>" defer></script>
+<?php if ($counter !== null) { ?>
+<script src="<?= $counter ?>" defer></script>
+<?php } ?>
 </head>
 <body>
 <main>

@@ -35,7 +35,7 @@ Lokal kannst du sofort beginnen.
 
 ## 2. Ziel
 
-Eine statische Vereinswebseite auf einer einzigen Seite ersetzt WordPress. Gepflegt wird sie komplett in der Nextcloud. Die öffentliche Seite hat keinen Login, kein PHP, keine Datenbank und keine Cookies und lädt beim Öffnen nichts von fremden Servern. Es gibt dort also keine Verwaltung, die man angreifen könnte.
+Eine statische Vereinswebseite auf einer einzigen Seite ersetzt WordPress. Gepflegt wird sie komplett in der Nextcloud. Die öffentliche Seite hat keinen Login, kein PHP (einzige Ausnahme: der Besucherzähler, wenn er eingeschaltet ist), keine Datenbank und keine Cookies und lädt beim Öffnen nichts von fremden Servern. Es gibt dort also keine Verwaltung, die man angreifen könnte.
 
 Erfolgskriterien:
 
@@ -212,7 +212,7 @@ Die App erzeugt eine `.htaccess` mit:
 ```apache
 Options -Indexes
 <IfModule mod_headers.c>
-  Header always set Content-Security-Policy "default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  Header always set Content-Security-Policy "default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
@@ -808,7 +808,7 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - [x] Schritt 3: Ablage, Prüfung, frühere Stände, Schutz des Zielordners, Release 0.4.0
 - [x] Schritt 4: Termine, Fotoordner, Dokumente, stündlicher Lauf, Statusseite, Release 0.5.0. Störungsmail folgt in Schritt 5
 - [x] Schritt 5: YouTube, Instagram, Facebook, doppelte Beiträge, Störungsmail, Release 0.6.0. Instagram und Facebook sind nur mit nachgestellten Antworten geprüft, bis der Nutzer die Meta-App angelegt hat
-- [ ] Schritt 6: App läuft auf der Testinstanz. Auf Wunsch des Nutzers Einstellungen in der App, eigene Symbole, Import und Export der Inhalte, Release 0.7.0
+- [ ] Schritt 6: App läuft auf der Testinstanz. Auf Wunsch des Nutzers Einstellungen in der App, eigene Symbole, Import und Export der Inhalte, Release 0.7.0. Besucherstatistik, Release 0.8.0
 - [ ] Schritt 7
 
 ### Entscheidungen
@@ -837,6 +837,7 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - 2026-12-29: Für die Störungsmail zählen nur automatische Läufe, nicht „Jetzt aktualisieren“.
 - 2026-12-29: Alle Mitglieder der Gruppe dürfen die Einstellungen ändern, sie stehen jetzt in der App (Wunsch des Nutzers). Fremde Konten als Quelle und Server im internen Netz können weiter nur Administratoren eintragen, sonst ließen sich fremde Kalender und Ordner veröffentlichen.
 - 2026-12-29: Inhalte lassen sich als JSON exportieren und importieren (Wunsch des Nutzers). Fotos stehen darin mit Ordner und Dateiname, weil ihre Kennungen nur in einer Nextcloud gelten. Der Import ersetzt nur den Entwurf.
+- 2026-12-29: Besucherstatistik (Wunsch des Nutzers, Weg und Umfang von ihm gewählt): `zaehler.php` zählt auf dem Webspace, die Nextcloud holt die Zahlen beim stündlichen Lauf ab und speichert je Tag nur Summen. Keine öffentliche Route, keine Cookies, keine gespeicherten IP-Adressen. Besucher eines Tages erkennt ein Kürzel mit täglich neuem Zufallswert, am nächsten Tag wird beides gelöscht. Anfangs ausgeschaltet, weil die Datenschutzerklärung vorher ergänzt werden muss.
 - 2026-12-29: Lizenz AGPL-3.0-or-later, vom Nutzer bestätigt.
 - 2026-12-29: Repo unter dem GitHub-Konto `rde-master`, vom Nutzer bestätigt.
 

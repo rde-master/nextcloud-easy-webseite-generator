@@ -77,6 +77,10 @@
 						v-model:hidden="content.news.hidden"
 						v-model:pinned="content.news.pinned" />
 					<PhotoList v-if="section.id === 'photos'" />
+					<VisitStats
+						v-if="section.id === 'statistics'"
+						:enabled="content.statistics.enabled"
+						:publishedEnabled="published?.statistics.enabled ?? false" />
 					<SourceStatus v-if="section.id === 'status'" />
 					<SourceSettings v-if="section.id === 'sources'" />
 					<TargetSettings v-if="section.id === 'target'" />
@@ -127,6 +131,7 @@ import SitePreview from './components/SitePreview.vue'
 import SourceSettings from './components/SourceSettings.vue'
 import SourceStatus from './components/SourceStatus.vue'
 import TargetSettings from './components/TargetSettings.vue'
+import VisitStats from './components/VisitStats.vue'
 import { merge } from './merge.js'
 import { sections, settingsSections } from './sections.js'
 import { settings } from './settings.js'
@@ -297,14 +302,14 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', warn))
 </script>
 
 <style scoped>
-.editor { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; height: 100%; }
+.editor { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; grid-template-rows: minmax(0, 1fr); height: 100%; }
 .editor__form { display: flex; flex-direction: column; gap: 20px; padding: 16px 24px 64px; overflow-y: auto; }
 .editor__publish { padding-inline-start: 32px; }
 .editor__form h1 { margin: 0; font-size: 24px; font-weight: bold; }
 .editor__status { color: var(--color-text-maxcontrast); }
 .editor__choice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 @media (max-width: 1100px) {
-	.editor { grid-template-columns: 1fr; height: auto; }
+	.editor { grid-template-columns: 1fr; grid-template-rows: none; height: auto; }
 	.editor__form { overflow-y: visible; }
 	.editor__preview { height: 80vh; border-top: 1px solid var(--color-border); }
 }

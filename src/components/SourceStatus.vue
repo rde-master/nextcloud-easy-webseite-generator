@@ -33,7 +33,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import { sources, update } from '../sources.js'
 
-const NAMES = { folder: 'Fotos und Dokumente', calendar: 'Kalender', instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', website: 'Webseite' }
+const NAMES = { folder: 'Fotos und Dokumente', calendar: 'Kalender', instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', website: 'Webseite', visits: 'Besucherzähler' }
 const busy = ref(false)
 const message = ref('')
 const formatTime = (time) => new Date(time * 1000).toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'short' })

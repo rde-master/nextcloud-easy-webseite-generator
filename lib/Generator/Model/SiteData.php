@@ -29,6 +29,7 @@ final readonly class SiteData {
 		public ?Club $club = null,
 		public string $imprint = '',
 		public string $privacy = '',
+		public bool $countVisits = false,
 	) {
 	}
 }

@@ -14,6 +14,7 @@ use OCA\EasyWebseiteGenerator\Source\Source;
 use OCA\EasyWebseiteGenerator\Source\SourceException;
 use OCA\EasyWebseiteGenerator\Source\SourceStore;
 use OCA\EasyWebseiteGenerator\Source\YoutubeSource;
+use OCA\EasyWebseiteGenerator\Statistics\VisitSync;
 use OCA\EasyWebseiteGenerator\Target\TargetException;
 use OCA\EasyWebseiteGenerator\Target\TargetSettings;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -42,6 +43,7 @@ class UpdateService {
 		private readonly ReleaseStore $releases,
 		private readonly PublishService $publisher,
 		private readonly TargetSettings $target,
+		private readonly VisitSync $visits,
 		private readonly RunLock $lock,
 		private readonly LoggerInterface $logger,
 	) {
@@ -114,10 +116,23 @@ class UpdateService {
 			return 0;
 		}
 		try {
-			return $this->publisher->push($release, $shouldPause);
+			$left = $this->publisher->push($release, $shouldPause);
 		} catch (TargetException|SiteCheckException $e) {
 			$this->states->fail('website', $e->getMessage(), !$manual);
 			return 0;
+		}
+		if ($left === 0) {
+			$this->fetchVisits($manual);
+		}
+		return $left;
+	}
+
+	private function fetchVisits(bool $manual): void {
+		try {
+			$this->visits->run($this->target->open(), $this->time->now());
+			$this->states->succeed('visits');
+		} catch (TargetException $e) {
+			$this->states->fail('visits', $e->getMessage(), !$manual);
 		}
 	}
 }
