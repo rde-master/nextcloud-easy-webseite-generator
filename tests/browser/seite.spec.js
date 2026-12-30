@@ -134,6 +134,8 @@ test('große Veranstaltungen lassen sich durchblättern', async ({ page }) => {
 	const state = carousel.locator('.veranstaltungen__stand')
 	const next = carousel.getByRole('button', { name: 'Nächste Veranstaltung' })
 	await expect(carousel.locator('h2')).toHaveText(['Großes Frühlingskonzert', 'Sommerfest am Probenraum', 'Weihnachtskonzert'])
+	// Erst hinscrollen: Beim Einblenden bewegt sich der Block, ein Klick im selben Moment ginge daneben
+	await next.evaluate((button) => button.scrollIntoView({ block: 'center' }))
 	await expect(state).toHaveText('1 von 3')
 	await next.click()
 	await expect(state).toHaveText('2 von 3')

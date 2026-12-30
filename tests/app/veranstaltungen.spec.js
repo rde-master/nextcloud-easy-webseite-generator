@@ -33,7 +33,9 @@ test('Mehrere große Veranstaltungen anlegen und Texte formatieren', async ({ br
 		await expect(carousel).toHaveCount(0)
 		await page.getByText('Als Karussell zeigen').click()
 		await expect(carousel.getByText('1 von 2')).toBeVisible()
-		await carousel.getByRole('button', { name: 'Nächste Veranstaltung' }).click()
+		const next = carousel.getByRole('button', { name: 'Nächste Veranstaltung' })
+		await next.evaluate((button) => button.scrollIntoView({ block: 'center' }))
+		await next.click()
 		await expect(carousel.getByText('2 von 2')).toBeVisible()
 	})
 
