@@ -16,8 +16,15 @@ $tag = $isCarousel ? 'li' : 'section';
 <?php } ?>
 <?php foreach ($highlights as $highlight) { ?>
     <<?= $tag ?> class="karte highlight<?= $isCarousel ? '' : ' rein' ?>">
-<?php if ($highlight->image !== null) { ?>
-      <div class="highlight__bild"><?= $assets->image($highlight->image, '(min-width: 720px) 370px, 100vw') ?></div>
+<?php if ($highlight->image !== null) {
+	$image = $assets->image($highlight->image, '(min-width: 720px) 370px, 100vw');
+	$url = Html::safeUrl($highlight->imageTarget);
+	if ($url !== null) {
+		// Ohne Bildbeschreibung hätte der Link für Vorleseprogramme keinen Namen
+		$name = $highlight->image->alt === '' ? ' aria-label="' . $e($highlight->title) . '"' : '';
+		$image = '<a href="' . $e($url) . "\"$name>$image</a>";
+	} ?>
+      <div class="highlight__bild"><?= $image ?></div>
 <?php } ?>
       <div class="highlight__text">
         <p class="highlight__zeit"><?= $e(GermanDate::long($highlight->start)) ?></p>

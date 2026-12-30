@@ -209,3 +209,24 @@ test('Wischen blättert im großen Foto', async ({ page }) => {
 	await swipe(100, 300)
 	await expect(dialog.getByText('1 von 5')).toBeVisible()
 })
+
+for (const [width, beside] of [[390, false], [1280, true]]) {
+	test(`Bild des Orchesters steht richtig zum Text bei ${width} px`, async ({ browser }) => {
+		const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
+		const page = await context.newPage()
+		await page.goto('/beispiel/')
+		await loadImages(page)
+		const box = (selector) => page.locator(`#orchester .orchester ${selector}`).first().boundingBox()
+		const [text, chart, image] = [await box('p'), await box('.besetzung'), await box('img')]
+		expect(chart.y).toBeGreaterThan(text.y)
+		expect(image.x > text.x + text.width - 1).toBe(beside)
+		expect(image.y < chart.y).toBe(beside)
+		await context.close()
+	})
+}
+
+test('das Bild einer Veranstaltung ist verlinkt', async ({ page }) => {
+	await page.goto('/beispiel/')
+	await expect(page.getByRole('link', { name: 'Plakat zum Frühlingskonzert' })).toHaveAttribute('href', 'https://example.org/plakat')
+	await expect(page.locator('.highlight__bild a')).toHaveCount(1)
+})

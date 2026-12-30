@@ -79,7 +79,9 @@ a{color:var(--akzent);text-underline-offset:4px}
 .beitrag iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 
 /* Orchester */
-.breitbild{width:100%;aspect-ratio:5/2;min-height:240px;object-fit:cover;object-position:50% 30%}
+.orchester{display:flex;flex-wrap:wrap}
+.orchester>*{flex:1 1 300px;min-width:0}
+.orchester img{width:100%;height:100%;min-height:260px;object-fit:cover;object-position:50% 30%}
 .zweispaltig{display:flex;flex-wrap:wrap;align-items:center;gap:32px 56px}
 .zweispaltig--oben{align-items:flex-start;gap:28px 40px}
 .zweispaltig>*{flex:1 1 280px;min-width:0}
@@ -104,6 +106,7 @@ a{color:var(--akzent);text-underline-offset:4px}
 .besetzung text.stimme-nr{font-size:20px;fill:#FFF}
 .besetzung__text{margin-top:14px;color:var(--grau);font-size:16px;text-align:center}
 .galerie{padding:0 28px 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(max(130px,20%),1fr));gap:10px}
+.orchester+.galerie{padding-top:28px}
 .galerie img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px}
 
 /* Schnupperkurs und Schüler */

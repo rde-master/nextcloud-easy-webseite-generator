@@ -116,13 +116,14 @@ export const sections = [
 			 * @return {string|false} Hinweis im aufgeklappten Eintrag
 			 */
 			note: ({ date }) => isPast(date) && 'Abgelaufen und deshalb nicht mehr auf der Webseite. Mit einem neuen Datum erscheint sie wieder.',
-			empty: { enabled: true, photo: 0, title: '', date: '', time: '19:00', text: '', location: '', buttonLabel: '', buttonTarget: '' },
+			empty: { enabled: true, photo: 0, photoTarget: '', title: '', date: '', time: '19:00', text: '', location: '', buttonLabel: '', buttonTarget: '' },
 			fields: [
 				{ key: 'enabled', type: 'toggle', label: 'Auf der Webseite zeigen' },
 				{ key: 'title', label: 'Titel' },
 				{ key: 'date', type: 'date', label: 'Datum' },
 				{ key: 'time', type: 'time', label: 'Uhrzeit' },
 				{ key: 'photo', type: 'photo', label: 'Bild' },
+				{ key: 'photoTarget', label: 'Link auf dem Bild', hint: `${TARGET}. Leer lassen, wenn das Bild nicht anklickbar sein soll.` },
 				{ key: 'text', type: 'html', label: 'Text' },
 				{ key: 'location', label: 'Ort' },
 				{ key: 'buttonLabel', label: 'Knopftext', hint: 'Zum Beispiel: Karten bestellen' },
@@ -157,7 +158,7 @@ export const sections = [
 		anchor: 'orchester',
 		note: 'Die Galerie zeigt alle Fotos aus dem Unterordner „Orchester“, sortiert nach Dateiname, höchstens 24.',
 		fields: [
-			{ key: 'photo', type: 'photo', label: 'Breites Bild' },
+			{ key: 'photo', type: 'photo', label: 'Bild', hint: 'Steht neben dem Text und wird am Computer seitlich beschnitten. Am besten ein Foto mit dem Wichtigsten in der Mitte.' },
 			{ key: 'text', type: 'html', label: 'Text' },
 			rehearsals,
 			{ key: 'rehearsalNote', label: 'Hinweis zu den Proben', hint: 'Zum Beispiel der Ort' },

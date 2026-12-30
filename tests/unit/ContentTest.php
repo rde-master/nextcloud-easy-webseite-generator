@@ -28,6 +28,7 @@ class ContentTest extends TestCase {
 			'zu helle Farbe' => [['general' => ['accentColor' => '#FFFF00']], 'general.accentColor'],
 			'zu lang' => [['general' => ['name' => str_repeat('ä', 121)]], 'general.name'],
 			'unsicherer Link' => [['highlight' => ['items' => [['buttonTarget' => 'javascript:alert(1)']]]], 'highlight.items.0.buttonTarget'],
+			'unsicherer Link auf dem Bild' => [['highlight' => ['items' => [['photoTarget' => 'javascript:alert(1)']]]], 'highlight.items.0.photoTarget'],
 			'falsches Datum' => [['highlight' => ['items' => [['date' => '2027-02-30']]]], 'highlight.items.0.date'],
 			'falsche Uhrzeit' => [['highlight' => ['items' => [['time' => '24:00']]]], 'highlight.items.0.time'],
 			'Ende vor Beginn' => [['students' => ['rehearsals' => [['weekday' => 1, 'start' => '18:00', 'end' => '17:00']]]], 'students.rehearsals.0.end'],

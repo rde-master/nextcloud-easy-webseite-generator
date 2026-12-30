@@ -27,7 +27,7 @@ final class ContentSchema {
 		'highlight' => [
 			'carousel' => ['bool'],
 			'items' => ['rows', 20, [
-				'enabled' => ['bool'], 'photo' => self::PHOTO, 'title' => ['line', 160], 'date' => ['date'], 'time' => ['time', '19:00'],
+				'enabled' => ['bool'], 'photo' => self::PHOTO, 'photoTarget' => ['link'], 'title' => ['line', 160], 'date' => ['date'], 'time' => ['time', '19:00'],
 				'text' => ['html', 5000], 'location' => ['line', 200], 'buttonLabel' => ['line', 60], 'buttonTarget' => ['link'],
 			]],
 		],
