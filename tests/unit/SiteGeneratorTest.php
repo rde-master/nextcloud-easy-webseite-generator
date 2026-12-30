@@ -157,7 +157,30 @@ class SiteGeneratorTest extends TestCase {
 		preg_match_all('~<h3>(.*?)</h3>~', $html, $titles);
 		self::assertSame(['Laeuft noch', 'Konzert im Kalender', 'Spaeter', 'Zweites Konzert'], $titles[1]);
 		self::assertSame(2, substr_count($html, 'class="highlight__text"'));
-		self::assertLessThan(strpos($html, '<h2>Zweites Konzert'), strpos($html, '<h2>Konzert als Block'));
+		// Die Reihenfolge der Blöcke bestimmt der Verein
+		self::assertLessThan(strpos($html, '<h2>Konzert als Block'), strpos($html, '<h2>Zweites Konzert'));
+	}
+
+	/** @return array<string, array{string, bool, int}> */
+	public static function carousels(): array {
+		return [
+			'zwei kommende' => ['2027-05-09 09:00', true, 2],
+			'nur noch eine' => ['2027-05-10 00:00', false, 1],
+			'alle vorbei' => ['2027-07-02 00:00', false, 0],
+		];
+	}
+
+	#[DataProvider('carousels')]
+	public function testKarussellNurMitKommendenVeranstaltungen(string $now, bool $isCarousel, int $count): void {
+		$at = static fn (string $time): DateTimeImmutable => new DateTimeImmutable("$time Europe/Berlin");
+		$html = self::html(new SiteData(
+			'Musterverein',
+			highlights: [new Highlight('Eins', $at('2027-05-09 14:00')), new Highlight('Zwei', $at('2027-07-01 19:00'))],
+			highlightCarousel: true,
+		), $now);
+		self::assertSame($isCarousel, str_contains($html, 'veranstaltungen__reihe'));
+		self::assertSame($isCarousel, str_contains($html, '1 von 2'));
+		self::assertSame($count, substr_count($html, 'class="highlight__text"'));
 	}
 
 	public function testMehrereBildgroessen(): void {

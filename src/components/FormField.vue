@@ -1,7 +1,12 @@
 <template>
-	<NcCheckboxRadioSwitch v-if="field.type === 'toggle'" v-model="value" type="switch">
-		{{ field.label }}
-	</NcCheckboxRadioSwitch>
+	<div v-if="field.type === 'toggle'" class="field">
+		<NcCheckboxRadioSwitch v-model="value" type="switch" :aria-describedby="field.hint && `${id}-hint`">
+			{{ field.label }}
+		</NcCheckboxRadioSwitch>
+		<p v-if="field.hint" :id="`${id}-hint`">
+			{{ field.hint }}
+		</p>
+	</div>
 
 	<PhotoField
 		v-else-if="field.type === 'photo'"
@@ -81,6 +86,9 @@
 					{{ field.title(row) }}
 				</NcButton>
 				<template v-if="field.type === 'rows' && isOpen(row)">
+					<p v-if="field.note?.(row)">
+						{{ field.note(row) }}
+					</p>
 					<FormField
 						v-for="child in field.fields"
 						:key="child.key"
@@ -97,13 +105,22 @@
 					:errors="errors" />
 			</div>
 			<NcButton
-				v-if="!field.title"
 				variant="tertiary"
 				:disabled="index === 0"
 				:aria-label="`${field.label}: Eintrag ${index + 1} nach oben`"
-				@click="move(index)">
+				@click="move(index, index - 1, $event)">
 				<template #icon>
 					<NcIconSvgWrapper :path="mdiArrowUp" />
+				</template>
+			</NcButton>
+			<NcButton
+				v-if="field.title"
+				variant="tertiary"
+				:disabled="index === value.length - 1"
+				:aria-label="`${field.label}: Eintrag ${index + 1} nach unten`"
+				@click="move(index, index + 1, $event)">
+				<template #icon>
+					<NcIconSvgWrapper :path="mdiArrowDown" />
 				</template>
 			</NcButton>
 			<NcButton
@@ -132,8 +149,8 @@
 </template>
 
 <script setup>
-import { mdiAlertCircleOutline, mdiArrowUp, mdiChevronDown, mdiChevronRight, mdiDeleteOutline } from '@mdi/js'
-import { computed, ref, toRaw, useId } from 'vue'
+import { mdiAlertCircleOutline, mdiArrowDown, mdiArrowUp, mdiChevronDown, mdiChevronRight, mdiDeleteOutline } from '@mdi/js'
+import { computed, nextTick, ref, toRaw, useId } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
@@ -178,13 +195,17 @@ function add() {
 }
 
 /**
- * Tauscht einen Eintrag mit dem davor.
+ * Verschiebt einen Eintrag. Der Knopf behält den Fokus, damit man mehrmals drücken kann.
  *
- * @param {number} index Position des Eintrags
+ * @param {number} from bisherige Position
+ * @param {number} to neue Position
+ * @param {MouseEvent} event Klick auf den Knopf
  */
-function move(index) {
-	const [row] = value.value.splice(index, 1)
-	value.value.splice(index - 1, 0, row)
+async function move(from, to, { currentTarget }) {
+	const [row] = value.value.splice(from, 1)
+	value.value.splice(to, 0, row)
+	await nextTick()
+	currentTarget.focus()
 }
 </script>
 

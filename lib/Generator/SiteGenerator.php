@@ -41,7 +41,7 @@ final class SiteGenerator {
 			'site' => $site,
 			'assets' => $assets,
 			'css' => $assets->add('style-', $css, 'css'),
-			'js' => $assets->add('seite-', self::read('seite.js'), 'js'),
+			'js' => $assets->add('seite-', self::read('seite.js') . self::read('ergaenzung.js'), 'js'),
 			'counter' => $site->countVisits ? $assets->add('zaehler-', self::read('zaehler.js'), 'js') : null,
 			'icon' => $icon === null ? null : $assets->add('bilder/symbol-', $icon, 'png'),
 			'touchIcon' => $touchIcon === null ? null : $assets->add('bilder/symbol-', $touchIcon, 'png'),
@@ -60,15 +60,13 @@ final class SiteGenerator {
 	}
 
 	/**
-	 * Große Veranstaltungen der Reihe nach. Jede bleibt bis zum Ende ihres Tages stehen.
+	 * Große Veranstaltungen in der eingestellten Reihenfolge. Jede bleibt bis zum Ende ihres Tages stehen.
 	 *
 	 * @param list<Highlight> $highlights
 	 * @return list<Highlight>
 	 */
 	private function upcomingHighlights(array $highlights, DateTimeImmutable $now): array {
-		$highlights = array_filter($highlights, static fn (Highlight $highlight): bool => GermanDate::local($highlight->start)->modify('tomorrow') > $now);
-		usort($highlights, static fn (Highlight $a, Highlight $b): int => $a->start <=> $b->start);
-		return $highlights;
+		return array_values(array_filter($highlights, static fn (Highlight $highlight): bool => GermanDate::local($highlight->start)->modify('tomorrow') > $now));
 	}
 
 	/**

@@ -9,7 +9,7 @@ test('Mehrere große Veranstaltungen anlegen und Texte formatieren', async ({ br
 	const text = page.getByLabel('Text', { exact: true })
 	const blocks = preview(page).locator('.highlight__text')
 
-	await test.step('zwei Veranstaltungen, nach Datum sortiert', async () => {
+	await test.step('zwei Veranstaltungen, Reihenfolge ändern', async () => {
 		await section(page, 'Große Veranstaltungen')
 		for (const [title, date] of [['Herbstkonzert', '2090-10-01'], ['Sommerfest', '2090-07-01']]) {
 			await page.getByRole('button', { name: 'Veranstaltung hinzufügen' }).click()
@@ -17,8 +17,34 @@ test('Mehrere große Veranstaltungen anlegen und Texte formatieren', async ({ br
 			await page.getByLabel('Datum').fill(date)
 		}
 		await saved(page)
+		await expect(blocks.locator('h2')).toHaveText(['Herbstkonzert', 'Sommerfest'])
+		const up = page.getByRole('button', { name: 'Veranstaltungen: Eintrag 2 nach oben' })
+		await up.click()
+		await expect(blocks.locator('h2')).toHaveText(['Sommerfest', 'Herbstkonzert'])
+		await page.getByRole('button', { name: 'Veranstaltungen: Eintrag 1 nach unten' }).click()
+		await expect(blocks.locator('h2')).toHaveText(['Herbstkonzert', 'Sommerfest'])
+		await up.click()
 		await expect(blocks.locator('h2')).toHaveText(['Sommerfest', 'Herbstkonzert'])
 		await expect(page.getByLabel('Titel')).toHaveCount(1)
+	})
+
+	await test.step('Karussell', async () => {
+		const carousel = preview(page).locator('.veranstaltungen')
+		await expect(carousel).toHaveCount(0)
+		await page.getByText('Als Karussell zeigen').click()
+		await expect(carousel.getByText('1 von 2')).toBeVisible()
+		await carousel.getByRole('button', { name: 'Nächste Veranstaltung' }).click()
+		await expect(carousel.getByText('2 von 2')).toBeVisible()
+	})
+
+	await test.step('abgelaufen heißt ausgeblendet, nicht gelöscht', async () => {
+		const date = page.getByLabel('Datum')
+		await date.fill('2020-07-01')
+		await expect(page.getByRole('button', { name: 'Sommerfest, 1.7.2020, abgelaufen' })).toBeVisible()
+		await expect(page.getByText('Abgelaufen und deshalb nicht mehr auf der Webseite')).toBeVisible()
+		await expect(blocks.locator('h2')).toHaveText(['Herbstkonzert'])
+		await date.fill('2090-07-01')
+		await expect(blocks.locator('h2')).toHaveText(['Sommerfest', 'Herbstkonzert'])
 	})
 
 	await test.step('formatieren mit Knöpfen', async () => {
@@ -72,7 +98,7 @@ test('Mehrere große Veranstaltungen anlegen und Texte formatieren', async ({ br
 		await expect(page.getByLabel('Titel')).toHaveCount(0)
 		await page.getByRole('button', { name: 'Sommerfest, 1.7.2090' }).click()
 		await expect(text).toContainText('schöner')
-		await page.getByRole('button', { name: 'Veranstaltungen: Eintrag 1 entfernen' }).click()
+		await page.getByRole('button', { name: 'Veranstaltungen: Eintrag 2 entfernen' }).click()
 		await expect(page.getByLabel('Titel')).toHaveValue('Sommerfest')
 		await saved(page)
 		await expect(blocks.locator('h2')).toHaveText(['Sommerfest'])
