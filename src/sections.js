@@ -142,7 +142,7 @@ export const sections = [
 	{
 		id: 'news',
 		icon: mdiNewspaperVariantOutline,
-		name: 'Neues',
+		name: 'Neues (Social Media)',
 		anchor: 'neues',
 		note: 'Beiträge kommen alle vier Stunden von selbst aus den Netzwerken. Beiträge ohne Bild erscheinen nicht. Ausblenden und Anheften gilt auf der Webseite, sobald du veröffentlichst.',
 		fields: [

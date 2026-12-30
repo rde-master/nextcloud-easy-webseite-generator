@@ -21,7 +21,8 @@ class WebClient {
 	 * @throws SourceException
 	 */
 	public function get(string $url, int $maxBytes, array $query = [], #[\SensitiveParameter] string $token = ''): array {
-		return $this->request('GET', $url, $maxBytes, ['query' => $query] + ($token === '' ? [] : ['headers' => ['Authorization' => "Bearer $token"]]));
+		// Auch eine leere Angabe würde die Parameter in der Adresse löschen, bei Bildern von Meta also die Signatur
+		return $this->request('GET', $url, $maxBytes, ($query === [] ? [] : ['query' => $query]) + ($token === '' ? [] : ['headers' => ['Authorization' => "Bearer $token"]]));
 	}
 
 	/**

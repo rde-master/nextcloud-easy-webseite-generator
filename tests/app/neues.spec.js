@@ -7,7 +7,7 @@ test('Beiträge sehen, ausblenden, anheften und veröffentlichen', async ({ brow
 	await section(page, 'Allgemein')
 	await page.getByLabel('Vereinsname').fill('Musterverein')
 	await saved(page)
-	await section(page, 'Neues')
+	await section(page, 'Neues (Social Media)')
 	const tiles = preview(page).locator('#neues .beitrag')
 	await expect(tiles).toHaveCount(3)
 	await expect(page.getByText('Instagram und Facebook')).toBeVisible()
