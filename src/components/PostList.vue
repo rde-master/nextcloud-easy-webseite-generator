@@ -12,16 +12,13 @@
 		<p class="hidden-visually" role="status">
 			{{ message }}
 		</p>
-		<div
-			class="posts"
-			@dragover="hover"
-			@drop.prevent="drop">
-			<template v-for="group in groups" :key="group.id">
-				<div v-if="group.id === 'older'" class="posts__line" :data-post="group.posts[0]?.id">
+		<div class="areas" @dragover="hover" @drop.prevent="drop">
+			<section v-for="group in groups" :key="group.id" :class="`areas__${group.id}`">
+				<div v-if="group.id === 'older'" class="areas__line" :data-post="group.posts[0]?.id">
 					<h3>Ältere Beiträge</h3>
 					<p>{{ olderNote }}</p>
 				</div>
-				<ul class="wall" :aria-label="group.label">
+				<ul :class="group.id" :aria-label="group.label">
 					<PostTile
 						v-for="post in group.posts"
 						:key="post.id"
@@ -35,7 +32,7 @@
 						draggable="true"
 						@dragstart="start(post, $event)"
 						@dragend="dragged = target = null">
-						<NcActions :aria-label="`Beitrag bearbeiten: ${post.title}`" variant="tertiary">
+						<NcActions :aria-label="`Beitrag bearbeiten: ${post.title}`" variant="tertiary" size="small">
 							<NcActionButton closeAfterClick :disabled="post === visible[0]" @click="step(post, -1)">
 								<template #icon>
 									<NcIconSvgWrapper :path="mdiArrowLeft" />
@@ -75,12 +72,12 @@
 						</NcActions>
 					</PostTile>
 				</ul>
-			</template>
+			</section>
 		</div>
 
 		<template v-if="hiddenPosts.length > 0">
 			<h2>Ausgeblendet</h2>
-			<ul class="wall wall--hidden" aria-label="Ausgeblendete Beiträge">
+			<ul class="older older--hidden" aria-label="Ausgeblendete Beiträge">
 				<PostTile
 					v-for="post in hiddenPosts"
 					:key="post.id"
@@ -89,6 +86,7 @@
 					:accent="accent">
 					<NcButton
 						variant="tertiary"
+						size="small"
 						:aria-label="`Wieder zeigen: ${post.title}`"
 						title="Wieder zeigen"
 						@click="hidden = hidden.filter((id) => !post.ids.includes(id))">
@@ -219,8 +217,18 @@ function drop() {
 .posts > :deep(button) { align-self: flex-start; }
 .posts h2, .posts h3 { margin: 0; font-size: 18px; font-weight: bold; }
 .posts p { color: var(--color-text-maxcontrast); }
-.posts__line { padding-top: 12px; border-top: 3px solid var(--color-border-dark); }
-/* Raster wie .wand in site/style.css */
-.wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(130px, 22%), 1fr)); grid-auto-flow: dense; gap: 12px; }
-.wall--hidden :deep(.tile__image) { opacity: .5; }
+/* Bei genug Platz stehen die älteren daneben, dann ist beim Ziehen alles zu sehen */
+.posts { container-type: inline-size; }
+.areas { display: grid; gap: 16px; }
+.areas__older { padding-top: 12px; border-top: 3px solid var(--color-border-dark); }
+.areas__line { margin-bottom: 12px; }
+@container (min-width: 760px) {
+	.areas { grid-template-columns: 440px minmax(0, 1fr); gap: 20px; }
+	.areas__older { padding: 0; padding-inline-start: 20px; border-top: 0; border-inline-start: 3px solid var(--color-border-dark); }
+}
+/* Vier Spalten wie .wand in site/style.css am Computer, nur kleiner */
+.wall, .older { display: grid; grid-auto-flow: dense; gap: 8px; }
+.wall { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 440px; }
+.older { grid-template-columns: repeat(auto-fill, minmax(90px, 104px)); }
+.older--hidden :deep(.tile__image) { opacity: .5; }
 </style>
