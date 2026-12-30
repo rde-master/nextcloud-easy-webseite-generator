@@ -107,7 +107,7 @@ Felder je Bereich:
 | Allgemein | Vereinsname, Logo, Favicon, Akzentfarbe, Kurzbeschreibung für Suchmaschinen |
 | Startbild | Bild, Bildausschnitt, Bildbeschreibung |
 | Willkommen | Überschrift, Text |
-| Große Veranstaltungen | bis zu 20, je: an/aus, Bild, Datum und Uhrzeit, Titel, Text, Ort, Knopftext, Link. Verschwindet nach dem Termin von selbst. |
+| Große Veranstaltungen | bis zu 20, je: an/aus, Bild, Datum und Uhrzeit, Titel, Text, Ort, Knopftext, Link. Reihenfolge änderbar, Anzeige untereinander oder als Karussell. Nach dem Termin auf der Webseite ausgeblendet, in der App bleibt sie erhalten. |
 | Termine | nur Anzeige und Hinweis, dass sie im Kalender gepflegt werden |
 | Neues | Netzwerke an/aus, einzelne Beiträge ausblenden, Beitrag oben anheften |
 | Orchester | Bild, Text, Probenzeiten, Repertoire (Liste), Besetzung (Liste), Fotogalerie |
@@ -808,7 +808,7 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - [x] Schritt 3: Ablage, Prüfung, frühere Stände, Schutz des Zielordners, Release 0.4.0
 - [x] Schritt 4: Termine, Fotoordner, Dokumente, stündlicher Lauf, Statusseite, Release 0.5.0. Störungsmail folgt in Schritt 5
 - [x] Schritt 5: YouTube, Instagram, Facebook, doppelte Beiträge, Störungsmail, Release 0.6.0. Instagram und Facebook sind nur mit nachgestellten Antworten geprüft, bis der Nutzer die Meta-App angelegt hat
-- [ ] Schritt 6: App läuft auf der Testinstanz. Auf Wunsch des Nutzers Einstellungen in der App, eigene Symbole, Import und Export der Inhalte, Release 0.7.0. Besucherstatistik, Release 0.8.0. Favicon, Release 0.9.0. Mehrere große Veranstaltungen und Texteditor, Release 0.10.0
+- [ ] Schritt 6: App läuft auf der Testinstanz. Auf Wunsch des Nutzers Einstellungen in der App, eigene Symbole, Import und Export der Inhalte, Release 0.7.0. Besucherstatistik, Release 0.8.0. Favicon, Release 0.9.0. Mehrere große Veranstaltungen und Texteditor, Release 0.10.0. Veranstaltungen als Karussell und Fotos in groß, Release 0.11.0
 - [ ] Schritt 7
 
 ### Entscheidungen
@@ -841,6 +841,8 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - 2026-12-29: Favicon (Wunsch des Nutzers): ein Bild aus dem Fotoordner, daraus entstehen ein durchsichtiges PNG für den Browser-Tab und eines mit weißem Rand für den Startbildschirm. Ohne Auswahl gibt es keines, das Logo wird nicht von selbst verwendet, weil breite Logos so klein unlesbar sind.
 - 2026-12-29: Mehrere große Veranstaltungen (Wunsch des Nutzers): Jede ist ein eigener Block im freigegebenen Aussehen, nach Datum sortiert. Die bisherige einzelne Veranstaltung wird beim Laden übernommen.
 - 2026-12-29: Editor mit Formatknöpfen für die großen Textfelder (Wunsch des Nutzers), dazu eine Ansicht für den HTML-Code. Er nutzt Tiptap (MIT), weil ein eigener Editor beim Einfügen aus Word unzuverlässig wäre. Gespeichert wird HTML, `lib/Generator/RichText.php` baut es bei jedem Speichern und Erzeugen aus erlaubten Elementen neu auf. Ältere Texte in Markdown werden beim Laden umgewandelt.
+- 2026-12-30: Große Veranstaltungen wahlweise als Karussell, Reihenfolge von Hand (Wunsch des Nutzers, ersetzt die Sortierung nach Datum). Es blättert nicht von selbst weiter. „Abgelaufen“ ergibt sich aus dem Datum, der Schalter bleibt unverändert: Mit einem neuen Datum erscheint die Veranstaltung wieder.
+- 2026-12-30: Fotos der Galerien von Orchester und Schülern öffnen sich beim Anklicken groß, mit Pfeilen, Tasten und Wischen (Wunsch des Nutzers). Skript und Stil dafür stehen in `site/ergaenzung.js` und `site/ergaenzung.css`, das freigegebene Design bleibt unverändert. Ohne JavaScript bleiben die Galerien wie bisher.
 - 2026-12-29: Lizenz AGPL-3.0-or-later, vom Nutzer bestätigt.
 - 2026-12-29: Repo unter dem GitHub-Konto `rde-master`, vom Nutzer bestätigt.
 

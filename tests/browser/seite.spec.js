@@ -127,3 +127,85 @@ for (const width of [390, 1280]) {
 		await context.close()
 	})
 }
+
+test('große Veranstaltungen lassen sich durchblättern', async ({ page }) => {
+	await page.goto('/beispiel/')
+	const carousel = page.locator('.veranstaltungen')
+	const state = carousel.locator('.veranstaltungen__stand')
+	const next = carousel.getByRole('button', { name: 'Nächste Veranstaltung' })
+	await expect(carousel.locator('h2')).toHaveText(['Großes Frühlingskonzert', 'Sommerfest am Probenraum', 'Weihnachtskonzert'])
+	await expect(state).toHaveText('1 von 3')
+	await next.click()
+	await expect(state).toHaveText('2 von 3')
+	await expect(carousel.getByRole('heading', { name: 'Sommerfest' })).toBeInViewport()
+	await expect(carousel.getByRole('heading', { name: 'Frühlingskonzert' })).not.toBeInViewport()
+	await next.click()
+	await expect(state).toHaveText('3 von 3')
+	await next.click()
+	await expect(state).toHaveText('1 von 3')
+	await carousel.getByRole('button', { name: 'Vorherige Veranstaltung' }).click()
+	await expect(state).toHaveText('3 von 3')
+})
+
+for (const width of [390, 1280]) {
+	test(`Fotos öffnen sich groß und lassen sich durchblättern bei ${width} px`, async ({ browser }) => {
+		const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce' })
+		const page = await context.newPage()
+		const problems = []
+		page.on('console', (message) => message.type() === 'error' && !message.text().includes('404') && problems.push(message.text()))
+		page.on('pageerror', (error) => problems.push(error.message))
+		await page.goto('/beispiel/')
+		const dialog = page.getByRole('dialog')
+		const large = dialog.getByRole('img')
+		const second = page.locator('.galerie').getByRole('button', { name: 'Foto 2 groß zeigen' })
+		const small = await second.locator('img').boundingBox()
+
+		await second.focus()
+		await page.keyboard.press('Enter')
+		await expect(dialog).toBeVisible()
+		await expect(large).toHaveAttribute('alt', 'Beispielfoto 2')
+		await expect(dialog.getByText('2 von 5')).toBeVisible()
+		await expect.poll(async () => (await large.boundingBox()).width).toBeGreaterThan(small.width * 1.5)
+		const box = await large.boundingBox()
+		expect(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= 800).toBe(true)
+		expect(Math.abs(box.width / box.height - 1.5)).toBeLessThan(0.02)
+
+		await dialog.getByRole('button', { name: 'Nächstes Foto' }).click()
+		await expect(large).toHaveAttribute('alt', 'Beispielfoto 3')
+		await page.keyboard.press('ArrowLeft')
+		await page.keyboard.press('ArrowLeft')
+		await page.keyboard.press('ArrowLeft')
+		await expect(dialog.getByText('5 von 5')).toBeVisible()
+		const { violations } = await new AxeBuilder({ page }).include('.lichtbild').analyze()
+		expect(violations.map(({ id }) => id)).toEqual([])
+
+		await page.keyboard.press('Escape')
+		await expect(dialog).toBeHidden()
+		await expect(second).toBeFocused()
+
+		// Die Schüler haben ihre eigene Galerie, ein Klick neben das Foto schließt
+		await page.locator('.fotos button').last().click()
+		await expect(dialog.getByText('4 von 4')).toBeVisible()
+		await page.mouse.click(5, 300)
+		await expect(dialog).toBeHidden()
+		expect(problems).toEqual([])
+		await context.close()
+	})
+}
+
+test('Wischen blättert im großen Foto', async ({ page }) => {
+	await page.goto('/beispiel/')
+	await page.locator('.galerie button').first().click()
+	const dialog = page.getByRole('dialog')
+	const swipe = (from, to) => dialog.evaluate((element, [from, to]) => {
+		const fire = (type, key, x) => element.dispatchEvent(Object.assign(new Event(type), { [key]: [{ clientX: x, clientY: 300 }] }))
+		fire('touchstart', 'touches', from)
+		fire('touchend', 'changedTouches', to)
+	}, [from, to])
+	await swipe(300, 100)
+	await expect(dialog.getByText('2 von 5')).toBeVisible()
+	await swipe(100, 120)
+	await expect(dialog.getByText('2 von 5')).toBeVisible()
+	await swipe(100, 300)
+	await expect(dialog.getByText('1 von 5')).toBeVisible()
+})

@@ -25,6 +25,13 @@ import {
  * Prüfung und Grenzen liegen auf dem Server in lib/Content/ContentSchema.php.
  */
 const WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']
+
+/**
+ * @param {string} date Datum als JJJJ-MM-TT oder leer
+ * @return {boolean} ob der Tag in Deutschland vorbei ist, wie in lib/Generator/SiteGenerator.php
+ */
+export const isPast = (date) => date !== '' && date < new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' })
+
 const TARGET = 'E-Mail-Adresse oder Adresse mit https://'
 
 const rehearsals = {
@@ -81,15 +88,20 @@ export const sections = [
 		icon: mdiPartyPopper,
 		name: 'Große Veranstaltungen',
 		anchor: 'start',
-		note: 'Erscheinen nach Datum sortiert, sobald Titel und Datum eingetragen sind. Jede verschwindet nach ihrem Termin von selbst.',
+		note: 'Erscheinen in dieser Reihenfolge, sobald Titel und Datum eingetragen sind. Am Tag nach dem Termin wird eine Veranstaltung auf der Webseite von selbst ausgeblendet. Hier bleibt sie erhalten.',
 		fields: [{
+			key: 'carousel',
+			type: 'toggle',
+			label: 'Als Karussell zeigen',
+			hint: 'Ab zwei Veranstaltungen steht immer nur eine da, zum Weiterblättern. Sonst stehen alle untereinander.',
+		}, {
 			key: 'items',
 			type: 'rows',
 			label: 'Veranstaltungen',
 			add: 'Veranstaltung hinzufügen',
 			max: 20,
 			/**
-			 * Einträge lassen sich zuklappen, die Webseite sortiert sie selbst
+			 * Einträge lassen sich zuklappen
 			 *
 			 * @param {{title: string, date: string, enabled: boolean}} row Eintrag
 			 * @return {string} Beschriftung
@@ -97,8 +109,13 @@ export const sections = [
 			title: ({ title, date, enabled }) => [
 				title.trim() || 'Neue Veranstaltung',
 				date && new Date(`${date}T00:00`).toLocaleDateString('de-DE'),
-				!enabled && 'ausgeblendet',
+				!enabled ? 'ausgeblendet' : isPast(date) && 'abgelaufen',
 			].filter(Boolean).join(', '),
+			/**
+			 * @param {{date: string}} row Eintrag
+			 * @return {string|false} Hinweis im aufgeklappten Eintrag
+			 */
+			note: ({ date }) => isPast(date) && 'Abgelaufen und deshalb nicht mehr auf der Webseite. Mit einem neuen Datum erscheint sie wieder.',
 			empty: { enabled: true, photo: 0, title: '', date: '', time: '19:00', text: '', location: '', buttonLabel: '', buttonTarget: '' },
 			fields: [
 				{ key: 'enabled', type: 'toggle', label: 'Auf der Webseite zeigen' },

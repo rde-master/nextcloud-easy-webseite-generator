@@ -61,6 +61,7 @@ final class SiteDataMapper {
 			welcomeTitle: $c->welcome->title,
 			welcomeText: $c->welcome->text,
 			highlights: $highlights,
+			highlightCarousel: $c->highlight->carousel,
 			events: $sources->events,
 			posts: $sources->posts(
 				array_values(array_filter(['instagram', 'facebook', 'youtube'], static fn (string $network): bool => $c->news->$network)),

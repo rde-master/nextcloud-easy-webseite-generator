@@ -25,6 +25,7 @@ final class ContentSchema {
 		'hero' => ['photo' => self::PHOTO, 'focusX' => ['int', 0, 100, 50], 'focusY' => ['int', 0, 100, 50]],
 		'welcome' => ['title' => ['line', 120], 'text' => ['html', 5000]],
 		'highlight' => [
+			'carousel' => ['bool'],
 			'items' => ['rows', 20, [
 				'enabled' => ['bool'], 'photo' => self::PHOTO, 'title' => ['line', 160], 'date' => ['date'], 'time' => ['time', '19:00'],
 				'text' => ['html', 5000], 'location' => ['line', 200], 'buttonLabel' => ['line', 60], 'buttonTarget' => ['link'],

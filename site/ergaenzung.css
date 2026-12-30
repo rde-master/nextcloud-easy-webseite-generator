@@ -6,3 +6,31 @@ ul.liste{list-style:disc}
 ol.liste{list-style:decimal}
 .schnupper__text p a,.schnupper__text .liste a,.fuss .klappe__innen a{color:#FFF}
 .willkommen--ohne-bild{margin-top:24px}
+
+/* Große Veranstaltungen als Karussell */
+.veranstaltungen{min-width:0}
+.veranstaltungen__reihe{position:relative;display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:16px}
+.veranstaltungen__reihe>.highlight{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.veranstaltungen__leiste{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px}
+.veranstaltungen__stand{min-width:80px;text-align:center;font-weight:600}
+
+/* Fotos in groß */
+.foto{display:block;width:100%;min-width:0;padding:0;border:0;border-radius:10px;background:none;color:inherit;font:inherit;cursor:zoom-in}
+html:has(.lichtbild[open]){overflow:hidden}
+.lichtbild{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:72px 84px 24px;background:rgba(20,22,21,.96);color:#FFF}
+.lichtbild[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.lichtbild::backdrop{background:none}
+.lichtbild__bild{flex:0 1 auto;min-height:0;max-width:100%;object-fit:contain;border-radius:8px}
+.lichtbild__text,.lichtbild__stand{flex:none;max-width:800px;text-align:center}
+.lichtbild__text:empty{display:none}
+.lichtbild__stand{font-size:16px}
+.lichtbild .pfeil{position:absolute;background:#FFF}
+.lichtbild .pfeil[hidden]{display:none}
+.lichtbild :focus-visible{outline-color:#FFF}
+.lichtbild__zurueck{left:20px;top:calc(50% - 23px)}
+.lichtbild__weiter{right:20px;top:calc(50% - 23px)}
+.lichtbild__zu{right:20px;top:14px}
+@media (max-width:700px){
+  .lichtbild{padding:72px 12px 84px}
+  .lichtbild__zurueck,.lichtbild__weiter{top:auto;bottom:20px}
+}

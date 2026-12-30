@@ -53,7 +53,14 @@ final class Musterverein {
 				'Stadthalle Musterstadt',
 				$image('veranstaltung', 1000, 800, 'Plakat zum Frühlingskonzert'),
 				new Link('Karten bestellen', 'https://example.org/karten'),
-			)],
+			), new Highlight(
+				'Sommerfest am Probenraum',
+				new DateTimeImmutable('2027-07-10 15:00 Europe/Berlin'),
+				'Kaffee, Kuchen und Musik für die ganze Familie.',
+				'Marktplatz Musterstadt',
+				$image('sommerfest', 1000, 800, 'Plakat zum Sommerfest'),
+			), new Highlight('Weihnachtskonzert', new DateTimeImmutable('2027-12-11 17:00 Europe/Berlin'))],
+			highlightCarousel: true,
 			events: [
 				new Event('Tag der offenen Tür', new DateTimeImmutable('2027-05-08 Europe/Berlin'), new DateTimeImmutable('2027-05-09 Europe/Berlin'), true, 'Probenraum'),
 				new Event('Probenwochenende', new DateTimeImmutable('2027-06-11 17:00 Europe/Berlin'), new DateTimeImmutable('2027-06-13 15:00 Europe/Berlin'), location: 'Jugendherberge'),

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use OCA\EasyWebseiteGenerator\Generator\GermanDate;
 use OCA\EasyWebseiteGenerator\Generator\Html;
 use OCA\EasyWebseiteGenerator\Generator\RichText;
 
@@ -26,7 +25,7 @@ use OCA\EasyWebseiteGenerator\Generator\RichText;
 $e = Html::escape(...);
 
 // Eigener Gültigkeitsbereich, damit sich die Vorlagen keine Variablen überschreiben
-$renderSection = static function (string $id) use ($site, $assets, $events, $posts, $networks, $scale, $e): string {
+$renderSection = static function (string $id) use ($site, $assets, $highlights, $events, $posts, $networks, $scale, $e): string {
 	ob_start();
 	require __DIR__ . "/$id.php";
 	return trim((string)ob_get_clean());
@@ -85,25 +84,8 @@ $legal = array_filter(['Impressum' => $site->imprint, 'Datenschutz' => $site->pr
       </div>
     </section>
 
-<?php foreach ($highlights as $highlight) { ?>
-    <section class="karte highlight rein">
-<?php if ($highlight->image !== null) { ?>
-      <div class="highlight__bild"><?= $assets->image($highlight->image, '(min-width: 720px) 370px, 100vw') ?></div>
-<?php } ?>
-      <div class="highlight__text">
-        <p class="highlight__zeit"><?= $e(GermanDate::long($highlight->start)) ?></p>
-        <h2><?= $e($highlight->title) ?></h2>
-        <?= RichText::toHtml($highlight->text) ?>
+<?= $renderSection('veranstaltungen') ?>
 
-<?php if ($highlight->location !== '') { ?>
-        <p class="leise"><?= $e($highlight->location) ?></p>
-<?php } ?>
-<?php if ($highlight->button !== null && ($url = Html::safeUrl($highlight->button->target)) !== null) { ?>
-        <a class="knopf" href="<?= $e($url) ?>"><?= $e($highlight->button->label) ?></a>
-<?php } ?>
-      </div>
-    </section>
-<?php } ?>
 
 <?= implode("\n\n", array_column($sections, 'html')) ?>
 
