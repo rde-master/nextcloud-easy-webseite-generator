@@ -68,6 +68,9 @@ test('Beiträge sehen, ausblenden, anheften und veröffentlichen', async ({ brow
 	await page.getByRole('button', { name: 'Vorschau ausblenden' }).click()
 	await expect(page.locator('iframe[name=easywebseite-vorschau]')).toHaveCount(0)
 	expect(await width()).toBeGreaterThan(before * 1.5)
+	// Alle Beiträge auf beiden Seiten der Linie passen gleichzeitig ins Bild
+	await page.locator('.areas').scrollIntoViewIfNeeded()
+	expect((await page.locator('.areas').boundingBox()).height).toBeLessThan(600)
 	await page.reload()
 	await page.getByRole('button', { name: 'Vorschau einblenden' }).click()
 	await expect(preview(page).locator('#neues')).toBeAttached()
