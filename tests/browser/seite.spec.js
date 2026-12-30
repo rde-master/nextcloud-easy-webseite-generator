@@ -106,6 +106,7 @@ test('YouTube wird erst nach dem Klick geladen', async ({ page }) => {
 	expect(requests).toEqual([])
 	await video.click()
 	await expect(page.locator('.beitrag iframe')).toBeVisible()
+	await expect(page.locator('.beitrag:has(iframe) .beitrag__titel')).toHaveText('Beispielvideo 2')
 	await expect.poll(() => requests).toEqual(['https://www.youtube-nocookie.com/embed/Beispiel002?autoplay=1'])
 })
 

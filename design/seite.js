@@ -17,7 +17,6 @@ for (const bereich of document.querySelectorAll('.neues')) {
   const wand = bereich.querySelector('.wand');
   const beitraege = [...wand.querySelectorAll('.beitrag')];
   const knoepfe = [...bereich.querySelectorAll('.filter button')];
-  const namen = { instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube' };
 
   const zeige = (filter, animiert) => {
     wand.dataset.filter = filter;
@@ -28,7 +27,6 @@ for (const bereich of document.querySelectorAll('.neues')) {
       // "Alle" zeigt nur die ersten acht, ein Netzwerkfilter zeigt alles aus diesem Netzwerk
       b.hidden = filter === 'alle' ? !b.hasAttribute('data-start') : !netze.includes(filter);
       if (!b.hidden) b.style.setProperty('--nr', nr++);
-      b.querySelector('.beitrag__netz').textContent = namen[filter === 'alle' ? netze[0] : filter];
     }
     wand.classList.remove('wechsel');
     if (animiert) { void wand.offsetWidth; wand.classList.add('wechsel'); }
@@ -42,11 +40,12 @@ for (const bereich of document.querySelectorAll('.neues')) {
     if (!video || !/^[\w-]{11}$/.test(video.dataset.video)) return;
     const rahmen = document.createElement('iframe');
     rahmen.src = `https://www.youtube-nocookie.com/embed/${video.dataset.video}?autoplay=1`;
-    rahmen.title = video.getAttribute('aria-label');
+    rahmen.title = video.querySelector('.beitrag__titel').textContent;
     rahmen.allow = 'autoplay; encrypted-media; fullscreen';
     const huelle = document.createElement('div');
     huelle.className = 'beitrag beitrag--video';
-    huelle.append(rahmen);
+    video.querySelector('.beitrag__bild').replaceChildren(rahmen);
+    huelle.append(...video.children);
     video.replaceWith(huelle);
     rahmen.focus();
   });

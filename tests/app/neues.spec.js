@@ -29,10 +29,12 @@ test('Beiträge sehen, ausblenden, anheften und veröffentlichen', async ({ brow
 	await expect(wall).toHaveCount(8)
 	await expect(older).toHaveCount(2)
 	await expect(online).toHaveCount(10)
-	await expect(page.getByText('Instagram und Facebook')).toBeVisible()
+	for (const network of ['Instagram', 'Facebook']) {
+		await expect(tile('Rückblick & Dank').getByRole('img', { name: network })).toBeVisible()
+	}
 	for (const post of await page.locator('.tile').all()) {
 		await post.scrollIntoViewIfNeeded() // Bilder laden erst, wenn sie zu sehen sind
-		await expect(post.locator('img')).toBeVisible()
+		await expect(post.locator('img').first()).toBeVisible()
 	}
 
 	// Ziehen über die Linie, in beide Richtungen
@@ -52,7 +54,7 @@ test('Beiträge sehen, ausblenden, anheften und veröffentlichen', async ({ brow
 	await expect(older.first()).toHaveAttribute('title', 'Älterer Beitrag 37')
 	await menu('Nur auf Instagram', 'Oben anheften')
 	await saved(page)
-	await expect(online.first().locator('img')).toHaveAttribute('alt', 'Nur auf Instagram')
+	await expect(online.first().locator('.beitrag__titel')).toHaveText('Nur auf Instagram')
 
 	await menu('Rückblick & Dank', 'Ausblenden')
 	await expect(page.getByRole('button', { name: 'Wieder zeigen: Rückblick & Dank' })).toBeVisible()

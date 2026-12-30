@@ -107,7 +107,7 @@ class SiteGeneratorTest extends TestCase {
 			highlights: [new Highlight($bad, $start, $bad, $bad, $image, $link, 'javascript:alert(1)')],
 			events: [new Event($bad, $start, $start, location: $bad)],
 			posts: [
-				new Post(['instagram'], $bad, $image, 'https://example.org/"><script>'),
+				new Post(['instagram'], $bad, $image, 'https://example.org/"><script>', time: $start, excerpt: $bad),
 				new Post(['facebook'], 'boese', $image, 'javascript:alert(1)'),
 				new Post(['youtube'], 'boese', $image, videoId: $bad),
 				new Post([$bad], 'boese', $image, 'https://example.org'),

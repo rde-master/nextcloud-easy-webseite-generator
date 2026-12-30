@@ -29,15 +29,15 @@ final class SocialTest extends TestCase {
 	/** @var array<string, string> */
 	private array $stored = [];
 
-	private const FEED = '<?xml version="1.0"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns="http://www.w3.org/2005/Atom"><title>Kanal &amp; Verein</title>
-		<entry><yt:videoId>abc-DEF_123</yt:videoId><title>Konzert &lt;b&gt;</title><published>2026-12-01T10:00:00+00:00</published></entry>
+	private const FEED = '<?xml version="1.0"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom"><title>Kanal &amp; Verein</title>
+		<entry><yt:videoId>abc-DEF_123</yt:videoId><title>Konzert &lt;b&gt;</title><published>2026-12-01T10:00:00+00:00</published><media:group><media:description>Aus der Halle</media:description></media:group></entry>
 		<entry><yt:videoId>"onclick=</yt:videoId><title>kaputt</title><published>2026-12-01T10:00:00+00:00</published></entry></feed>';
 
 	public function testYoutube(): void {
 		$source = $this->source(YoutubeSource::class, ['youtube.com/feeds' => [200, self::FEED], 'maxresdefault' => [404, ''], 'hq720' => [200, PhonePhoto::jpeg(1, 60, 40)]]);
 		$result = $source->fetch([], static fn (): bool => false);
 		self::assertCount(1, $result->data);
-		self::assertSame(['abc-DEF_123', 'Konzert <b>', strtotime('2026-12-01T10:00:00Z')], [$result->data[0]['videoId'], $result->data[0]['text'], $result->data[0]['time']]);
+		self::assertSame(['abc-DEF_123', "Konzert <b>\nAus der Halle", strtotime('2026-12-01T10:00:00Z')], [$result->data[0]['videoId'], $result->data[0]['text'], $result->data[0]['time']]);
 		self::assertSame([60], array_keys($result->data[0]['files']));
 
 		$this->requests = [];

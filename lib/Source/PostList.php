@@ -11,10 +11,11 @@ use OCA\EasyWebseiteGenerator\Generator\GermanDate;
 /** Beiträge aller Netzwerke, zusammengefasst und nach den Wünschen der Redaktion gefiltert. */
 final class PostList {
 	private const MAX_TITLE = 110;
+	private const MAX_EXCERPT = 240;
 
 	/**
 	 * @param array<string, array<array-key, mixed>> $byNetwork
-	 * @return list<array{id: string, ids: list<string>, networks: non-empty-list<string>, title: string, time: int, item: array<string, mixed>}>
+	 * @return list<array{id: string, ids: list<string>, networks: non-empty-list<string>, title: string, excerpt: string, time: int, item: array<string, mixed>}>
 	 */
 	public static function all(array $byNetwork): array {
 		return self::build(PostMerger::merge($byNetwork));
@@ -26,7 +27,7 @@ final class PostList {
 	 * @param list<string> $hidden Kennungen ausgeblendeter Beiträge
 	 * @param string $pinned Kennung des Beitrags, der oben steht
 	 * @param list<string> $order Kennungen in der Reihenfolge der Redaktion, leer heißt neueste zuerst
-	 * @return list<array{id: string, ids: list<string>, networks: non-empty-list<string>, title: string, time: int, item: array<string, mixed>}>
+	 * @return list<array{id: string, ids: list<string>, networks: non-empty-list<string>, title: string, excerpt: string, time: int, item: array<string, mixed>}>
 	 */
 	public static function visible(array $byNetwork, array $networks, array $hidden, string $pinned, array $order = []): array {
 		$groups = [];
@@ -81,31 +82,46 @@ final class PostList {
 
 	/**
 	 * @param list<non-empty-array<string, array<string, mixed>>> $groups
-	 * @return list<array{id: string, ids: list<string>, networks: non-empty-list<string>, title: string, time: int, item: array<string, mixed>}>
+	 * @return list<array{id: string, ids: list<string>, networks: non-empty-list<string>, title: string, excerpt: string, time: int, item: array<string, mixed>}>
 	 */
 	private static function build(array $groups): array {
 		$posts = [];
 		foreach ($groups as $group) {
 			$ids = self::ids($group);
 			$item = $group[array_key_first($group)];
+			[$title, $excerpt] = self::texts($item['text'], $item['time']);
 			$posts[] = [
 				'id' => $ids[0], 'ids' => $ids, 'networks' => array_keys($group),
-				'title' => self::title($item['text'], $item['time']), 'time' => $item['time'], 'item' => $item,
+				'title' => $title, 'excerpt' => $excerpt, 'time' => $item['time'], 'item' => $item,
 			];
 		}
 		return $posts;
 	}
 
-	/** Erste Zeile des Beitrags, höchstens ein paar Wörter */
-	private static function title(string $text, int $time): string {
-		$line = trim(explode("\n", trim($text))[0]);
-		if (preg_match('/[\p{L}\p{N}]/u', $line) !== 1) {
+	/**
+	 * Erste Zeile als Titel, der Rest ohne Links und angehängte Schlagwörter als Auszug.
+	 *
+	 * @return array{string, string}
+	 */
+	private static function texts(string $text, int $time): array {
+		$lines = explode("\n", trim($text), 2);
+		$title = trim($lines[0]);
+		$rest = $lines[1] ?? '';
+		if (preg_match('/[\p{L}\p{N}]/u', $title) !== 1) {
 			$date = (new DateTimeImmutable("@$time"))->setTimezone(new DateTimeZone('Europe/Berlin'));
-			return 'Beitrag vom ' . $date->format('j. ') . GermanDate::month($date) . $date->format(' Y');
+			$title = 'Beitrag vom ' . $date->format('j. ') . GermanDate::month($date) . $date->format(' Y');
+		} elseif (mb_strlen($title) > self::MAX_TITLE) {
+			$short = self::shorten($title, self::MAX_TITLE);
+			$rest = '… ' . trim(mb_substr($title, mb_strlen($short))) . "\n$rest";
+			$title = "$short …";
 		}
-		if (mb_strlen($line) <= self::MAX_TITLE) {
-			return $line;
-		}
-		return (string)preg_replace('/\s+\S*\z/u', '', mb_substr($line, 0, self::MAX_TITLE)) . ' …';
+		$rest = (string)preg_replace(['~https?://\S+~u', '/\s+/u', '/(\s*#[\p{L}\p{N}_]+)+\s*\z/u'], ['', ' ', ''], $rest);
+		$rest = preg_match('/[\p{L}\p{N}]/u', $rest) === 1 ? trim($rest) : '';
+		return [$title, mb_strlen($rest) > self::MAX_EXCERPT ? self::shorten($rest, self::MAX_EXCERPT) . ' …' : $rest];
+	}
+
+	/** Kürzt am Ende eines Wortes. */
+	private static function shorten(string $text, int $length): string {
+		return (string)preg_replace('/\s+\S*\z/u', '', mb_substr($text, 0, $length));
 	}
 }

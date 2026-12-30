@@ -3,7 +3,7 @@
 		v-if="source"
 		class="thumb"
 		:src="source"
-		:alt="alt"
+		alt=""
 		draggable="false">
 	<span v-else ref="placeholder" class="thumb" />
 </template>
@@ -12,10 +12,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { sources, thumbnail } from '../sources.js'
 
-const props = defineProps({
-	path: { type: String, required: true },
-	alt: { type: String, default: '' },
-})
+const props = defineProps({ path: { type: String, required: true } })
 const placeholder = ref(null)
 const source = ref('')
 

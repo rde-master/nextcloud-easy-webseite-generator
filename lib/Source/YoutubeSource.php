@@ -47,6 +47,7 @@ class YoutubeSource extends SocialSource {
 		$path = new DOMXPath($document);
 		$path->registerNamespace('a', 'http://www.w3.org/2005/Atom');
 		$path->registerNamespace('yt', 'http://www.youtube.com/xml/schemas/2015');
+		$path->registerNamespace('media', 'http://search.yahoo.com/mrss/');
 		$text = static fn (string $query, \DOMNode|\DOMNameSpaceNode|null $node = null): string => $node instanceof \DOMNameSpaceNode ? '' : trim((string)$path->evaluate("string($query)", $node));
 		$entries = [];
 		foreach ($path->query('/a:feed/a:entry') ?: [] as $entry) {
@@ -55,7 +56,7 @@ class YoutubeSource extends SocialSource {
 			if (preg_match('/^[\w-]{11}\z/', $id) !== 1 || $time === false) {
 				continue;
 			}
-			$entries[] = new PostEntry($id, $text('a:title', $entry), $time, "https://www.youtube.com/watch?v=$id", array_map(
+			$entries[] = new PostEntry($id, trim($text('a:title', $entry) . "\n" . $text('media:group/media:description', $entry)), $time, "https://www.youtube.com/watch?v=$id", array_map(
 				static fn (string $size): string => "https://i.ytimg.com/vi/$id/$size.jpg",
 				['maxresdefault', 'hq720', 'hqdefault'],
 			), $id);

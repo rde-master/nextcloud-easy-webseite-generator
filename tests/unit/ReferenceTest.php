@@ -24,11 +24,7 @@ class ReferenceTest extends TestCase {
 				default => $path,
 			};
 		}
-		// Einzige Abweichung, unsichtbar: Der Titel steht als Bildbeschreibung statt als aria-label.
-		// So gehört auch der sichtbare Netzwerkname zum vorgelesenen Namen.
-		$expected = (string)preg_replace('/(<a class="beitrag[^>]*) aria-label="([^"]*)"([^>]*><img src="[^"]*" alt=")"/', '$1$3$2"', $reference->html, -1, $count);
-		self::assertSame(7, $count);
-		self::assertSame(self::lines($expected), self::lines(strtr($files['index.html'], $names)));
+		self::assertSame(self::lines($reference->html), self::lines(strtr($files['index.html'], $names)));
 	}
 
 	public function testStilUndSkriptEntsprechenDemDesign(): void {
