@@ -77,8 +77,8 @@ final class ReferenceSite {
 			events: $this->events($start),
 			posts: $this->posts(),
 			orchestra: new Orchestra(
-				$this->text("$orchestra//*[@class='stapel']/p"),
-				$this->image("$orchestra/img"),
+				$this->text("$orchestra//*[@class='karte__innen stapel']/p"),
+				$this->image("$orchestra/*[@class='orchester']/div/img"),
 				$this->rehearsals($orchestra),
 				$this->text("$orchestra//details//p"),
 				$this->texts("$orchestra//*[@class='schilder']/li"),

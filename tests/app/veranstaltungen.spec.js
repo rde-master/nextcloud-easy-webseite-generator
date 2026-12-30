@@ -33,7 +33,9 @@ test('Mehrere große Veranstaltungen anlegen und Texte formatieren', async ({ br
 		await expect(carousel).toHaveCount(0)
 		await page.getByText('Als Karussell zeigen').click()
 		await expect(carousel.getByText('1 von 2')).toBeVisible()
-		await carousel.getByRole('button', { name: 'Nächste Veranstaltung' }).click()
+		const next = carousel.getByRole('button', { name: 'Nächste Veranstaltung' })
+		await next.evaluate((button) => button.scrollIntoView({ block: 'center' }))
+		await next.click()
 		await expect(carousel.getByText('2 von 2')).toBeVisible()
 	})
 
@@ -45,6 +47,15 @@ test('Mehrere große Veranstaltungen anlegen und Texte formatieren', async ({ br
 		await expect(blocks.locator('h2')).toHaveText(['Herbstkonzert'])
 		await date.fill('2090-07-01')
 		await expect(blocks.locator('h2')).toHaveText(['Sommerfest', 'Herbstkonzert'])
+	})
+
+	await test.step('Link auf dem Bild nur zu erlaubten Zielen', async () => {
+		const target = page.getByLabel('Link auf dem Bild')
+		await target.fill('javascript:alert(1)')
+		await expect(page.getByText('Bitte eine E-Mail-Adresse oder eine Adresse mit https://')).toBeVisible()
+		await target.fill('https://example.org/plakat')
+		await saved(page)
+		await expect(page.getByText('Bitte eine E-Mail-Adresse oder eine Adresse mit https://')).toHaveCount(0)
 	})
 
 	await test.step('formatieren mit Knöpfen', async () => {

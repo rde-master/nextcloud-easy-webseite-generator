@@ -42,6 +42,7 @@ final class SiteDataMapper {
 					$item->location,
 					$sources->photo($item->photo, $alts),
 					self::link($item->buttonLabel, $item->buttonTarget),
+					$item->photoTarget,
 				);
 			}
 		}

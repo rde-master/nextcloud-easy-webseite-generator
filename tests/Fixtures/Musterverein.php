@@ -53,6 +53,7 @@ final class Musterverein {
 				'Stadthalle Musterstadt',
 				$image('veranstaltung', 1000, 800, 'Plakat zum Frühlingskonzert'),
 				new Link('Karten bestellen', 'https://example.org/karten'),
+				'https://example.org/plakat',
 			), new Highlight(
 				'Sommerfest am Probenraum',
 				new DateTimeImmutable('2027-07-10 15:00 Europe/Berlin'),

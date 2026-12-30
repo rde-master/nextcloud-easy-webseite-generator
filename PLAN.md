@@ -107,7 +107,7 @@ Felder je Bereich:
 | Allgemein | Vereinsname, Logo, Favicon, Akzentfarbe, Kurzbeschreibung für Suchmaschinen |
 | Startbild | Bild, Bildausschnitt, Bildbeschreibung |
 | Willkommen | Überschrift, Text |
-| Große Veranstaltungen | bis zu 20, je: an/aus, Bild, Datum und Uhrzeit, Titel, Text, Ort, Knopftext, Link. Reihenfolge änderbar, Anzeige untereinander oder als Karussell. Nach dem Termin auf der Webseite ausgeblendet, in der App bleibt sie erhalten. |
+| Große Veranstaltungen | bis zu 20, je: an/aus, Bild mit Link, Datum und Uhrzeit, Titel, Text, Ort, Knopftext, Link. Reihenfolge änderbar, Anzeige untereinander oder als Karussell. Nach dem Termin auf der Webseite ausgeblendet, in der App bleibt sie erhalten. |
 | Termine | nur Anzeige und Hinweis, dass sie im Kalender gepflegt werden |
 | Neues | Netzwerke an/aus, einzelne Beiträge ausblenden, Beitrag oben anheften |
 | Orchester | Bild, Text, Probenzeiten, Repertoire (Liste), Besetzung (Liste), Fotogalerie |
@@ -429,16 +429,14 @@ Eckige Klammern im HTML sind Platzhalter für Daten aus der App. Vereinstexte di
     </section>
 
     <section class="karte rein" id="orchester">
-      <img class="breitbild" src="bilder/orchester.webp" alt="Musikerinnen und Musiker des Orchesters beim Spielen" loading="lazy">
-      <div class="karte__innen zweispaltig">
-        <div class="stapel">
+      <div class="orchester">
+        <div class="karte__innen stapel">
           <h2>Orchester</h2>
           <p>Viele aktive Musikerinnen und Musiker spielen bei uns zusammen, von Klassik bis Rock’n’Roll.</p>
           <div class="klappen">
             <details class="klappe"><summary>Proben</summary><div class="klappe__innen"><div class="probe"><div><strong>Montag</strong> 19 bis 21 Uhr</div><div class="probe__spur"><div class="probe__balken" style="left:50%;width:50%"></div></div></div><div class="probe__stunden" aria-hidden="true"><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span></div><p class="leise">In den Proberäumen des Akkordeon Club Vöhringen</p></div></details>
             <details class="klappe"><summary>Repertoire</summary><div class="klappe__innen"><ul class="schilder"><li>Klassik</li><li>Musical, Film und Operette</li><li>Medleys mit Gesang</li><li>Boogie, Swing und Rock’n’Roll</li><li>Leichte Unterhaltung</li><li>Festliches zu Weihnachten und Trauungen</li></ul></div></details>
           </div>
-        </div>
         <figure class="sitz">
       <svg class="besetzung" viewBox="0 0 400 216" role="img" aria-label="Besetzung: vorne vier Akkordeonstimmen, dahinter Bass, Keyboards, Gitarren und Schlagzeug">
         <g style="--nr:0"><path class="stimme" d="M252.0 206.9L318.0 205.5A118 118 0 0 0 285.2 126.3L237.5 172.0A52 52 0 0 1 252.0 206.9Z"/><text class="stimme-nr" x="278.5" y="181.5">4.</text></g>
@@ -453,6 +451,8 @@ Eckige Klammern im HTML sind Platzhalter für Daten aus der App. Vereinstexte di
       </svg>
           <figcaption class="besetzung__text">Vier Akkordeonstimmen, dahinter Bass, Keyboards, Gitarren und Schlagzeug</figcaption>
         </figure>
+        </div>
+        <div><img src="bilder/orchester.webp" alt="Musikerinnen und Musiker des Orchesters beim Spielen" loading="lazy"></div>
       </div>
       <div class="galerie">
       <img src="bilder/orchester-1.webp" alt="[Beschreibung aus der App]" loading="lazy">
@@ -627,7 +627,9 @@ a{color:var(--akzent);text-underline-offset:4px}
 .beitrag iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 
 /* Orchester */
-.breitbild{width:100%;aspect-ratio:5/2;min-height:240px;object-fit:cover;object-position:50% 30%}
+.orchester{display:flex;flex-wrap:wrap}
+.orchester>*{flex:1 1 300px;min-width:0}
+.orchester img{width:100%;height:100%;min-height:260px;object-fit:cover;object-position:50% 30%}
 .zweispaltig{display:flex;flex-wrap:wrap;align-items:center;gap:32px 56px}
 .zweispaltig--oben{align-items:flex-start;gap:28px 40px}
 .zweispaltig>*{flex:1 1 280px;min-width:0}
@@ -652,6 +654,7 @@ a{color:var(--akzent);text-underline-offset:4px}
 .besetzung text.stimme-nr{font-size:20px;fill:#FFF}
 .besetzung__text{margin-top:14px;color:var(--grau);font-size:16px;text-align:center}
 .galerie{padding:0 28px 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(max(130px,20%),1fr));gap:10px}
+.orchester+.galerie{padding-top:28px}
 .galerie img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px}
 
 /* Schnupperkurs und Schüler */
@@ -808,7 +811,7 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - [x] Schritt 3: Ablage, Prüfung, frühere Stände, Schutz des Zielordners, Release 0.4.0
 - [x] Schritt 4: Termine, Fotoordner, Dokumente, stündlicher Lauf, Statusseite, Release 0.5.0. Störungsmail folgt in Schritt 5
 - [x] Schritt 5: YouTube, Instagram, Facebook, doppelte Beiträge, Störungsmail, Release 0.6.0. Instagram und Facebook sind nur mit nachgestellten Antworten geprüft, bis der Nutzer die Meta-App angelegt hat
-- [ ] Schritt 6: App läuft auf der Testinstanz. Auf Wunsch des Nutzers Einstellungen in der App, eigene Symbole, Import und Export der Inhalte, Release 0.7.0. Besucherstatistik, Release 0.8.0. Favicon, Release 0.9.0. Mehrere große Veranstaltungen und Texteditor, Release 0.10.0. Veranstaltungen als Karussell und Fotos in groß, Release 0.11.0
+- [ ] Schritt 6: App läuft auf der Testinstanz. Auf Wunsch des Nutzers Einstellungen in der App, eigene Symbole, Import und Export der Inhalte, Release 0.7.0. Besucherstatistik, Release 0.8.0. Favicon, Release 0.9.0. Mehrere große Veranstaltungen und Texteditor, Release 0.10.0. Veranstaltungen als Karussell und Fotos in groß, Release 0.11.0. Link auf dem Bild und Orchester neben dem Bild, Release 0.12.0
 - [ ] Schritt 7
 
 ### Entscheidungen
@@ -843,6 +846,7 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - 2026-12-29: Editor mit Formatknöpfen für die großen Textfelder (Wunsch des Nutzers), dazu eine Ansicht für den HTML-Code. Er nutzt Tiptap (MIT), weil ein eigener Editor beim Einfügen aus Word unzuverlässig wäre. Gespeichert wird HTML, `lib/Generator/RichText.php` baut es bei jedem Speichern und Erzeugen aus erlaubten Elementen neu auf. Ältere Texte in Markdown werden beim Laden umgewandelt.
 - 2026-12-30: Große Veranstaltungen wahlweise als Karussell, Reihenfolge von Hand (Wunsch des Nutzers, ersetzt die Sortierung nach Datum). Es blättert nicht von selbst weiter. „Abgelaufen“ ergibt sich aus dem Datum, der Schalter bleibt unverändert: Mit einem neuen Datum erscheint die Veranstaltung wieder.
 - 2026-12-30: Fotos der Galerien von Orchester und Schülern öffnen sich beim Anklicken groß, mit Pfeilen, Tasten und Wischen (Wunsch des Nutzers). Skript und Stil dafür stehen in `site/ergaenzung.js` und `site/ergaenzung.css`, das freigegebene Design bleibt unverändert. Ohne JavaScript bleiben die Galerien wie bisher.
+- 2026-12-30: Im Bereich Orchester steht das Bild neben Text und Besetzung statt groß darüber, wie beim Schnupperkurs (Wunsch des Nutzers). Dafür wurde das freigegebene Design in `design/` geändert. Ohne Bild stehen Text und Besetzung nebeneinander.
 - 2026-12-29: Lizenz AGPL-3.0-or-later, vom Nutzer bestätigt.
 - 2026-12-29: Repo unter dem GitHub-Konto `rde-master`, vom Nutzer bestätigt.
 

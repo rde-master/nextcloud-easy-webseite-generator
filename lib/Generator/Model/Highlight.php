@@ -15,6 +15,7 @@ final readonly class Highlight {
 		public string $location = '',
 		public ?Image $image = null,
 		public ?Link $button = null,
+		public string $imageTarget = '',
 	) {
 	}
 }

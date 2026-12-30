@@ -20,12 +20,13 @@ if (!$hasText && $lineup === null && $orchestra->image === null && $orchestra->g
 }
 ?>
     <section class="karte rein" id="orchester">
-<?php if ($orchestra->image !== null) { ?>
-      <?= $assets->image($orchestra->image, '(min-width: 1160px) 1112px, 100vw', ['class' => 'breitbild', 'loading' => 'lazy']) ?>
-
-<?php } ?>
+<?php if ($orchestra->image !== null) { // Bild neben Text und Besetzung?>
+      <div class="orchester">
+        <div class="karte__innen stapel">
+<?php } else { ?>
       <div class="karte__innen zweispaltig">
         <div class="stapel">
+<?php } ?>
           <h2>Orchester</h2>
           <?= RichText::toHtml($orchestra->text) ?>
 
@@ -40,7 +41,9 @@ if (!$hasText && $lineup === null && $orchestra->image === null && $orchestra->g
 <?php } ?>
           </div>
 <?php } ?>
+<?php if ($orchestra->image === null) { ?>
         </div>
+<?php } ?>
 <?php if ($lineup !== null) { ?>
         <figure class="sitz">
           <?= Graphics::lineup($lineup) ?>
@@ -50,6 +53,10 @@ if (!$hasText && $lineup === null && $orchestra->image === null && $orchestra->g
 	echo $e(mb_strtoupper(mb_substr($caption, 0, 1)) . mb_substr($caption, 1));
 	?></figcaption>
         </figure>
+<?php } ?>
+<?php if ($orchestra->image !== null) { // Das Bild füllt die ganze Höhe und ist deshalb breiter als seine Spalte?>
+        </div>
+        <div><?= $assets->image($orchestra->image, '(min-width: 700px) 1112px, 100vw', ['loading' => 'lazy']) ?></div>
 <?php } ?>
       </div>
 <?php if ($orchestra->gallery !== []) { ?>

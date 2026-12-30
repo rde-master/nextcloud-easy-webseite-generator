@@ -104,7 +104,7 @@ class SiteGeneratorTest extends TestCase {
 			heroImage: $image,
 			welcomeTitle: $bad,
 			welcomeText: $bad,
-			highlights: [new Highlight($bad, $start, $bad, $bad, $image, $link)],
+			highlights: [new Highlight($bad, $start, $bad, $bad, $image, $link, 'javascript:alert(1)')],
 			events: [new Event($bad, $start, $start, location: $bad)],
 			posts: [
 				new Post(['instagram'], $bad, $image, 'https://example.org/"><script>'),
@@ -159,6 +159,27 @@ class SiteGeneratorTest extends TestCase {
 		self::assertSame(2, substr_count($html, 'class="highlight__text"'));
 		// Die Reihenfolge der Blöcke bestimmt der Verein
 		self::assertLessThan(strpos($html, '<h2>Konzert als Block'), strpos($html, '<h2>Zweites Konzert'));
+	}
+
+	public function testLinkAufDemBild(): void {
+		$start = new DateTimeImmutable('2027-05-09 14:00 Europe/Berlin');
+		$page = static fn (string $alt, string $target): string => self::html(new SiteData(
+			'Musterverein',
+			highlights: [new Highlight('Konzert "Eins"', $start, image: new Image($alt, [100 => 'x']), imageTarget: $target)],
+		), '2027-05-01');
+		self::assertStringContainsString('<div class="highlight__bild"><a href="https://example.org/?a=1&amp;b=2"><img', $page('Plakat', 'https://example.org/?a=1&b=2'));
+		self::assertStringContainsString('<a href="mailto:info@example.org" aria-label="Konzert &quot;Eins&quot;"><img', $page('', 'info@example.org'));
+		self::assertStringContainsString('<div class="highlight__bild"><img', $page('Plakat', ''));
+	}
+
+	public function testOrchesterMitUndOhneBild(): void {
+		$page = static fn (?Image $image): string => self::html(new SiteData('Musterverein', orchestra: new Orchestra('Text', $image, lineup: new Lineup('Stimmen', 2, ['Bass']))));
+		foreach (['mit' => new Image('Orchester', [100 => 'x']), 'ohne' => null] as $image) {
+			$html = $page($image);
+			self::assertSame($image !== null, str_contains($html, '<div class="orchester">'));
+			self::assertStringContainsString('class="besetzung"', $html);
+			self::assertSame(substr_count($html, '<div'), substr_count($html, '</div>'));
+		}
 	}
 
 	/** @return array<string, array{string, bool, int}> */

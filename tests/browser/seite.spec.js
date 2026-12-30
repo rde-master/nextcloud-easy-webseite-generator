@@ -134,6 +134,8 @@ test('große Veranstaltungen lassen sich durchblättern', async ({ page }) => {
 	const state = carousel.locator('.veranstaltungen__stand')
 	const next = carousel.getByRole('button', { name: 'Nächste Veranstaltung' })
 	await expect(carousel.locator('h2')).toHaveText(['Großes Frühlingskonzert', 'Sommerfest am Probenraum', 'Weihnachtskonzert'])
+	// Erst hinscrollen: Beim Einblenden bewegt sich der Block, ein Klick im selben Moment ginge daneben
+	await next.evaluate((button) => button.scrollIntoView({ block: 'center' }))
 	await expect(state).toHaveText('1 von 3')
 	await next.click()
 	await expect(state).toHaveText('2 von 3')
@@ -208,4 +210,25 @@ test('Wischen blättert im großen Foto', async ({ page }) => {
 	await expect(dialog.getByText('2 von 5')).toBeVisible()
 	await swipe(100, 300)
 	await expect(dialog.getByText('1 von 5')).toBeVisible()
+})
+
+for (const [width, beside] of [[390, false], [1280, true]]) {
+	test(`Bild des Orchesters steht richtig zum Text bei ${width} px`, async ({ browser }) => {
+		const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
+		const page = await context.newPage()
+		await page.goto('/beispiel/')
+		await loadImages(page)
+		const box = (selector) => page.locator(`#orchester .orchester ${selector}`).first().boundingBox()
+		const [text, chart, image] = [await box('p'), await box('.besetzung'), await box('img')]
+		expect(chart.y).toBeGreaterThan(text.y)
+		expect(image.x > text.x + text.width - 1).toBe(beside)
+		expect(image.y < chart.y).toBe(beside)
+		await context.close()
+	})
+}
+
+test('das Bild einer Veranstaltung ist verlinkt', async ({ page }) => {
+	await page.goto('/beispiel/')
+	await expect(page.getByRole('link', { name: 'Plakat zum Frühlingskonzert' })).toHaveAttribute('href', 'https://example.org/plakat')
+	await expect(page.locator('.highlight__bild a')).toHaveCount(1)
 })
