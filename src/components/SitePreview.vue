@@ -19,6 +19,15 @@
 				value="phone">
 				Handy
 			</NcCheckboxRadioSwitch>
+			<NcButton
+				variant="tertiary"
+				aria-label="Vorschau ausblenden"
+				title="Vorschau ausblenden"
+				@click="$emit('hide')">
+				<template #icon>
+					<NcIconSvgWrapper :path="mdiArrowCollapseRight" />
+				</template>
+			</NcButton>
 		</div>
 		<div ref="stage" class="preview__stage">
 			<!-- Ohne allow-same-origin: Inhalte der Seite kommen nicht an die Nextcloud heran -->
@@ -40,11 +49,13 @@
 </template>
 
 <script setup>
+import { mdiArrowCollapseRight } from '@mdi/js'
 import { getRequestToken, onRequestTokenUpdate } from '@nextcloud/auth'
 import { generateUrl } from '@nextcloud/router'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
+import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 
 const props = defineProps({
 	revision: { type: Number, required: true },
@@ -54,7 +65,7 @@ const props = defineProps({
 	/** Früherer Stand, der statt des Entwurfs gezeigt wird */
 	release: { type: Object, default: null },
 })
-defineEmits(['closeRelease'])
+defineEmits(['closeRelease', 'hide'])
 
 const url = generateUrl('/apps/easywebseitegenerator/vorschau')
 const token = ref(getRequestToken())

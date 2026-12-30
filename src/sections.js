@@ -144,7 +144,7 @@ export const sections = [
 		icon: mdiNewspaperVariantOutline,
 		name: 'Neues (Social Media)',
 		anchor: 'neues',
-		note: 'Beiträge kommen alle vier Stunden von selbst aus den Netzwerken. Beiträge ohne Bild erscheinen nicht. Ausblenden und Anheften gilt auf der Webseite, sobald du veröffentlichst.',
+		note: 'Beiträge kommen alle vier Stunden von selbst aus den Netzwerken. Neue stehen oben. Beiträge ohne Bild erscheinen nicht. Was du hier änderst, gilt auf der Webseite, sobald du veröffentlichst.',
 		fields: [
 			{ key: 'instagram', type: 'toggle', label: 'Instagram zeigen' },
 			{ key: 'facebook', type: 'toggle', label: 'Facebook zeigen' },

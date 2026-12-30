@@ -33,7 +33,7 @@ final class ContentSchema {
 		],
 		'news' => [
 			'instagram' => ['bool', true], 'facebook' => ['bool', true], 'youtube' => ['bool', true],
-			'hidden' => ['list', 500, ['line', 100]], 'pinned' => ['line', 100],
+			'hidden' => ['list', 500, ['line', 100]], 'pinned' => ['line', 100], 'order' => ['list', 500, ['line', 100]],
 		],
 		'orchestra' => [
 			'photo' => self::PHOTO,

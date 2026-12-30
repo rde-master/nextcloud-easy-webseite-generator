@@ -68,6 +68,7 @@ final class SiteDataMapper {
 				array_values(array_filter(['instagram', 'facebook', 'youtube'], static fn (string $network): bool => $c->news->$network)),
 				$c->news->hidden,
 				$c->news->pinned,
+				$c->news->order,
 			),
 			orchestra: new Orchestra(
 				$c->orchestra->text,

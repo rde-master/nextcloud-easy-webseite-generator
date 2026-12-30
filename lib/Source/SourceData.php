@@ -58,11 +58,12 @@ final readonly class SourceData {
 	/**
 	 * @param list<string> $networks
 	 * @param list<string> $hidden
+	 * @param list<string> $order
 	 * @return list<Post>
 	 */
-	public function posts(array $networks, array $hidden, string $pinned): array {
+	public function posts(array $networks, array $hidden, string $pinned, array $order): array {
 		$posts = [];
-		foreach (PostList::visible($this->posts, $networks, $hidden, $pinned) as $post) {
+		foreach (PostList::visible($this->posts, $networks, $hidden, $pinned, $order) as $post) {
 			$image = $this->image($post['item'], '');
 			if ($image !== null) {
 				$posts[] = new Post($post['networks'], $post['title'], $image, $post['item']['url'], $post['item']['videoId']);

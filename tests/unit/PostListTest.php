@@ -61,6 +61,33 @@ final class PostListTest extends TestCase {
 		self::assertSame(['instagram-1'], $ids(PostList::visible(['instagram' => $data['instagram']], $all, ['instagram-2'], 'gibt-es-nicht')));
 	}
 
+	/** @param list<string> $order
+	 * @param list<string> $expected */
+	#[DataProvider('orders')]
+	public function testReihenfolge(array $order, string $pinned, array $expected): void {
+		$id = static fn (string $id): string => "youtube-$id";
+		$data = ['youtube' => array_map(static fn (int $n): array => self::post((string)$n, "Beitrag $n", $n * 1000), range(1, 5))];
+		$posts = PostList::visible($data, ['youtube'], [], $id($pinned), array_map($id, $order));
+		self::assertSame(array_map($id, $expected), array_column($posts, 'id'));
+	}
+
+	/** Dieselben Fälle prüft tests/js/posts.test.js
+	 * @return iterable<string, array{list<string>, string, list<string>}> */
+	public static function orders(): iterable {
+		foreach (json_decode((string)file_get_contents(__DIR__ . '/../Fixtures/reihenfolge.json'), true, 512, JSON_THROW_ON_ERROR) as $case) {
+			yield $case['name'] => [$case['order'], $case['pinned'], $case['expected']];
+		}
+	}
+
+	public function testReihenfolgeGiltAuchOhneDasErsteNetzwerk(): void {
+		$data = [
+			'instagram' => [self::post('1', 'Beide', 5000)],
+			'facebook' => [self::post('2', 'Beide', 5000), self::post('3', 'Neuer', 9000)],
+		];
+		self::assertSame(['facebook-2', 'facebook-3'], array_column(PostList::visible($data, ['facebook'], [], '', ['instagram-1', 'facebook-3']), 'id'));
+		self::assertSame(['facebook-2', 'facebook-3'], array_column(PostList::visible($data, ['facebook'], [], 'instagram-1'), 'id'));
+	}
+
 	public function testTitel(): void {
 		$title = static fn (string $text): string => PostList::all(['instagram' => [self::post('1', $text, 1_796_000_000)]])[0]['title'];
 		self::assertSame('Erste Zeile', $title("Erste Zeile\nZweite"));

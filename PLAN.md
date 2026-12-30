@@ -109,7 +109,7 @@ Felder je Bereich:
 | Willkommen | Überschrift, Text |
 | Große Veranstaltungen | bis zu 20, je: an/aus, Bild mit Link, Datum und Uhrzeit, Titel, Text, Ort, Knopftext, Link. Reihenfolge änderbar, Anzeige untereinander oder als Karussell. Nach dem Termin auf der Webseite ausgeblendet, in der App bleibt sie erhalten. |
 | Termine | nur Anzeige und Hinweis, dass sie im Kalender gepflegt werden |
-| Neues (Social Media) | Netzwerke an/aus, einzelne Beiträge ausblenden, Beitrag oben anheften |
+| Neues (Social Media) | Netzwerke an/aus, einzelne Beiträge ausblenden, oben anheften und mit der Maus sortieren |
 | Orchester | Bild, Text, Probenzeiten, Repertoire (Liste), Besetzung (Liste), Fotogalerie |
 | Schnupperkurs | Überschrift, Text, Bild, bis zu zwei Knöpfe mit E-Mail oder Link |
 | Schüler | Text, Probenzeiten mit Hinweis, Weg ins Orchester (Stufen), Fotos |
@@ -811,7 +811,7 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - [x] Schritt 3: Ablage, Prüfung, frühere Stände, Schutz des Zielordners, Release 0.4.0
 - [x] Schritt 4: Termine, Fotoordner, Dokumente, stündlicher Lauf, Statusseite, Release 0.5.0. Störungsmail folgt in Schritt 5
 - [x] Schritt 5: YouTube, Instagram, Facebook, doppelte Beiträge, Störungsmail, Release 0.6.0. Instagram und Facebook sind nur mit nachgestellten Antworten geprüft, bis der Nutzer die Meta-App angelegt hat
-- [ ] Schritt 6: App läuft auf der Testinstanz. Auf Wunsch des Nutzers Einstellungen in der App, eigene Symbole, Import und Export der Inhalte, Release 0.7.0. Besucherstatistik, Release 0.8.0. Favicon, Release 0.9.0. Mehrere große Veranstaltungen und Texteditor, Release 0.10.0. Veranstaltungen als Karussell und Fotos in groß, Release 0.11.0. Link auf dem Bild und Orchester neben dem Bild, Release 0.12.0. Bilder von Facebook und Instagram laden wieder, Release 0.12.1
+- [ ] Schritt 6: App läuft auf der Testinstanz. Auf Wunsch des Nutzers Einstellungen in der App, eigene Symbole, Import und Export der Inhalte, Release 0.7.0. Besucherstatistik, Release 0.8.0. Favicon, Release 0.9.0. Mehrere große Veranstaltungen und Texteditor, Release 0.10.0. Veranstaltungen als Karussell und Fotos in groß, Release 0.11.0. Link auf dem Bild und Orchester neben dem Bild, Release 0.12.0. Bilder von Facebook und Instagram laden wieder, Release 0.12.1. Beiträge von Hand sortieren und Vorschau ausblenden, Release 0.13.0
 - [ ] Schritt 7
 
 ### Entscheidungen
@@ -847,6 +847,7 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - 2026-12-30: Große Veranstaltungen wahlweise als Karussell, Reihenfolge von Hand (Wunsch des Nutzers, ersetzt die Sortierung nach Datum). Es blättert nicht von selbst weiter. „Abgelaufen“ ergibt sich aus dem Datum, der Schalter bleibt unverändert: Mit einem neuen Datum erscheint die Veranstaltung wieder.
 - 2026-12-30: Fotos der Galerien von Orchester und Schülern öffnen sich beim Anklicken groß, mit Pfeilen, Tasten und Wischen (Wunsch des Nutzers). Skript und Stil dafür stehen in `site/ergaenzung.js` und `site/ergaenzung.css`, das freigegebene Design bleibt unverändert. Ohne JavaScript bleiben die Galerien wie bisher.
 - 2026-12-30: Im Bereich Orchester steht das Bild neben Text und Besetzung statt groß darüber, wie beim Schnupperkurs (Wunsch des Nutzers). Dafür wurde das freigegebene Design in `design/` geändert. Ohne Bild stehen Text und Besetzung nebeneinander.
+- 2026-12-30: Beiträge lassen sich von Hand sortieren (Wunsch des Nutzers), in derselben Ansicht wie auf der Webseite. Die Linie „Ältere Beiträge“ liegt fest nach acht Kacheln. Neue Beiträge kommen nach oben, ein später auftauchender älterer kommt hinter den nächstneueren. Angeheftet bleibt auch über neuen Beiträgen. Die Regel steht in `lib/Source/PostList.php` und `src/posts.js`, beide prüfen `tests/Fixtures/reihenfolge.json`.
 - 2026-12-29: Lizenz AGPL-3.0-or-later, vom Nutzer bestätigt.
 - 2026-12-29: Repo unter dem GitHub-Konto `rde-master`, vom Nutzer bestätigt.
 
