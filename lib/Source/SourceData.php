@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\EasyWebseiteGenerator\Source;
 
 use Closure;
+use DateTimeImmutable;
 use OCA\EasyWebseiteGenerator\Generator\Model\Download;
 use OCA\EasyWebseiteGenerator\Generator\Model\Event;
 use OCA\EasyWebseiteGenerator\Generator\Model\Image;
@@ -66,7 +67,7 @@ final readonly class SourceData {
 		foreach (PostList::visible($this->posts, $networks, $hidden, $pinned, $order) as $post) {
 			$image = $this->image($post['item'], '');
 			if ($image !== null) {
-				$posts[] = new Post($post['networks'], $post['title'], $image, $post['item']['url'], $post['item']['videoId']);
+				$posts[] = new Post($post['networks'], $post['title'], $image, $post['item']['url'], $post['item']['videoId'], new DateTimeImmutable("@{$post['time']}"), $post['excerpt']);
 			}
 		}
 		return $posts;

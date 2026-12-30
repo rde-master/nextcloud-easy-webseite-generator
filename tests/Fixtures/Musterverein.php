@@ -33,9 +33,10 @@ final class Musterverein {
 			static fn (int $nr): Image => $image("$name-$nr", 900, 600, "Beispielfoto $nr"),
 			range(1, $count),
 		);
+		$time = static fn (int $nr): DateTimeImmutable => new DateTimeImmutable('2027-03-20 12:00 -' . $nr * 5 . ' days');
 		$post = static fn (int $nr, string ...$networks): Post => $networks === ['youtube']
-			? new Post(['youtube'], "Beispielvideo $nr", $image("beitrag-$nr", 1280, 720, ''), videoId: sprintf('Beispiel%03d', $nr))
-			: new Post(array_values($networks) ?: ['instagram'], "Beispielbeitrag $nr", $image("beitrag-$nr", 800, 1000, ''), "https://example.org/beitrag-$nr");
+			? new Post(['youtube'], "Beispielvideo $nr", $image("beitrag-$nr", 1280, 720, ''), videoId: sprintf('Beispiel%03d', $nr), time: $time($nr), excerpt: 'Ein Mitschnitt aus unserem letzten Konzert.')
+			: new Post(array_values($networks) ?: ['instagram'], "Beispielbeitrag $nr", $image("beitrag-$nr", 800, 1000, ''), "https://example.org/beitrag-$nr", time: $time($nr), excerpt: $nr % 4 === 0 ? '' : str_repeat('Danke an alle, die dabei waren und mitgefeiert haben. ', $nr % 3 + 1));
 
 		return new SiteData(
 			name: 'Musikverein Musterstadt e.V.',

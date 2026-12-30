@@ -142,11 +142,22 @@ final class ReferenceSite {
 	/** @return list<Post> */
 	private function posts(): array {
 		return array_map(function (DOMElement $post): Post {
-			$title = $post->getAttribute('aria-label');
-			$title = (string)preg_replace('/^Video abspielen: (.*)\. Dabei werden .*$/', '$1', $title);
 			$networks = explode(' ', $post->getAttribute('data-netze'));
-			$image = $this->images('img', $post)[0];
-			return new Post($networks, $title, $image, $post->getAttribute('href'), $post->getAttribute('data-video'));
+			$image = $this->images('.//img', $post)[0];
+			$excerpt = '';
+			foreach ($post->getElementsByTagName('span') as $span) {
+				$excerpt .= $span->getAttribute('class') === 'beitrag__auszug' ? $span->textContent : '';
+			}
+			$time = new DateTimeImmutable($this->elements('.//time', $post)[0]->getAttribute('datetime') . ' 12:00');
+			return new Post(
+				$networks,
+				$this->text('.//*[@class="beitrag__titel"]', $post),
+				$image,
+				$post->getAttribute('href'),
+				$post->getAttribute('data-video'),
+				$time,
+				$excerpt,
+			);
 		}, $this->elements('//*[@class="wand"]/*'));
 	}
 

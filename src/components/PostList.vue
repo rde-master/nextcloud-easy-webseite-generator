@@ -24,7 +24,7 @@
 						:key="post.id"
 						:data-post="post.id"
 						:post="post"
-						:networks="namesOf(post)"
+						:networks="networksOf(post)"
 						:accent="accent"
 						:big="post === visible[0]"
 						:pinned="isPinned(post)"
@@ -82,7 +82,7 @@
 					v-for="post in hiddenPosts"
 					:key="post.id"
 					:post="post"
-					:networks="namesOf(post)"
+					:networks="networksOf(post)"
 					:accent="accent">
 					<NcButton
 						variant="tertiary"
@@ -120,13 +120,11 @@ const props = defineProps({
 	shown: { type: Object, required: true },
 	accent: { type: String, required: true },
 })
-const NAMES = { instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube' }
 
 // Ein Beitrag aus zwei Netzwerken hat zwei Kennungen
 const isHidden = (post) => post.ids.some((id) => hidden.value.includes(id))
 const isPinned = (post) => post.ids.includes(pinned.value)
 const networksOf = (post) => post.networks.filter((network) => props.shown[network])
-const namesOf = (post) => networksOf(post).map((network) => NAMES[network])
 
 const all = computed(() => arrange(sources.value.posts, order.value, pinned.value))
 const active = computed(() => all.value.filter((post) => networksOf(post).length > 0))

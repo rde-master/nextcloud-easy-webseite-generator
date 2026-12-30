@@ -96,4 +96,27 @@ final class PostListTest extends TestCase {
 		self::assertStringEndsWith('Wörter …', $long);
 		self::assertLessThanOrEqual(112, mb_strlen($long));
 	}
+
+	/** @return iterable<string, array{string, string}> */
+	public static function excerpts(): iterable {
+		yield 'nur Titel' => ['Titel', ''];
+		yield 'Zeilen werden zu Fließtext' => ["Titel\n\nErster Satz.\nZweiter Satz.", 'Erster Satz. Zweiter Satz.'];
+		yield 'Links und angehängte Schlagwörter' => ["Titel\nMehr auf https://example.org/x beim #Konzert heute\n#musik #verein", 'Mehr auf beim #Konzert heute'];
+		yield 'nur Schlagwörter' => ["Titel\n#musik #verein", ''];
+		yield 'nur Emojis' => ["Titel\n🎶🎶", ''];
+	}
+
+	#[DataProvider('excerpts')]
+	public function testAuszug(string $text, string $expected): void {
+		self::assertSame($expected, PostList::all(['instagram' => [self::post('1', $text, 1000)]])[0]['excerpt']);
+	}
+
+	public function testLangeTexteWerdenAmWortendeGekuerzt(): void {
+		$post = PostList::all(['instagram' => [self::post('1', implode(' ', range(100, 400)), 1000)]])[0];
+		self::assertMatchesRegularExpression('/^100 .* (\d{3}) …\z/', $post['title']);
+		$next = (int)substr($post['title'], -7, 3) + 1;
+		self::assertStringStartsWith("… $next ", $post['excerpt'], 'Der Auszug setzt den Titel fort');
+		self::assertStringEndsWith(' …', $post['excerpt']);
+		self::assertLessThanOrEqual(242, mb_strlen($post['excerpt']));
+	}
 }
