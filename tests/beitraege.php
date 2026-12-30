@@ -27,6 +27,7 @@ $settings->saveYoutube('UC' . str_repeat('x', 22), 'Musterverein');
 $states->succeed('instagram', [
 	$post('11', "Rückblick & Dank\n#musik", 1, 'https://www.instagram.com/p/11/'),
 	$post('12', 'Nur auf Instagram', 5, 'https://www.instagram.com/p/12/'),
+	...array_map(static fn (int $n): array => $post((string)$n, "Älterer Beitrag $n", $n, "https://www.instagram.com/p/$n/"), range(31, 37)),
 ]);
 $states->succeed('facebook', [$post('1_21', 'Rückblick & Dank', 2, 'https://www.facebook.com/1/posts/21')]);
 $states->succeed('youtube', [$post('abcdefghijk', 'Unser Konzertvideo', 9, 'https://www.youtube.com/watch?v=abcdefghijk', 'abcdefghijk')]);

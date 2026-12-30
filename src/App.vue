@@ -28,7 +28,7 @@
 		</NcAppNavigation>
 
 		<NcAppContent>
-			<div class="editor">
+			<div class="editor" :class="{ 'editor--wide': !previewShown }">
 				<div class="editor__form">
 					<PublishBar
 						v-model:published="published"
@@ -75,7 +75,10 @@
 					<PostList
 						v-if="section.id === 'news'"
 						v-model:hidden="content.news.hidden"
-						v-model:pinned="content.news.pinned" />
+						v-model:pinned="content.news.pinned"
+						v-model:order="content.news.order"
+						:shown="content.news"
+						:accent="content.general.accentColor" />
 					<PhotoList v-if="section.id === 'photos'" />
 					<VisitStats
 						v-if="section.id === 'statistics'"
@@ -94,19 +97,32 @@
 						@imported="restored" />
 				</div>
 				<SitePreview
+					v-if="previewShown"
 					class="editor__preview"
 					:revision="revision"
 					:anchor="section.anchor"
 					:release="viewed"
 					:sources="sources"
-					@closeRelease="viewed = null" />
+					@closeRelease="viewed = null"
+					@hide="previewShown = false" />
+				<div v-else class="editor__show">
+					<NcButton
+						variant="tertiary"
+						aria-label="Vorschau einblenden"
+						title="Vorschau einblenden"
+						@click="previewShown = true">
+						<template #icon>
+							<NcIconSvgWrapper :path="mdiArrowCollapseLeft" />
+						</template>
+					</NcButton>
+				</div>
 			</div>
 		</NcAppContent>
 	</NcContent>
 </template>
 
 <script setup>
-import { mdiAlertCircleOutline } from '@mdi/js'
+import { mdiAlertCircleOutline, mdiArrowCollapseLeft } from '@mdi/js'
 import axios from '@nextcloud/axios'
 import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
@@ -145,6 +161,16 @@ const publishing = loadState('easywebseitegenerator', 'publishing')
 const published = shallowRef(publishing.published)
 const viewed = shallowRef(null)
 const section = shallowRef(sections[0])
+
+// Gilt nur für diesen Browser
+const PREVIEW_KEY = 'easywebseitegenerator-vorschau'
+const previewShown = ref(localStorage.getItem(PREVIEW_KEY) !== 'aus')
+watch(previewShown, (isShown) => localStorage.setItem(PREVIEW_KEY, isShown ? 'an' : 'aus'))
+// Ein früherer Stand ist nur in der Vorschau zu sehen
+watch(viewed, (release) => {
+	previewShown.value ||= release !== null
+})
+
 const content = ref(copy(draft.content))
 const revision = ref(draft.revision)
 const errors = ref({})
@@ -303,13 +329,15 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', warn))
 
 <style scoped>
 .editor { display: grid; grid-template-columns: minmax(320px, 2fr) 3fr; grid-template-rows: minmax(0, 1fr); height: 100%; }
+.editor--wide { grid-template-columns: minmax(0, 1fr) auto; }
+.editor__show { padding: 8px; border-inline-start: 1px solid var(--color-border); }
 .editor__form { display: flex; flex-direction: column; gap: 20px; padding: 16px 24px 64px; overflow-y: auto; }
 .editor__publish { padding-inline-start: 32px; }
 .editor__form h1 { margin: 0; font-size: 24px; font-weight: bold; }
 .editor__status { color: var(--color-text-maxcontrast); }
 .editor__choice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 @media (max-width: 1100px) {
-	.editor { grid-template-columns: 1fr; grid-template-rows: none; height: auto; }
+	.editor, .editor--wide { grid-template-columns: 1fr; grid-template-rows: none; height: auto; }
 	.editor__form { overflow-y: visible; }
 	.editor__preview { height: 80vh; border-top: 1px solid var(--color-border); }
 }

@@ -36,7 +36,7 @@ class SourceOverview {
 			'problems' => $problems,
 			'networks' => $this->social->networks(),
 			'posts' => array_map(static fn (array $post): array => [
-				'id' => $post['id'], 'ids' => $post['ids'], 'networks' => $post['networks'], 'title' => $post['title'], 'time' => $post['time'],
+				'id' => $post['id'], 'ids' => $post['ids'], 'networks' => $post['networks'], 'title' => $post['title'], 'isVideo' => $post['item']['videoId'] !== '',
 			], PostList::all($this->loader->posts())),
 			'events' => array_map(static fn (Event $event): array => [
 				'title' => $event->title,
