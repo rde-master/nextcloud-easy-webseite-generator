@@ -109,7 +109,7 @@ Felder je Bereich:
 | Willkommen | Überschrift, Text |
 | Große Veranstaltungen | bis zu 20, je: an/aus, Bild mit Link, Datum und Uhrzeit, Titel, Text, Ort, Knopftext, Link. Reihenfolge änderbar, Anzeige untereinander oder als Karussell. Nach dem Termin auf der Webseite ausgeblendet, in der App bleibt sie erhalten. |
 | Termine | nur Anzeige und Hinweis, dass sie im Kalender gepflegt werden |
-| Neues | Netzwerke an/aus, einzelne Beiträge ausblenden, Beitrag oben anheften |
+| Neues (Social Media) | Netzwerke an/aus, einzelne Beiträge ausblenden, Beitrag oben anheften |
 | Orchester | Bild, Text, Probenzeiten, Repertoire (Liste), Besetzung (Liste), Fotogalerie |
 | Schnupperkurs | Überschrift, Text, Bild, bis zu zwei Knöpfe mit E-Mail oder Link |
 | Schüler | Text, Probenzeiten mit Hinweis, Weg ins Orchester (Stufen), Fotos |
