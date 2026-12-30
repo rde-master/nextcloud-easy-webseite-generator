@@ -52,7 +52,7 @@ final class SocialTest extends TestCase {
 
 	public function testInstagram(): void {
 		$answer = json_encode(['data' => [
-			['id' => '1', 'caption' => 'Bild', 'media_type' => 'IMAGE', 'media_url' => 'https://scontent.cdninstagram.com/1.jpg', 'permalink' => 'https://www.instagram.com/p/1/', 'timestamp' => '2026-12-01T10:00:00+0000'],
+			['id' => '1', 'caption' => 'Bild', 'media_type' => 'IMAGE', 'media_url' => 'https://scontent.cdninstagram.com/1.jpg?oh=signatur&oe=123', 'permalink' => 'https://www.instagram.com/p/1/', 'timestamp' => '2026-12-01T10:00:00+0000'],
 			['id' => '2', 'media_type' => 'VIDEO', 'thumbnail_url' => 'https://scontent-fra3-1.cdninstagram.com/2.jpg', 'permalink' => 'https://www.instagram.com/reel/2/', 'timestamp' => '2026-12-02T10:00:00+0000'],
 			['id' => '3', 'media_type' => 'CAROUSEL_ALBUM', 'children' => ['data' => [['media_type' => 'IMAGE', 'media_url' => 'https://a.fbcdn.net/3.jpg']]], 'permalink' => 'https://www.instagram.com/p/3/', 'timestamp' => '2026-12-03T10:00:00+0000'],
 			['id' => '4', 'media_type' => 'IMAGE', 'media_url' => 'https://fbcdn.net.example.org/4.jpg', 'timestamp' => '2026-12-04T10:00:00+0000'],
@@ -65,6 +65,8 @@ final class SocialTest extends TestCase {
 			self::assertStringNotContainsString('example.org', $url);
 			self::assertSame(str_contains($url, 'graph.facebook.com'), isset($options['headers']['Authorization']), 'Schlüssel nur an Meta selbst');
 			self::assertFalse($options['allow_redirects']);
+			// Guzzle ersetzt mit „query“ die Parameter in der Adresse, auch wenn die Angabe leer ist
+			self::assertSame(str_contains($url, 'graph.facebook.com'), isset($options['query']), 'Signatur der Bildadresse bleibt erhalten');
 		}
 	}
 
