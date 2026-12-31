@@ -94,6 +94,43 @@ test('Filter und Aufklapper lassen sich mit der Tastatur bedienen', async ({ pag
 	await expect(page.locator('#orchester .probe')).toBeVisible()
 })
 
+for (const width of [390, 1280]) {
+	test(`„Weiterlesen“ zeigt weitere Beiträge bei ${width} px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 })
+		await page.emulateMedia({ reducedMotion: 'reduce' }) // sonst bewegt sich der Bereich beim Messen
+		await page.goto('/beispiel/')
+		const visible = page.locator('.beitrag:visible')
+		const more = page.getByRole('button', { name: 'Weiterlesen' })
+		const total = await page.locator('.beitrag').count()
+		expect(total).toBeGreaterThan(8)
+
+		await more.scrollIntoViewIfNeeded()
+		const [wall, button] = [await page.locator('.wand').boundingBox(), await more.boundingBox()]
+		expect(button.y).toBeGreaterThanOrEqual(wall.y + wall.height)
+		expect(Math.abs(button.x + button.width - wall.x - wall.width)).toBeLessThan(2)
+		expect(button.width < wall.width / 2).toBe(width === 1280)
+
+		await more.focus()
+		for (let shown = 8; shown < total; shown += 8) {
+			await expect(visible).toHaveCount(shown)
+			await page.keyboard.press('Enter')
+			await expect(page.locator('.beitrag').nth(shown)).toBeFocused()
+			if (shown + 8 < total) {
+				await more.focus()
+			}
+		}
+		await expect(visible).toHaveCount(total)
+		await expect(more).toBeHidden()
+
+		// Ein Netzwerk zeigt ohnehin alles, „Alle“ beginnt wieder mit acht
+		await page.locator('button[data-filter=facebook]').click()
+		await expect(more).toBeHidden()
+		await page.locator('button[data-filter=alle]').click()
+		await expect(visible).toHaveCount(8)
+		await expect(more).toBeVisible()
+	})
+}
+
 test('YouTube wird erst nach dem Klick geladen', async ({ page }) => {
 	const requests = []
 	await page.route('https://www.youtube-nocookie.com/**', (route) => {

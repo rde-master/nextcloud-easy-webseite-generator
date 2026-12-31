@@ -50,4 +50,7 @@ $filters = array_intersect_key($networks, array_flip($used));
 <?php }
 } ?>
       </div>
+<?php if (count($posts) > 8) { ?>
+      <button type="button" class="knopf neues__mehr" hidden>Weiterlesen</button>
+<?php } ?>
     </section>

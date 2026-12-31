@@ -337,7 +337,7 @@ PY
 - Eine einzige Akzentfarbe, sonst Weiß und Grau. Auf keinen Fall Schwarz mit Gelb, aber auch nicht rein grau.
 - „Neues vom Verein“ ist der wichtigste Bereich und bleibt entsprechend groß.
 - Beiträge sind Karten: Bild, darunter Logos der Netzwerke in der Akzentfarbe, Datum, Titel und ein kurzer Auszug. Am Handy steht der Auszug nur bei der großen Karte und bei Videos.
-- Bei „Alle“ erscheinen acht Kacheln, die neueste groß. Ein Netzwerkfilter zeigt alle geladenen Beiträge dieses Netzwerks.
+- Bei „Alle“ erscheinen acht Kacheln, die neueste groß. „Weiterlesen“ zeigt jeweils acht weitere, am Computer rechts unten, am Handy über die ganze Breite. Ein Netzwerkfilter zeigt alle geladenen Beiträge dieses Netzwerks.
 - Viele Fotos, kleine Galerien, Grafiken statt langer Texte. Details stehen in Aufklappern.
 - Animationen sind Zugabe: Wo der Browser sie nicht kann, steht alles sofort fertig da.
 - Karten brauchen `overflow: clip`. Mit `hidden` funktionieren die Scroll-Animationen nicht mehr.
@@ -427,6 +427,7 @@ Eckige Klammern im HTML sind Platzhalter für Daten aus der App. Vereinstexte di
       <button type="button" class="beitrag beitrag--video" data-netze="youtube" data-video="VIDEO_ID_09"><span class="beitrag__bild"><img src="bilder/beitrag-9.webp" alt="" loading="lazy"><svg class="beitrag__play" viewBox="0 0 68 48" role="img" aria-label="Video abspielen. Dabei werden Daten an YouTube übertragen."><rect width="68" height="48" rx="12"/><path d="M27 14 47 24 27 34z" fill="#FFF"/></svg></span><span class="beitrag__text"><span class="beitrag__kopf"><svg class="beitrag__netz" viewBox="0 0 24 24" role="img" aria-label="YouTube"><path d="M10,15L15.19,12L10,9V15M21.56,7.17C21.69,7.64 21.78,8.27 21.84,9.07C21.91,9.87 21.94,10.56 21.94,11.16L22,12C22,14.19 21.84,15.8 21.56,16.83C21.31,17.73 20.73,18.31 19.83,18.56C19.36,18.69 18.5,18.78 17.18,18.84C15.88,18.91 14.69,18.94 13.59,18.94L12,19C7.81,19 5.2,18.84 4.17,18.56C3.27,18.31 2.69,17.73 2.44,16.83C2.31,16.36 2.22,15.73 2.16,14.93C2.09,14.13 2.06,13.44 2.06,12.84L2,12C2,9.81 2.16,8.2 2.44,7.17C2.69,6.27 3.27,5.69 4.17,5.44C4.64,5.31 5.5,5.22 6.82,5.16C8.12,5.09 9.31,5.06 10.41,5.06L12,5C16.19,5 18.8,5.16 19.83,5.44C20.73,5.69 21.31,6.27 21.56,7.17Z"/></svg><time datetime="2026-10-04">4. Oktober 2026</time></span><strong class="beitrag__titel">[Videotitel]</strong></span></button>
       <button type="button" class="beitrag beitrag--video" data-netze="youtube" data-video="VIDEO_ID_10"><span class="beitrag__bild"><img src="bilder/beitrag-10.webp" alt="" loading="lazy"><svg class="beitrag__play" viewBox="0 0 68 48" role="img" aria-label="Video abspielen. Dabei werden Daten an YouTube übertragen."><rect width="68" height="48" rx="12"/><path d="M27 14 47 24 27 34z" fill="#FFF"/></svg></span><span class="beitrag__text"><span class="beitrag__kopf"><svg class="beitrag__netz" viewBox="0 0 24 24" role="img" aria-label="YouTube"><path d="M10,15L15.19,12L10,9V15M21.56,7.17C21.69,7.64 21.78,8.27 21.84,9.07C21.91,9.87 21.94,10.56 21.94,11.16L22,12C22,14.19 21.84,15.8 21.56,16.83C21.31,17.73 20.73,18.31 19.83,18.56C19.36,18.69 18.5,18.78 17.18,18.84C15.88,18.91 14.69,18.94 13.59,18.94L12,19C7.81,19 5.2,18.84 4.17,18.56C3.27,18.31 2.69,17.73 2.44,16.83C2.31,16.36 2.22,15.73 2.16,14.93C2.09,14.13 2.06,13.44 2.06,12.84L2,12C2,9.81 2.16,8.2 2.44,7.17C2.69,6.27 3.27,5.69 4.17,5.44C4.64,5.31 5.5,5.22 6.82,5.16C8.12,5.09 9.31,5.06 10.41,5.06L12,5C16.19,5 18.8,5.16 19.83,5.44C20.73,5.69 21.31,6.27 21.56,7.17Z"/></svg><time datetime="2026-09-20">20. September 2026</time></span><strong class="beitrag__titel">[Videotitel]</strong></span></button>
       </div>
+      <button type="button" class="knopf neues__mehr" hidden>Weiterlesen</button>
     </section>
 
     <section class="karte rein" id="orchester">
@@ -646,6 +647,9 @@ a{color:var(--akzent);text-underline-offset:4px}
 .beitrag__play{position:absolute;left:50%;top:50%;width:74px;translate:-50% -50%}
 .beitrag__play rect{fill:var(--akzent)}
 .beitrag iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.neues__mehr{border:0;font:inherit;font-weight:700;cursor:pointer}
+.neues__mehr[hidden]{display:none}
+@media (min-width:640px){.neues__mehr{align-self:flex-end}}
 
 /* Orchester */
 .orchester{display:flex;flex-wrap:wrap}
@@ -730,7 +734,7 @@ a{color:var(--akzent);text-underline-offset:4px}
 
 .start img{animation:zoom 2.6s cubic-bezier(.2,.7,.2,1)}
 .willkommen{animation:hoch .9s .25s cubic-bezier(.2,.8,.2,1) backwards}
-.wand.wechsel .beitrag{animation:kachel .45s calc(var(--nr,0)*50ms) cubic-bezier(.2,.8,.2,1) backwards}
+.wand.wechsel .beitrag,.beitrag--neu{animation:kachel .45s calc(var(--nr,0)*50ms) cubic-bezier(.2,.8,.2,1) backwards}
 
 /* Scroll-Animationen nur, wo der Browser sie kann; sonst steht alles fertig da.
    Vorfahren dürfen kein overflow:hidden haben (nur clip), sonst läuft view() nicht. */
@@ -780,21 +784,38 @@ for (const bereich of document.querySelectorAll('.neues')) {
   const wand = bereich.querySelector('.wand');
   const beitraege = [...wand.querySelectorAll('.beitrag')];
   const knoepfe = [...bereich.querySelectorAll('.filter button')];
+  const mehr = bereich.querySelector('.neues__mehr');
+  const schritt = beitraege.filter((b) => b.hasAttribute('data-start')).length;
+  let anzahl = schritt;
 
   const zeige = (filter, animiert) => {
+    anzahl = schritt;
     wand.dataset.filter = filter;
     knoepfe.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.filter === filter)));
     let nr = 0;
     for (const b of beitraege) {
       const netze = b.dataset.netze.split(' ');
-      // "Alle" zeigt nur die ersten acht, ein Netzwerkfilter zeigt alles aus diesem Netzwerk
+      b.classList.remove('beitrag--neu');
+      // "Alle" zeigt erst acht und mit "Weiterlesen" jeweils acht mehr, ein Netzwerkfilter zeigt alles aus diesem Netzwerk
       b.hidden = filter === 'alle' ? !b.hasAttribute('data-start') : !netze.includes(filter);
       if (!b.hidden) b.style.setProperty('--nr', nr++);
     }
+    if (mehr) mehr.hidden = filter !== 'alle';
     wand.classList.remove('wechsel');
     if (animiert) { void wand.offsetWidth; wand.classList.add('wechsel'); }
   };
   knoepfe.forEach((k) => k.addEventListener('click', () => zeige(k.dataset.filter, true)));
+  mehr?.addEventListener('click', () => {
+    const neue = beitraege.slice(anzahl, anzahl + schritt);
+    neue.forEach((b, nr) => {
+      b.hidden = false;
+      b.style.setProperty('--nr', nr);
+      b.classList.add('beitrag--neu');
+    });
+    anzahl += schritt;
+    mehr.hidden = anzahl >= beitraege.length;
+    neue[0].focus({ preventScroll: true });
+  });
   zeige('alle', false);
 
   // Videos: Verbindung zu YouTube erst nach dem Klick
@@ -869,6 +890,7 @@ for (const bereich of document.querySelectorAll('.neues')) {
 - 2026-12-30: Im Bereich Orchester steht das Bild neben Text und Besetzung statt groß darüber, wie beim Schnupperkurs (Wunsch des Nutzers). Dafür wurde das freigegebene Design in `design/` geändert. Ohne Bild stehen Text und Besetzung nebeneinander.
 - 2026-12-30: Beiträge lassen sich von Hand sortieren (Wunsch des Nutzers), in derselben Ansicht wie auf der Webseite. Die Linie „Ältere Beiträge“ liegt fest nach acht Kacheln. Neue Beiträge kommen nach oben, ein später auftauchender älterer kommt hinter den nächstneueren. Angeheftet bleibt auch über neuen Beiträgen. Die Regel steht in `lib/Source/PostList.php` und `src/posts.js`, beide prüfen `tests/Fixtures/reihenfolge.json`.
 - 2026-12-30: Beiträge zeigen neben dem Bild auch Logo, Datum, Titel und einen Auszug (Wunsch des Nutzers). Dafür wurde das freigegebene Design in `design/` geändert. Die Logos stammen aus `@mdi/js` und haben die Akzentfarbe, damit es bei einer Farbe bleibt.
+- 2026-12-31: Unter „Alle“ zeigt ein Knopf „Weiterlesen“ jeweils acht weitere Beiträge (Wunsch des Nutzers). Dafür wurde das freigegebene Design in `design/` geändert. Ein Klick auf „Alle“ klappt wieder ein.
 - 2026-12-29: Lizenz AGPL-3.0-or-later, vom Nutzer bestätigt.
 - 2026-12-29: Repo unter dem GitHub-Konto `rde-master`, vom Nutzer bestätigt.
 
