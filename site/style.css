@@ -97,6 +97,9 @@ a{color:var(--akzent);text-underline-offset:4px}
 .beitrag__play{position:absolute;left:50%;top:50%;width:74px;translate:-50% -50%}
 .beitrag__play rect{fill:var(--akzent)}
 .beitrag iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.neues__mehr{border:0;font:inherit;font-weight:700;cursor:pointer}
+.neues__mehr[hidden]{display:none}
+@media (min-width:640px){.neues__mehr{align-self:flex-end}}
 
 /* Orchester */
 .orchester{display:flex;flex-wrap:wrap}
@@ -181,7 +184,7 @@ a{color:var(--akzent);text-underline-offset:4px}
 
 .start img{animation:zoom 2.6s cubic-bezier(.2,.7,.2,1)}
 .willkommen{animation:hoch .9s .25s cubic-bezier(.2,.8,.2,1) backwards}
-.wand.wechsel .beitrag{animation:kachel .45s calc(var(--nr,0)*50ms) cubic-bezier(.2,.8,.2,1) backwards}
+.wand.wechsel .beitrag,.beitrag--neu{animation:kachel .45s calc(var(--nr,0)*50ms) cubic-bezier(.2,.8,.2,1) backwards}
 
 /* Scroll-Animationen nur, wo der Browser sie kann; sonst steht alles fertig da.
    Vorfahren dürfen kein overflow:hidden haben (nur clip), sonst läuft view() nicht. */

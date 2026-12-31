@@ -17,21 +17,38 @@ for (const bereich of document.querySelectorAll('.neues')) {
   const wand = bereich.querySelector('.wand');
   const beitraege = [...wand.querySelectorAll('.beitrag')];
   const knoepfe = [...bereich.querySelectorAll('.filter button')];
+  const mehr = bereich.querySelector('.neues__mehr');
+  const schritt = beitraege.filter((b) => b.hasAttribute('data-start')).length;
+  let anzahl = schritt;
 
   const zeige = (filter, animiert) => {
+    anzahl = schritt;
     wand.dataset.filter = filter;
     knoepfe.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.filter === filter)));
     let nr = 0;
     for (const b of beitraege) {
       const netze = b.dataset.netze.split(' ');
-      // "Alle" zeigt nur die ersten acht, ein Netzwerkfilter zeigt alles aus diesem Netzwerk
+      b.classList.remove('beitrag--neu');
+      // "Alle" zeigt erst acht und mit "Weiterlesen" jeweils acht mehr, ein Netzwerkfilter zeigt alles aus diesem Netzwerk
       b.hidden = filter === 'alle' ? !b.hasAttribute('data-start') : !netze.includes(filter);
       if (!b.hidden) b.style.setProperty('--nr', nr++);
     }
+    if (mehr) mehr.hidden = filter !== 'alle';
     wand.classList.remove('wechsel');
     if (animiert) { void wand.offsetWidth; wand.classList.add('wechsel'); }
   };
   knoepfe.forEach((k) => k.addEventListener('click', () => zeige(k.dataset.filter, true)));
+  mehr?.addEventListener('click', () => {
+    const neue = beitraege.slice(anzahl, anzahl + schritt);
+    neue.forEach((b, nr) => {
+      b.hidden = false;
+      b.style.setProperty('--nr', nr);
+      b.classList.add('beitrag--neu');
+    });
+    anzahl += schritt;
+    mehr.hidden = anzahl >= beitraege.length;
+    neue[0].focus({ preventScroll: true });
+  });
   zeige('alle', false);
 
   // Videos: Verbindung zu YouTube erst nach dem Klick

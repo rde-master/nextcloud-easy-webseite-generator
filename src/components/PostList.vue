@@ -139,8 +139,8 @@ const olderNote = computed(() => {
 		return `Hier stehen Beiträge, sobald es mehr als ${WALL} sind.`
 	}
 	return new Set(visible.value.flatMap(networksOf)).size > 1
-		? 'Auf der Webseite sind sie erst zu sehen, wenn jemand dort ein Netzwerk auswählt.'
-		: 'Auf der Webseite sind sie nicht zu sehen.'
+		? 'Auf der Webseite sind sie erst zu sehen, wenn jemand dort „Weiterlesen“ oder ein Netzwerk auswählt.'
+		: 'Auf der Webseite sind sie erst zu sehen, wenn jemand dort „Weiterlesen“ auswählt.'
 })
 
 const message = ref('')
